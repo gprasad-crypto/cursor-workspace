@@ -1,0 +1,26 @@
+{
+  "name": "cursor-workspace",
+  "version": "1.0.0",
+  "description": "Cursor workspace with UI components and SLDS documentation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": "18.x"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "path": "^0.12.7"
+  },
+  "keywords": [
+    "ui",
+    "components",
+    "salesforce",
+    "slds",
+    "documentation"
+  ],
+  "author": "gprasad-crypto",
+  "license": "MIT"
+}
