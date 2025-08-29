@@ -1,0 +1,4 @@
+version: 2.4
+kind: Plugin
+post-pipeline:
+  image: docker.repo.local.sfdc.net/sfci/sfci/sfci-managed-post-pipeline:70

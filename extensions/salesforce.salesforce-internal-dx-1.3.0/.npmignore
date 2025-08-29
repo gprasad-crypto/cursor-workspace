@@ -1,0 +1,14 @@
+out
+node_modules
+.vscode-test/
+*.vsix
+dist/*
+!dist/.gitkeep
+coverage/*
+cix
+logs
+__pycache__
+.scannerwork
+sonar-project.properties
+.strata*
+.tmp

@@ -1,0 +1,4 @@
+# git.soma.salesforce.com:22 SSH-2.0-libssh-0.7.0
+git.soma.salesforce.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCuTi9rsjyiLIFJDlIrwvZhPL01nM1kdxDTPaq9hrBJ83DqkaGNiInuCskiMovh/iCTX2ZZOfiEFFQtP/x0q/RaaGKmnDais6nMzQegDyys7z+HZzhPbsY3btO7RFiGl2l7IfDF5O3AXrfYFSTooER6FTRPrkNY+aM8OrReJ2kjPYnRXu30dtq94oqumMwVtkWGOBJHKxCtXFzKVDWeLj48j2ymipto/ZS8FScycQelybN/5+WqaZCoZL8FlY9aVnQWvj/NalVn41f5MrtlsLiKQ8kEo8JNgCyqo9MpsB9xGhfMVavH8JNHW4SZJN91LD9i/sIAPXi/tkVgnmnyuVEH
+# git.soma.salesforce.com:22 SSH-2.0-libssh-0.7.0
+git.soma.salesforce.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBAdhaS+1XsjQ0/vvXZFcQLEWe2rPbBczkxkj8t31NRe2lhQ05HrGTDOupuCHSww3uqe3HricnD2EuBEseQDukfE=

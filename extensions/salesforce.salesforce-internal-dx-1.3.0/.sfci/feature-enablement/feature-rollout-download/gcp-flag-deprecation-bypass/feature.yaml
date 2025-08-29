@@ -1,0 +1,1 @@
+disableGlobally: true # If disableGlobally=true, then list will act as allow list otherwise exception list

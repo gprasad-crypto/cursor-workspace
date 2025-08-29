@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Compliance Management - Salesforce Events</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Salesforce+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Salesforce Sans', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #0176d3 0%, #1a94d0 100%); }
+        .compliance-card { transition: all 0.3s ease; }
+        .compliance-card:hover { transform: translateY(-2px); }
+        .status-indicator { width: 12px; height: 12px; border-radius: 50%; }
+        .modal-overlay { background: rgba(0, 0, 0, 0.6); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="complianceApp()">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Event Compliance Management</h1>
+                        <p class="text-blue-100">Release 264 - Finance Manager Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                        <div class="text-sm text-blue-100">Logged in as</div>
+                        <div class="font-semibold">Lauren Bailey - Finance Manager</div>
+                    </div>
+                    <button class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8">
+                <button @click="activeTab = 'dashboard'" 
+                        :class="activeTab === 'dashboard' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Compliance Dashboard
+                </button>
+                <button @click="activeTab = 'events'" 
+                        :class="activeTab === 'events' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm">
+                    <i class="fas fa-calendar-check mr-2"></i>Event Compliance
+                </button>
+                <button @click="activeTab = 'approvals'" 
+                        :class="activeTab === 'approvals' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm">
+                    <i class="fas fa-user-check mr-2"></i>Approval Workflow
+                </button>
+                <button @click="activeTab = 'rules'" 
+                        :class="activeTab === 'rules' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm">
+                    <i class="fas fa-rules mr-2"></i>Rule Configuration
+                </button>
+                <button @click="activeTab = 'audit'" 
+                        :class="activeTab === 'audit' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 border-b-2 font-medium text-sm">
+                    <i class="fas fa-file-alt mr-2"></i>Audit Log
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Dashboard Tab -->
+        <div x-show="activeTab === 'dashboard'" class="space-y-6">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow-sm p-6 compliance-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Events</p>
+                            <p class="text-3xl font-bold text-gray-900">156</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-sm">
+                        <span class="text-green-600 font-medium">+12%</span>
+                        <span class="text-gray-500 ml-2">from last month</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 compliance-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Compliant Events</p>
+                            <p class="text-3xl font-bold text-green-600">134</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-sm">
+                        <span class="text-green-600 font-medium">85.9%</span>
+                        <span class="text-gray-500 ml-2">compliance rate</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 compliance-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Pending Approval</p>
+                            <p class="text-3xl font-bold text-yellow-600">18</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-sm">
+                        <span class="text-yellow-600 font-medium">2 days</span>
+                        <span class="text-gray-500 ml-2">avg approval time</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 compliance-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Non-Compliant</p>
+                            <p class="text-3xl font-bold text-red-600">4</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-sm">
+                        <span class="text-red-600 font-medium">2.6%</span>
+                        <span class="text-gray-500 ml-2">failure rate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Trends Chart -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Compliance Trends</h3>
+                <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <div class="text-center text-gray-500">
+                        <i class="fas fa-chart-line text-4xl mb-2"></i>
+                        <p>Compliance trends chart would be integrated here</p>
+                        <p class="text-sm">Showing compliance rates over time</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Compliance Issues</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                            <div class="status-indicator bg-red-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-900">Medical Conference Q1 2025</p>
+                                <p class="text-sm text-gray-600">Missing required CV documents</p>
+                                <p class="text-xs text-gray-500 mt-1">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                            <div class="status-indicator bg-yellow-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-900">KOL Advisory Board</p>
+                                <p class="text-sm text-gray-600">Budget exceeds approved limit</p>
+                                <p class="text-xs text-gray-500 mt-1">4 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Upcoming Compliance Reviews</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+                            <div class="status-indicator bg-blue-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-900">Speaker Training Workshop</p>
+                                <p class="text-sm text-gray-600">Scheduled for compliance review</p>
+                                <p class="text-xs text-gray-500 mt-1">Due: Tomorrow 2:00 PM</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                            <div class="status-indicator bg-green-500 mt-2"></div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-900">Regional Sales Meeting</p>
+                                <p class="text-sm text-gray-600">All compliance checks passed</p>
+                                <p class="text-xs text-gray-500 mt-1">Ready for final approval</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Compliance Tab -->
+        <div x-show="activeTab === 'events'" class="space-y-6">
+            <!-- Filters and Search -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex flex-wrap gap-4 items-center">
+                        <div class="relative">
+                            <input type="text" placeholder="Search events..." 
+                                   class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>All Event Types</option>
+                            <option>Medical Conference</option>
+                            <option>Advisory Board</option>
+                            <option>Training Workshop</option>
+                            <option>Sales Meeting</option>
+                        </select>
+                        <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>All Statuses</option>
+                            <option>Compliant</option>
+                            <option>Non-Compliant</option>
+                            <option>Pending Review</option>
+                            <option>In Progress</option>
+                        </select>
+                    </div>
+                    <button @click="showEventModal = true" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>New Event
+                    </button>
+                </div>
+            </div>
+
+            <!-- Events List -->
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Event Compliance Status</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Compliance Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Checklist Progress</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approval Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="event in events" :key="event.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900" x-text="event.name"></div>
+                                            <div class="text-sm text-gray-500" x-text="event.location"></div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="event.type"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="event.date"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="event.compliance === 'Compliant' ? 'bg-green-100 text-green-800' : 
+                                                     event.compliance === 'Non-Compliant' ? 'bg-red-100 text-red-800' : 
+                                                     'bg-yellow-100 text-yellow-800'"
+                                              class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                                              x-text="event.compliance"></span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-24 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div :style="`width: ${event.checklistProgress}%`" 
+                                                     :class="event.checklistProgress === 100 ? 'bg-green-500' : 
+                                                            event.checklistProgress >= 75 ? 'bg-yellow-500' : 'bg-red-500'"
+                                                     class="h-2 rounded-full"></div>
+                                            </div>
+                                            <span class="text-xs text-gray-600" x-text="`${event.checklistProgress}%`"></span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="event.approvalStatus === 'Approved' ? 'bg-green-100 text-green-800' : 
+                                                     event.approvalStatus === 'Rejected' ? 'bg-red-100 text-red-800' : 
+                                                     'bg-yellow-100 text-yellow-800'"
+                                              class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                                              x-text="event.approvalStatus"></span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                        <button @click="viewChecklist(event)" class="text-blue-600 hover:text-blue-900">
+                                            <i class="fas fa-list-check mr-1"></i>Checklist
+                                        </button>
+                                        <button @click="viewApprovers(event)" class="text-green-600 hover:text-green-900">
+                                            <i class="fas fa-users mr-1"></i>Approvers
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Workflow Tab -->
+        <div x-show="activeTab === 'approvals'" class="space-y-6">
+            <!-- Approval Queue -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Pending My Approval</h3>
+                    <div class="space-y-3">
+                        <template x-for="item in pendingApprovals" :key="item.id">
+                            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 cursor-pointer"
+                                 @click="openApprovalModal(item)">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <p class="font-medium text-gray-900" x-text="item.eventName"></p>
+                                        <p class="text-sm text-gray-600" x-text="item.submittedBy"></p>
+                                        <p class="text-xs text-gray-500" x-text="item.submittedDate"></p>
+                                    </div>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Pending</span>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm">
+                                    <i class="fas fa-exclamation-triangle text-yellow-500 mr-1"></i>
+                                    <span class="text-yellow-700" x-text="`${item.issuesCount} compliance issues`"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recently Approved</h3>
+                    <div class="space-y-3">
+                        <template x-for="item in recentApprovals" :key="item.id">
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <p class="font-medium text-gray-900" x-text="item.eventName"></p>
+                                        <p class="text-sm text-gray-600" x-text="item.approvedBy"></p>
+                                        <p class="text-xs text-gray-500" x-text="item.approvedDate"></p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Approved</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Approval Statistics</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Avg. Approval Time</span>
+                            <span class="font-semibold text-gray-900">2.3 days</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Approval Rate</span>
+                            <span class="font-semibold text-green-600">94.2%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Pending Items</span>
+                            <span class="font-semibold text-yellow-600">18</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Overdue Reviews</span>
+                            <span class="font-semibold text-red-600">3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval History -->
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Approval History</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted By</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submission Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approved By</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Decision Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="approval in approvalHistory" :key="approval.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="approval.eventName"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="approval.submittedBy"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="approval.submissionDate"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="approval.approvedBy"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="approval.decisionDate"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="approval.status === 'Approved' ? 'bg-green-100 text-green-800' : 
+                                                     approval.status === 'Rejected' ? 'bg-red-100 text-red-800' : 
+                                                     'bg-yellow-100 text-yellow-800'"
+                                              class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                                              x-text="approval.status"></span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900">View Details</button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rule Configuration Tab -->
+        <div x-show="activeTab === 'rules'" class="space-y-6">
+            <!-- Rule Categories -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Document Requirements</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Agenda Required</p>
+                                <p class="text-sm text-gray-600">Document of type Agenda is required</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">CV Required</p>
+                                <p class="text-sm text-gray-600">Document of type CV is required</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Date & Time Validations</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Future Dates</p>
+                                <p class="text-sm text-gray-600">Start/End dates must be in future</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">30-Day Advance</p>
+                                <p class="text-sm text-gray-600">Start date must be 30+ days ahead</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Attendee & Resource Rules</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Attendee Limits</p>
+                                <p class="text-sm text-gray-600">Max 10 account attendees</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                            <div>
+                                <p class="font-medium text-gray-900">Expert Range</p>
+                                <p class="text-sm text-gray-600">1-2 experts required</p>
+                            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rule Configuration Interface -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Configure Compliance Rules</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Event Type</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>Medical Conference</option>
+                            <option>Advisory Board</option>
+                            <option>Training Workshop</option>
+                            <option>Sales Meeting</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rule Category</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>Document Requirements</option>
+                            <option>Date Validations</option>
+                            <option>Attendee Rules</option>
+                            <option>Budget Constraints</option>
+                            <option>Location Rules</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>Add New Rule
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Log Tab -->
+        <div x-show="activeTab === 'audit'" class="space-y-6">
+            <!-- Audit Filters -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                        <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">User</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>All Users</option>
+                            <option>Lauren Bailey</option>
+                            <option>John Smith</option>
+                            <option>Sarah Johnson</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Action Type</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>All Actions</option>
+                            <option>Rule Change</option>
+                            <option>Approval Decision</option>
+                            <option>Compliance Check</option>
+                            <option>Event Submission</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Log Table -->
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Compliance Audit Log</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event/Rule</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-for="log in auditLogs" :key="log.id">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="log.timestamp"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="log.user"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="log.action"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="log.target"></td>
+                                    <td class="px-6 py-4 text-sm text-gray-900" x-text="log.details"></td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span :class="log.result === 'Success' ? 'bg-green-100 text-green-800' : 
+                                                     log.result === 'Failed' ? 'bg-red-100 text-red-800' : 
+                                                     'bg-yellow-100 text-yellow-800'"
+                                              class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                                              x-text="log.result"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Checklist Modal -->
+    <div x-show="showChecklistModal" x-cloak class="fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-screen overflow-y-auto" @click.stop>
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900">Pre-Submission Compliance Checklist</h3>
+                <button @click="showChecklistModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <template x-for="item in checklistItems" :key="item.id">
+                    <div class="flex items-start space-x-3 p-4 border rounded-lg"
+                         :class="item.status === 'passed' ? 'border-green-200 bg-green-50' : 
+                                item.status === 'failed' ? 'border-red-200 bg-red-50' : 
+                                'border-yellow-200 bg-yellow-50'">
+                        <div class="flex-shrink-0 mt-1">
+                            <i :class="item.status === 'passed' ? 'fas fa-check-circle text-green-500' : 
+                                      item.status === 'failed' ? 'fas fa-times-circle text-red-500' : 
+                                      'fas fa-exclamation-triangle text-yellow-500'"
+                               class="text-lg"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-900" x-text="item.title"></h4>
+                            <p class="text-sm text-gray-600 mt-1" x-text="item.description"></p>
+                            <div x-show="item.status === 'failed'" class="mt-2">
+                                <p class="text-sm text-red-700 font-medium">Issue: <span x-text="item.issue"></span></p>
+                                <p class="text-sm text-red-600 mt-1">Recommendation: <span x-text="item.recommendation"></span></p>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <span :class="item.status === 'passed' ? 'bg-green-100 text-green-800' : 
+                                         item.status === 'failed' ? 'bg-red-100 text-red-800' : 
+                                         'bg-yellow-100 text-yellow-800'"
+                                  class="inline-flex px-2 py-1 text-xs font-semibold rounded-full capitalize" 
+                                  x-text="item.status"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">15 of 18 checks passed</span>
+                    <button class="text-blue-600 hover:text-blue-800 text-sm">
+                        <i class="fas fa-sync mr-1"></i>Re-run Checks
+                    </button>
+                </div>
+                <div class="space-x-3">
+                    <button @click="showChecklistModal = false" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                        Close
+                    </button>
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        Submit for Approval
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approvers Modal -->
+    <div x-show="showApproversModal" x-cloak class="fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full" @click.stop>
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900">Event Approvers</h3>
+                <button @click="showApproversModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <template x-for="approver in eventApprovers" :key="approver.id">
+                        <div class="flex items-center space-x-4 p-4 border border-gray-200 rounded-lg">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-blue-600 text-lg"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-gray-900" x-text="approver.name"></h4>
+                                <p class="text-sm text-gray-600" x-text="approver.role"></p>
+                                <p class="text-xs text-gray-500" x-text="approver.department"></p>
+                            </div>
+                            <div class="text-right">
+                                <span :class="approver.status === 'Approved' ? 'bg-green-100 text-green-800' : 
+                                             approver.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                             'bg-gray-100 text-gray-800'"
+                                      class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                                      x-text="approver.status"></span>
+                                <p class="text-xs text-gray-500 mt-1" x-text="approver.lastAction"></p>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                <button @click="showApproversModal = false" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Review Modal -->
+    <div x-show="showApprovalModal" x-cloak class="fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-screen overflow-y-auto" @click.stop>
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900">Event Approval Review</h3>
+                <button @click="showApprovalModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6" x-show="selectedApprovalItem">
+                <!-- Event Details -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-gray-900">Event Information</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Event Name:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.eventName"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Event Type:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.eventType"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Date:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.eventDate"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Budget:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.budget"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-gray-900">Submission Details</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Submitted By:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.submittedBy"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Submission Date:</span>
+                                <span class="font-medium" x-text="selectedApprovalItem?.submittedDate"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Priority:</span>
+                                <span class="font-medium text-yellow-600">Medium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance Checklist Review -->
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-4">Compliance Checklist Results</h4>
+                    <div class="space-y-3">
+                        <template x-for="item in checklistItems.slice(0, 8)" :key="item.id">
+                            <div class="flex items-center justify-between p-3 border rounded-lg"
+                                 :class="item.status === 'passed' ? 'border-green-200 bg-green-50' : 
+                                        item.status === 'failed' ? 'border-red-200 bg-red-50' : 
+                                        'border-yellow-200 bg-yellow-50'">
+                                <div class="flex items-center space-x-3">
+                                    <i :class="item.status === 'passed' ? 'fas fa-check-circle text-green-500' : 
+                                              item.status === 'failed' ? 'fas fa-times-circle text-red-500' : 
+                                              'fas fa-exclamation-triangle text-yellow-500'"></i>
+                                    <span class="font-medium text-gray-900" x-text="item.title"></span>
+                                </div>
+                                <span :class="item.status === 'passed' ? 'bg-green-100 text-green-800' : 
+                                             item.status === 'failed' ? 'bg-red-100 text-red-800' : 
+                                             'bg-yellow-100 text-yellow-800'"
+                                      class="inline-flex px-2 py-1 text-xs font-semibold rounded-full capitalize" 
+                                      x-text="item.status"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Approval Decision -->
+                <div class="border-t pt-6">
+                    <h4 class="font-semibold text-gray-900 mb-4">Approval Decision</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Comments (Optional)</label>
+                            <textarea rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                      placeholder="Add any comments or requirements..."></textarea>
+                        </div>
+                        <div class="flex space-x-4">
+                            <button class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                                <i class="fas fa-check mr-2"></i>Approve Event
+                            </button>
+                            <button class="flex-1 bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700">
+                                <i class="fas fa-edit mr-2"></i>Request Changes
+                            </button>
+                            <button class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">
+                                <i class="fas fa-times mr-2"></i>Reject Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function complianceApp() {
+            return {
+                activeTab: 'dashboard',
+                showChecklistModal: false,
+                showApproversModal: false,
+                showApprovalModal: false,
+                showEventModal: false,
+                selectedApprovalItem: null,
+                
+                events: [
+                    {
+                        id: 1,
+                        name: 'Medical Conference Q1 2025',
+                        location: 'Boston, MA',
+                        type: 'Medical Conference',
+                        date: 'Mar 15, 2025',
+                        compliance: 'Non-Compliant',
+                        checklistProgress: 65,
+                        approvalStatus: 'Pending Review'
+                    },
+                    {
+                        id: 2,
+                        name: 'KOL Advisory Board',
+                        location: 'New York, NY',
+                        type: 'Advisory Board',
+                        date: 'Mar 22, 2025',
+                        compliance: 'Compliant',
+                        checklistProgress: 100,
+                        approvalStatus: 'Approved'
+                    },
+                    {
+                        id: 3,
+                        name: 'Speaker Training Workshop',
+                        location: 'Chicago, IL',
+                        type: 'Training Workshop',
+                        date: 'Apr 5, 2025',
+                        compliance: 'Pending Review',
+                        checklistProgress: 80,
+                        approvalStatus: 'Pending Approval'
+                    },
+                    {
+                        id: 4,
+                        name: 'Regional Sales Meeting',
+                        location: 'San Francisco, CA',
+                        type: 'Sales Meeting',
+                        date: 'Apr 12, 2025',
+                        compliance: 'Compliant',
+                        checklistProgress: 95,
+                        approvalStatus: 'Ready for Approval'
+                    }
+                ],
+
+                pendingApprovals: [
+                    {
+                        id: 1,
+                        eventName: 'Medical Conference Q1 2025',
+                        eventType: 'Medical Conference',
+                        eventDate: 'Mar 15, 2025',
+                        budget: '$25,000',
+                        submittedBy: 'John Smith',
+                        submittedDate: '2 hours ago',
+                        issuesCount: 3
+                    },
+                    {
+                        id: 2,
+                        eventName: 'Speaker Training Workshop',
+                        eventType: 'Training Workshop',
+                        eventDate: 'Apr 5, 2025',
+                        budget: '$15,000',
+                        submittedBy: 'Sarah Johnson',
+                        submittedDate: '1 day ago',
+                        issuesCount: 1
+                    }
+                ],
+
+                recentApprovals: [
+                    {
+                        id: 1,
+                        eventName: 'KOL Advisory Board',
+                        approvedBy: 'Lauren Bailey',
+                        approvedDate: '2 days ago'
+                    },
+                    {
+                        id: 2,
+                        eventName: 'Product Launch Event',
+                        approvedBy: 'Michael Chen',
+                        approvedDate: '3 days ago'
+                    }
+                ],
+
+                approvalHistory: [
+                    {
+                        id: 1,
+                        eventName: 'Medical Conference Q1 2025',
+                        submittedBy: 'John Smith',
+                        submissionDate: 'Jan 15, 2025',
+                        approvedBy: 'Lauren Bailey',
+                        decisionDate: 'Jan 17, 2025',
+                        status: 'Approved'
+                    },
+                    {
+                        id: 2,
+                        eventName: 'Vendor Meeting',
+                        submittedBy: 'Sarah Johnson',
+                        submissionDate: 'Jan 10, 2025',
+                        approvedBy: 'Michael Chen',
+                        decisionDate: 'Jan 12, 2025',
+                        status: 'Rejected'
+                    }
+                ],
+
+                checklistItems: [
+                    {
+                        id: 1,
+                        title: 'Agenda Document Required',
+                        description: 'Document of type Agenda is required',
+                        status: 'passed'
+                    },
+                    {
+                        id: 2,
+                        title: 'CV Document Required',
+                        description: 'Document of type CV is required (0/1)',
+                        status: 'failed',
+                        issue: 'CV document not provided',
+                        recommendation: 'Upload CV document for all speakers'
+                    },
+                    {
+                        id: 3,
+                        title: 'Future End Date/Time',
+                        description: 'Engagement End Date/Time must be in the future',
+                        status: 'passed'
+                    },
+                    {
+                        id: 4,
+                        title: 'Future Start Date/Time',
+                        description: 'Engagement Start Date/Time must be in the future',
+                        status: 'passed'
+                    },
+                    {
+                        id: 5,
+                        title: 'Caterer Requirements',
+                        description: 'Number of Caterers must be greater than 0',
+                        status: 'passed'
+                    },
+                    {
+                        id: 6,
+                        title: 'HCO Locations',
+                        description: 'Number of HCO locations must be greater than 0',
+                        status: 'failed',
+                        issue: 'No HCO locations specified',
+                        recommendation: 'Add at least one HCO location'
+                    },
+                    {
+                        id: 7,
+                        title: 'Objectives Required',
+                        description: 'Objectives is required and must be at least 50 characters',
+                        status: 'passed'
+                    },
+                    {
+                        id: 8,
+                        title: '30-Day Advance Notice',
+                        description: 'Start Date/Time must be at least 30 days ahead',
+                        status: 'warning',
+                        issue: 'Event is only 25 days ahead',
+                        recommendation: 'Consider rescheduling or request exception'
+                    },
+                    {
+                        id: 9,
+                        title: 'Meeting Member Services',
+                        description: 'Number of Meeting Member Services for each expert must be greater than 0',
+                        status: 'passed'
+                    },
+                    {
+                        id: 10,
+                        title: 'Date Range Validation',
+                        description: 'Engagement End Date/Time must be later than Start Date/Time',
+                        status: 'passed'
+                    },
+                    {
+                        id: 11,
+                        title: 'Attendee Limit',
+                        description: 'Number of account attendees must be less than or equal to 10',
+                        status: 'passed'
+                    },
+                    {
+                        id: 12,
+                        title: 'Expert Range',
+                        description: 'Number of experts must be between 1 and 2',
+                        status: 'passed'
+                    },
+                    {
+                        id: 13,
+                        title: 'Estimated Expenses',
+                        description: 'There must be at least one estimated expense',
+                        status: 'passed'
+                    },
+                    {
+                        id: 14,
+                        title: 'Record Type Matching',
+                        description: 'Account Attendee Record Type Name must match Account Record Type on Meeting Topic',
+                        status: 'passed'
+                    },
+                    {
+                        id: 15,
+                        title: 'Specialty Matching',
+                        description: 'Account Attendee Specialty must match Account Specialty on Meeting Topic',
+                        status: 'passed'
+                    },
+                    {
+                        id: 16,
+                        title: 'Active Locations and Vendors',
+                        description: 'All locations and vendors must be active',
+                        status: 'passed'
+                    },
+                    {
+                        id: 17,
+                        title: 'No Expense Discrepancies',
+                        description: 'Meeting Expenses should not have discrepancy reasons',
+                        status: 'failed',
+                        issue: 'Expense discrepancy found',
+                        recommendation: 'Review and resolve expense discrepancies'
+                    },
+                    {
+                        id: 18,
+                        title: 'Attendee Count Validation',
+                        description: 'Number of Attendees must match min/max on Meeting Topic',
+                        status: 'passed'
+                    }
+                ],
+
+                eventApprovers: [
+                    {
+                        id: 1,
+                        name: 'Lauren Bailey',
+                        role: 'Finance Manager',
+                        department: 'Finance',
+                        status: 'Pending',
+                        lastAction: 'Assigned 2 hours ago'
+                    },
+                    {
+                        id: 2,
+                        name: 'Michael Chen',
+                        role: 'Regional Director',
+                        department: 'Sales',
+                        status: 'Not Started',
+                        lastAction: 'Pending previous approval'
+                    },
+                    {
+                        id: 3,
+                        name: 'Dr. Sarah Williams',
+                        role: 'Medical Affairs Director',
+                        department: 'Medical Affairs',
+                        status: 'Not Started',
+                        lastAction: 'Pending previous approvals'
+                    }
+                ],
+
+                auditLogs: [
+                    {
+                        id: 1,
+                        timestamp: '2025-01-15 14:30:25',
+                        user: 'Lauren Bailey',
+                        action: 'Compliance Check',
+                        target: 'Medical Conference Q1 2025',
+                        details: 'Pre-submission checklist executed',
+                        result: 'Failed'
+                    },
+                    {
+                        id: 2,
+                        timestamp: '2025-01-15 14:25:10',
+                        user: 'John Smith',
+                        action: 'Event Submission',
+                        target: 'Medical Conference Q1 2025',
+                        details: 'Event submitted for approval',
+                        result: 'Success'
+                    },
+                    {
+                        id: 3,
+                        timestamp: '2025-01-15 14:20:45',
+                        user: 'Lauren Bailey',
+                        action: 'Rule Change',
+                        target: 'CV Document Requirement',
+                        details: 'Modified CV requirement rule for Medical Conferences',
+                        result: 'Success'
+                    },
+                    {
+                        id: 4,
+                        timestamp: '2025-01-15 13:45:30',
+                        user: 'Michael Chen',
+                        action: 'Approval Decision',
+                        target: 'KOL Advisory Board',
+                        details: 'Event approved with conditions',
+                        result: 'Success'
+                    }
+                ],
+
+                viewChecklist(event) {
+                    this.showChecklistModal = true;
+                },
+
+                viewApprovers(event) {
+                    this.showApproversModal = true;
+                },
+
+                openApprovalModal(item) {
+                    this.selectedApprovalItem = item;
+                    this.showApprovalModal = true;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{allowFeatureToRun_semver: true, metadata_semver: null, description_semver: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', disableFalcon_semver: false,
+  shouldBlock_semver: false, shouldBlockFalcon_semver: false}

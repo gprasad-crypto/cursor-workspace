@@ -1,0 +1,4 @@
+disableGlobally: false
+list:
+  - dci/sfci-test:
+      GRC-Case: 00660593

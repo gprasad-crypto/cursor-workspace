@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Creation - Basic Info</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f3f3;
+            color: #03234d;
+            font-size: 13px;
+            line-height: 18px;
+        }
+
+        /* Global Header */
+        .global-header {
+            background-color: #ffffff;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            box-shadow: 0px -1px 1px 0px rgba(0,0,0,0.043), 0px 1.4px 1.5px 0px rgba(0,0,0,0.09), 0px 0px 1.49px 0px rgba(0,0,0,0.09);
+        }
+
+        .logo-container {
+            width: 200px;
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .salesforce-logo {
+            width: 61px;
+            height: 42px;
+            background: linear-gradient(135deg, #1798c1, #0176d3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .search-container {
+            width: 483px;
+            max-width: 483px;
+            min-width: 483px;
+        }
+
+        .search-bar {
+            background-color: #ffffff;
+            border: 1px solid #5c5c5c;
+            border-radius: 9999px;
+            padding: 8px 16px;
+            width: 100%;
+            font-size: 13px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+        }
+
+        .search-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 13px;
+            background: transparent;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 16px;
+        }
+
+        .header-icon {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .header-icon:hover {
+            background-color: #f3f3f3;
+        }
+
+        .split-button {
+            display: flex;
+            border: 1px solid #5c5c5c;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .split-button-main {
+            background-color: #ffffff;
+            padding: 5px;
+            border-right: 1px solid #5c5c5c;
+        }
+
+        .split-button-menu {
+            background-color: #ffffff;
+            padding: 5px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1798c1, #0176d3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* Global Navigation */
+        .global-navigation {
+            background-color: #ffffff;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 0 4px 0;
+            box-shadow: 0px -1px 1px 0px rgba(0,0,0,0.043), 0px 1.4px 1.5px 0px rgba(0,0,0,0.09), 0px 0px 1.49px 0px rgba(0,0,0,0.09);
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            padding-right: 24px;
+        }
+
+        .app-name {
+            padding: 0 16px 0 24px;
+            max-width: 320px;
+            display: flex;
+            align-items: center;
+            height: 32px;
+        }
+
+        .app-name-text {
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 28px;
+            color: #03234d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            height: 32px;
+        }
+
+        .nav-tab-content {
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 12px;
+            gap: 8px;
+        }
+
+        .nav-tab-label {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 19px;
+            color: #03234d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-tab.active .nav-tab-label {
+            color: #0250d9;
+        }
+
+        .nav-tab-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .nav-tab-border {
+            height: 3px;
+            width: 100%;
+            background-color: #ffffff;
+            margin-bottom: -3px;
+        }
+
+        .nav-tab.active .nav-tab-border {
+            background-color: #0250d9;
+        }
+
+        .edit-button {
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+        }
+
+        .edit-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+
+        /* Page Content */
+        .page-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 16px;
+            width: 100%;
+        }
+
+        /* Modal */
+        .modal {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px;
+            width: 100%;
+        }
+
+        .modal-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 748px;
+            width: 100%;
+        }
+
+        .modal-container {
+            flex: 1;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0px -1px 1.7px 0px rgba(0,0,0,0.027), 0px 5.7px 5.9px 0px rgba(0,0,0,0.07), 0px 0px 5.9px 0px rgba(0,0,0,0.07);
+            width: 100%;
+        }
+
+        /* Modal Header */
+        .modal-header {
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 20px 20px 0 0;
+            border-bottom: 1px solid #c9c9c9;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 28px;
+            color: #03234d;
+            text-align: center;
+            height: 28px;
+        }
+
+        /* Modal Body */
+        .modal-body {
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 615px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* Banner */
+        .banner {
+            background-color: #ffffff;
+            height: 134px;
+            border-radius: 20px;
+            width: 1376px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 88px;
+            overflow: hidden;
+            border: 1px solid #c9c9c9;
+            position: relative;
+        }
+
+        .banner-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 16px;
+            width: 867px;
+        }
+
+        .banner-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 599px;
+        }
+
+        .banner-title {
+            font-size: 24px;
+            font-weight: 400;
+            line-height: 32px;
+            color: #03234d;
+        }
+
+        .banner-description {
+            font-size: 13px;
+            line-height: 18px;
+            color: #03234d;
+            letter-spacing: -0.078px;
+        }
+
+        .banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .search-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 574px;
+        }
+
+        .combobox-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 54px;
+            width: 100%;
+        }
+
+        .combobox-input {
+            background-color: #ffffff;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #5c5c5c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            width: 100%;
+        }
+
+        .combobox-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+        }
+
+        .combobox-text {
+            flex: 1;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 13px;
+            line-height: 20px;
+            color: #5c5c5c;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .advance-search-btn {
+            background-color: #ffffff;
+            border: 1px solid #5c5c5c;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 1px 16px;
+            cursor: pointer;
+        }
+
+        .advance-search-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .btn-text {
+            font-size: 14px;
+            line-height: 19px;
+            color: #0250d9;
+            white-space: nowrap;
+        }
+
+        .banner-illustration {
+            height: 218px;
+            width: 421px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #fef3d9, #e8f4fd);
+            border-radius: 0 20px 20px 0;
+        }
+
+        /* Subject Cards Section */
+        .subjects-section {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            height: 581px;
+            width: 1375px;
+        }
+
+        .subjects-header {
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            padding: 16px 16px 0;
+            width: 1375px;
+        }
+
+        .subjects-label {
+            flex: 1;
+            font-size: 12px;
+            line-height: 17px;
+            color: #5c5c5c;
+        }
+
+        .subjects-grid {
+            display: flex;
+            gap: 25px;
+            height: 120px;
+            width: 1359px;
+            padding: 0 16px;
+        }
+
+        .subject-card {
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            border: 1px solid #c9c9c9;
+            width: 441px;
+        }
+
+        .subject-card-header {
+            display: flex;
+            gap: 34px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .subject-info {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            width: 282px;
+        }
+
+        .subject-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .subject-icon-bg {
+            position: absolute;
+            inset: 0;
+            background-color: #ba01ff;
+            border-radius: 4px;
+        }
+
+        .subject-icon-img {
+            position: absolute;
+            inset: 20%;
+            width: 60%;
+            height: 60%;
+        }
+
+        .subject-name {
+            font-family: "Salesforce Sans", sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 24px;
+            color: #0250d9;
+            white-space: nowrap;
+        }
+
+        .subject-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .button-group {
+            border-radius: 9999px;
+            border: 1px solid #5c5c5c;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .button-group-btn {
+            background-color: #ffffff;
+            height: 32px;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            cursor: pointer;
+            border-right: 1px solid #5c5c5c;
+        }
+
+        .button-group-btn:last-child {
+            border-right: none;
+            border-radius: 0 9999px 9999px 0;
+        }
+
+        .button-group-btn:first-child {
+            border-radius: 9999px 0 0 9999px;
+        }
+
+        .button-group-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .btn-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .subject-details {
+            display: flex;
+            gap: 22px;
+            height: 38px;
+            align-items: center;
+            width: 308px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 38px;
+            font-size: 13px;
+        }
+
+        .detail-label {
+            font-family: "Lato", sans-serif;
+            color: #5c5c5c;
+        }
+
+        .detail-value {
+            font-family: "Segoe UI", sans-serif;
+            color: #2e2e2e;
+            line-height: 20px;
+            white-space: nowrap;
+        }
+
+        .visual-card {
+            flex: 1;
+            background-color: #ffffff;
+            height: 323px;
+            border-radius: 8px;
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            background-color: #ffffff;
+            height: 64px;
+            border-radius: 0 0 20px 20px;
+            border-top: 1px solid #c9c9c9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            padding: 16px 12px;
+            width: 100%;
+        }
+
+        .footer-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .footer-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .footer-btn {
+            background-color: #ffffff;
+            border: 1px solid #5c5c5c;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 1px 16px;
+            cursor: pointer;
+        }
+
+        .footer-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .footer-btn.primary {
+            background-color: #066afe;
+            border-color: #066afe;
+            color: #ffffff;
+        }
+
+        .footer-btn.primary:hover {
+            background-color: #0250d9;
+        }
+
+        .footer-btn-text {
+            font-size: 14px;
+            line-height: 19px;
+            color: #0250d9;
+            white-space: nowrap;
+        }
+
+        .footer-btn.primary .footer-btn-text {
+            color: #ffffff;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .progress-step {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 2px;
+            height: 16px;
+        }
+
+        .step-indicator {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+        }
+
+        .step-oval {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #c9c9c9;
+            position: relative;
+        }
+
+        .step-oval.completed {
+            background-color: #066afe;
+        }
+
+        .step-check {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            color: #ffffff;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+            justify-content: center;
+            height: 16px;
+            padding: 0 4px 0 0;
+        }
+
+        .progress-bar {
+            background-color: #c9c9c9;
+            height: 2px;
+            width: 100%;
+        }
+
+        .progress-bar.completed {
+            background-color: #066afe;
+        }
+
+        .step-end {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            width: 16px;
+            height: 16px;
+        }
+
+        .step-end-indicator {
+            width: 16px;
+            height: 16px;
+            background-color: #c9c9c9;
+            border-radius: 50%;
+        }
+
+        /* Third Panel */
+        .third-panel {
+            position: fixed;
+            top: 0;
+            left: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: #ffffff;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .third-panel.open {
+            left: 0;
+        }
+
+        .third-panel-header {
+            background-color: #f3f3f3;
+            padding: 20px;
+            border-bottom: 1px solid #c9c9c9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .third-panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #03234d;
+        }
+
+        .close-panel-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #5c5c5c;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .close-panel-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .third-panel-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .topic-detail-section {
+            margin-bottom: 24px;
+        }
+
+        .topic-detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #5c5c5c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .topic-detail-value {
+            font-size: 14px;
+            color: #03234d;
+            line-height: 1.5;
+        }
+
+        .topic-icon-large {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: #ba01ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .topic-actions-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .panel-action-btn {
+            background-color: #ffffff;
+            border: 1px solid #5c5c5c;
+            border-radius: 8px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #03234d;
+        }
+
+        .panel-action-btn:hover {
+            background-color: #f3f3f3;
+            border-color: #0250d9;
+        }
+
+        .panel-action-btn.primary {
+            background-color: #0250d9;
+            border-color: #0250d9;
+            color: #ffffff;
+        }
+
+        .panel-action-btn.primary:hover {
+            background-color: #066afe;
+        }
+
+        .topic-metadata {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .metadata-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .metadata-row:last-child {
+            border-bottom: none;
+        }
+
+        .metadata-label {
+            font-size: 12px;
+            color: #5c5c5c;
+            font-weight: 500;
+        }
+
+        .metadata-value {
+            font-size: 13px;
+            color: #03234d;
+            font-weight: 400;
+        }
+
+        /* Overlay */
+        .panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+            z-index: 999;
+        }
+
+        .panel-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Subject card hover effect */
+        .subject-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .subject-card.selected {
+            border-color: #0250d9;
+            box-shadow: 0 0 0 2px rgba(2, 80, 217, 0.2);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1400px) {
+            .banner,
+            .subjects-section,
+            .subjects-header {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .subjects-grid {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .subject-card {
+                flex: 1;
+                min-width: 300px;
+            }
+
+            .third-panel {
+                width: 350px;
+                left: -350px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .third-panel {
+                width: 100%;
+                left: -100%;
+            }
+        }
+
+        /* Icons */
+        .icon {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .search-icon-svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Global Header -->
+    <div class="global-header">
+        <div class="logo-container">
+            <div class="salesforce-logo">☁</div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-bar">
+                <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search...">
+            </div>
+        </div>
+        
+        <div class="header-icons">
+            <div class="header-icon">⚡</div>
+            
+            <div class="split-button">
+                <div class="split-button-main">
+                    <div class="header-icon">⭐</div>
+                </div>
+                <div class="split-button-menu">
+                    <div class="header-icon">▼</div>
+                </div>
+            </div>
+            
+            <div class="header-icon">➕</div>
+            <div class="header-icon">🎯</div>
+            <div class="header-icon">❓</div>
+            <div class="header-icon">⚙️</div>
+            <div class="header-icon">🔔</div>
+            <div class="user-avatar">GP</div>
+        </div>
+    </div>
+
+    <!-- Global Navigation -->
+    <div class="global-navigation">
+        <div class="nav-tabs">
+            <div class="app-name">
+                <div class="app-name-text">Home</div>
+            </div>
+            
+            <div class="nav-tab">
+                <div class="nav-tab-content">
+                    <div class="nav-tab-label">Home</div>
+                    <div class="nav-tab-icon">🔄</div>
+                </div>
+                <div class="nav-tab-border"></div>
+            </div>
+            
+            <div class="nav-tab">
+                <div class="nav-tab-content">
+                    <div class="nav-tab-label">Event</div>
+                    <div class="nav-tab-icon">🔄</div>
+                </div>
+                <div class="nav-tab-border"></div>
+            </div>
+            
+            <div class="nav-tab active">
+                <div class="nav-tab-content">
+                    <div class="nav-tab-label">Create Event</div>
+                </div>
+                <div class="nav-tab-border"></div>
+            </div>
+        </div>
+        
+        <div class="edit-button">
+            <div class="edit-icon">✏️</div>
+        </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+        <!-- Modal -->
+        <div class="modal">
+            <div class="modal-content">
+                <div class="modal-container">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <div class="modal-title">New Event</div>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+                        <!-- Banner -->
+                        <div class="banner">
+                            <div class="banner-content">
+                                <div class="banner-text">
+                                    <div class="banner-title">Add Subject</div>
+                                    <div class="banner-description">Start by searching topics you want to add</div>
+                                </div>
+                                
+                                <div class="banner-actions">
+                                    <div class="search-section">
+                                        <div class="combobox-container">
+                                            <div class="combobox-input">
+                                                <div class="combobox-icon">
+                                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <circle cx="11" cy="11" r="8"></circle>
+                                                        <path d="m21 21-4.35-4.35"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="combobox-text">Product Name</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="advance-search-btn">
+                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"></polygon>
+                                        </svg>
+                                        <div class="btn-text">Advance Search / Bulk selection</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="banner-illustration">
+                                <!-- Mountain/landscape illustration placeholder -->
+                            </div>
+                        </div>
+
+                        <!-- Subjects Section -->
+                        <div class="subjects-section">
+                            <div class="subjects-header">
+                                <div class="subjects-label">Added Subjects:</div>
+                            </div>
+                            
+                            <div class="subjects-grid">
+                                <!-- Subject Card 1 -->
+                                <div class="subject-card">
+                                    <div class="subject-card-header">
+                                        <div class="subject-info">
+                                            <div class="subject-icon">
+                                                <div class="subject-icon-bg"></div>
+                                                <div class="subject-icon-img">📱</div>
+                                            </div>
+                                            <div class="subject-name">Topic Name</div>
+                                        </div>
+                                        
+                                        <div class="subject-actions">
+                                            <div class="button-group">
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                        <polyline points="14,2 14,8 20,8"></polyline>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="subject-details">
+                                        <div class="detail-item" style="width: 78px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 92px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 94px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Subject Card 2 -->
+                                <div class="subject-card">
+                                    <div class="subject-card-header">
+                                        <div class="subject-info">
+                                            <div class="subject-icon">
+                                                <div class="subject-icon-bg"></div>
+                                                <div class="subject-icon-img">📱</div>
+                                            </div>
+                                            <div class="subject-name">Topic Name</div>
+                                        </div>
+                                        
+                                        <div class="subject-actions">
+                                            <div class="button-group">
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                        <polyline points="14,2 14,8 20,8"></polyline>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="subject-details">
+                                        <div class="detail-item" style="width: 78px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 92px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 94px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Subject Card 3 -->
+                                <div class="subject-card">
+                                    <div class="subject-card-header">
+                                        <div class="subject-info">
+                                            <div class="subject-icon">
+                                                <div class="subject-icon-bg"></div>
+                                                <div class="subject-icon-img">📱</div>
+                                            </div>
+                                            <div class="subject-name">Topic Name</div>
+                                        </div>
+                                        
+                                        <div class="subject-actions">
+                                            <div class="button-group">
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                        <polyline points="14,2 14,8 20,8"></polyline>
+                                                    </svg>
+                                                </div>
+                                                <div class="button-group-btn">
+                                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="subject-details">
+                                        <div class="detail-item" style="width: 78px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 92px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                        <div class="detail-item" style="width: 94px;">
+                                            <div class="detail-label">Name</div>
+                                            <div class="detail-value">Lorem Ipsum</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Visual Card Placeholder -->
+                            <div class="visual-card"></div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="modal-footer">
+                        <div class="footer-left">
+                            <div class="footer-btn">
+                                <div class="footer-btn-text">Previous</div>
+                            </div>
+                        </div>
+                        
+                        <div class="footer-center">
+                            <!-- Progress Indicator -->
+                            <div class="progress-indicator">
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval completed">
+                                            <div class="step-check">✓</div>
+                                        </div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar completed"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval">2</div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval"></div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval"></div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval"></div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-step">
+                                    <div class="step-indicator">
+                                        <div class="step-oval"></div>
+                                    </div>
+                                    <div class="step-bar">
+                                        <div class="progress-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="step-end">
+                                    <div class="step-end-indicator"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="footer-right">
+                            <div class="footer-btn">
+                                <div class="footer-btn-text">Cancel</div>
+                            </div>
+                            <div class="footer-btn primary">
+                                <div class="footer-btn-text">Save and Next</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Third Panel -->
+    <div class="panel-overlay" id="panelOverlay"></div>
+    <div class="third-panel" id="thirdPanel">
+        <div class="third-panel-header">
+            <div class="third-panel-title" id="panelTitle">Topic Details</div>
+            <button class="close-panel-btn" id="closePanelBtn">×</button>
+        </div>
+        
+        <div class="third-panel-content">
+            <div class="topic-icon-large" id="panelTopicIcon">📱</div>
+            
+            <div class="topic-detail-section">
+                <div class="topic-detail-label">Topic Name</div>
+                <div class="topic-detail-value" id="panelTopicName">AI & Machine Learning</div>
+            </div>
+            
+            <div class="topic-detail-section">
+                <div class="topic-detail-label">Description</div>
+                <div class="topic-detail-value" id="panelTopicDescription">
+                    Explore the latest advancements in artificial intelligence and machine learning technologies. 
+                    Learn about implementation strategies, best practices, and real-world applications.
+                </div>
+            </div>
+            
+            <div class="topic-detail-section">
+                <div class="topic-detail-label">Category</div>
+                <div class="topic-detail-value" id="panelTopicCategory">Technology & Innovation</div>
+            </div>
+            
+            <div class="topic-metadata">
+                <div class="metadata-row">
+                    <span class="metadata-label">Status</span>
+                    <span class="metadata-value">Active</span>
+                </div>
+                <div class="metadata-row">
+                    <span class="metadata-label">Created</span>
+                    <span class="metadata-value">Dec 15, 2024</span>
+                </div>
+                <div class="metadata-row">
+                    <span class="metadata-label">Last Modified</span>
+                    <span class="metadata-value">Dec 20, 2024</span>
+                </div>
+                <div class="metadata-row">
+                    <span class="metadata-label">Priority</span>
+                    <span class="metadata-value">High</span>
+                </div>
+            </div>
+            
+            <div class="topic-actions-panel">
+                <button class="panel-action-btn primary">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Edit Topic
+                </button>
+                
+                <button class="panel-action-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14,2 14,8 20,8"></polyline>
+                    </svg>
+                    View Details
+                </button>
+                
+                <button class="panel-action-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                    </svg>
+                    Duplicate Topic
+                </button>
+                
+                <button class="panel-action-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="m19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Remove Topic
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Topic data for the panel
+        const topicData = {
+            'topic-1': {
+                name: 'AI & Machine Learning',
+                description: 'Explore the latest advancements in artificial intelligence and machine learning technologies. Learn about implementation strategies, best practices, and real-world applications.',
+                category: 'Technology & Innovation',
+                icon: '🤖',
+                status: 'Active',
+                created: 'Dec 15, 2024',
+                modified: 'Dec 20, 2024',
+                priority: 'High'
+            },
+            'topic-2': {
+                name: 'Cloud Computing',
+                description: 'Discover cloud computing solutions, migration strategies, and optimization techniques for modern enterprise applications.',
+                category: 'Infrastructure',
+                icon: '☁️',
+                status: 'Active',
+                created: 'Dec 10, 2024',
+                modified: 'Dec 18, 2024',
+                priority: 'Medium'
+            },
+            'topic-3': {
+                name: 'Data Analytics',
+                description: 'Learn about data visualization, business intelligence, and advanced analytics techniques to drive data-driven decisions.',
+                category: 'Analytics',
+                icon: '📊',
+                status: 'Draft',
+                created: 'Dec 12, 2024',
+                modified: 'Dec 19, 2024',
+                priority: 'High'
+            }
+        };
+
+        // Basic interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Panel elements
+            const thirdPanel = document.getElementById('thirdPanel');
+            const panelOverlay = document.getElementById('panelOverlay');
+            const closePanelBtn = document.getElementById('closePanelBtn');
+            
+            // Panel content elements
+            const panelTitle = document.getElementById('panelTitle');
+            const panelTopicIcon = document.getElementById('panelTopicIcon');
+            const panelTopicName = document.getElementById('panelTopicName');
+            const panelTopicDescription = document.getElementById('panelTopicDescription');
+            const panelTopicCategory = document.getElementById('panelTopicCategory');
+            
+            // Subject cards
+            const subjectCards = document.querySelectorAll('.subject-card');
+            
+            // Function to open the third panel
+            function openThirdPanel(topicId) {
+                const topic = topicData[topicId] || topicData['topic-1'];
+                
+                // Update panel content
+                panelTitle.textContent = `${topic.name} Details`;
+                panelTopicIcon.textContent = topic.icon;
+                panelTopicName.textContent = topic.name;
+                panelTopicDescription.textContent = topic.description;
+                panelTopicCategory.textContent = topic.category;
+                
+                // Update metadata
+                const metadataRows = document.querySelectorAll('.metadata-row');
+                if (metadataRows.length >= 4) {
+                    metadataRows[0].querySelector('.metadata-value').textContent = topic.status;
+                    metadataRows[1].querySelector('.metadata-value').textContent = topic.created;
+                    metadataRows[2].querySelector('.metadata-value').textContent = topic.modified;
+                    metadataRows[3].querySelector('.metadata-value').textContent = topic.priority;
+                }
+                
+                // Show panel and overlay
+                thirdPanel.classList.add('open');
+                panelOverlay.classList.add('active');
+                
+                // Add selected state to clicked card
+                subjectCards.forEach(card => card.classList.remove('selected'));
+                const clickedCard = document.querySelector(`[data-topic-id="${topicId}"]`);
+                if (clickedCard) {
+                    clickedCard.classList.add('selected');
+                }
+            }
+            
+            // Function to close the third panel
+            function closeThirdPanel() {
+                thirdPanel.classList.remove('open');
+                panelOverlay.classList.remove('active');
+                
+                // Remove selected state from all cards
+                subjectCards.forEach(card => card.classList.remove('selected'));
+            }
+            
+            // Add click handlers to subject cards
+            subjectCards.forEach((card, index) => {
+                // Add data attribute for topic identification
+                card.setAttribute('data-topic-id', `topic-${index + 1}`);
+                
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on action buttons
+                    if (e.target.closest('.button-group-btn')) {
+                        return;
+                    }
+                    
+                    const topicId = this.getAttribute('data-topic-id');
+                    openThirdPanel(topicId);
+                });
+            });
+            
+            // Close panel handlers
+            closePanelBtn.addEventListener('click', closeThirdPanel);
+            panelOverlay.addEventListener('click', closeThirdPanel);
+            
+            // Close panel on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && thirdPanel.classList.contains('open')) {
+                    closeThirdPanel();
+                }
+            });
+            
+            // Panel action buttons
+            const panelActionBtns = document.querySelectorAll('.panel-action-btn');
+            panelActionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const text = this.textContent.trim();
+                    console.log(`Panel action: ${text}`);
+                    
+                    // You can add specific actions here
+                    if (text === 'Remove Topic') {
+                        if (confirm('Are you sure you want to remove this topic?')) {
+                            console.log('Topic removed');
+                            closeThirdPanel();
+                        }
+                    }
+                });
+            });
+            
+            // Search functionality
+            const searchInput = document.querySelector('.search-input');
+            const comboboxInput = document.querySelector('.combobox-input');
+            const advanceSearchBtn = document.querySelector('.advance-search-btn');
+            
+            // Button interactions (prevent panel opening)
+            const buttonGroupBtns = document.querySelectorAll('.button-group-btn');
+            buttonGroupBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent card click
+                    console.log('Action button clicked');
+                });
+            });
+            
+            // Footer button interactions
+            const footerBtns = document.querySelectorAll('.footer-btn');
+            footerBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const text = this.querySelector('.footer-btn-text').textContent;
+                    console.log(`${text} clicked`);
+                });
+            });
+            
+            // Combobox interaction
+            if (comboboxInput) {
+                comboboxInput.addEventListener('click', function() {
+                    console.log('Combobox clicked');
+                });
+            }
+            
+            // Advance search button
+            if (advanceSearchBtn) {
+                advanceSearchBtn.addEventListener('click', function() {
+                    console.log('Advance search clicked');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+disableGlobally: true # If disableGlobally=true, then following list will act as allow list otherwise exception list
+blockOnFailure: false
+disableFalcon: false #This is optional to manage customers promoting to falcon, this is suggested to be used in pilot mode.
+list:
+  - org1/repo1:
+      GRC-Case: 123123
+  - sfci/testrepo:
+  - sfci/repo1:
+      buildEnvName: ANY
+      gitScmUrl: [github.com] #this will search for the repo only under github.com. defaults to git.soma.salesforce.com
+      extraInfo: xyz
+  - dev.*ci:
+  - org2/repo2:
+      sfdc-unicorn-python-lib
+  - org3/repo3:
+      sfdc-unicorn-python-lib2.7
+      # extraInfo: abc -> this metadata is not allowed since key value type should be consistent-- mixing of list and dict is not supported
+
+#Block mode params
+blockDisableGlobally: true #Use this when you want to run a feature for selected repos in blocking mode. When you want to enable blokcing mode for all repos then remove this section of block mode params and use only the section above.
+blockDisableFalcon: true #Use this when you want to run a feature for all falcon repos in blocking mode 
+blockList: #Use this list when you want to run a feature for selected repos
+  - dci/repo1:
+  - dva-stratafile-smoketests/go-get-em:

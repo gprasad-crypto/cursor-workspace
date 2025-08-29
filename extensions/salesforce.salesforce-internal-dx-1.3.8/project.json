@@ -1,0 +1,63 @@
+{
+  "name": "vscode-extension",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/vscode-extension/src",
+  "tags": [
+    "type:application",
+    "platform:vscode"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/vscode-extension && npm run compile",
+        "cwd": "{workspaceRoot}"
+      },
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
+    },
+    "watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/vscode-extension && npm run watch",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/vscode-extension && npm run test",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/vscode-extension && npm run lint",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "package": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "build"
+      ],
+      "options": {
+        "command": "cd apps/vscode-extension && VSCODE_VERSION=$(node -p \"require('./package.json').version\") && npx vsce package --allow-missing-repository --no-git-tag-version --no-update-package-json --no-rewrite-relative-links -o salesforce-internal-dx-${RELEASE_VERSION:-$VSCODE_VERSION}.vsix ${RELEASE_VERSION:-$VSCODE_VERSION}",
+        "cwd": "{workspaceRoot}"
+      },
+      "outputs": [
+        "{projectRoot}/*.vsix"
+      ]
+    },
+    "check-types": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/vscode-extension && npm run check-types",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

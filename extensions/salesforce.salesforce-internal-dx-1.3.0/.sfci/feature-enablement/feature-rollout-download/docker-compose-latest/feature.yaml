@@ -1,0 +1,6 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+   - dva-stratafile-smoketests/test-docker-pipeline-containing-unitAndIT-test-phase:
+   - SFCI-Support/managed-docker:
+   - mc-einstein/(.*):
+   - service-cloud-realtime/(.*):

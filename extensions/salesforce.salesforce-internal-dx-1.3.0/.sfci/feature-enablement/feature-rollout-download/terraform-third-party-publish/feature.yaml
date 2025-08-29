@@ -1,0 +1,9 @@
+disableGlobally: true
+blockOnFailure: true
+list:
+  - dva-stratafile-smoketests/managed-3pp-terraform-providers:
+  - sfci-smoketests-emu/managed-3pp-terraform-providers:
+    - gitScmUrl: [github.com]
+  - sfci/managed-3pp-terraform-providers:
+    - gitScmUrl: [github.com]
+  - iac/3pp-terraform-providers:

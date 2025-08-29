@@ -1,0 +1,12 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - akshay-test-2/(.*): 
+      fetchTag: true
+      cloneDepth: 5
+  - sfci-pchugh-test-org/(.*):
+  - estates/(.*):
+  - servicemesh/(.*):
+  - dedupe/(.*):
+  - pbsgeo/(.*):
+  - sfci/(.*):
+  - codeai/codegenie-vscode-extension:

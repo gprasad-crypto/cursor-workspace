@@ -1,0 +1,62 @@
+disableGlobally: true  #If disableGlobally=false, then list will act as exception list
+list:
+  # AFINITI sfci test repos
+  - afiniti-sfci-pace/(.*):
+  - afiniti-sfci-team/(.*):
+  - afiniti-sfci-test2/(.*):
+  - afiniti-sfci-v2/(.*):
+  - dva-stratafile-smoketests/(.*):
+  # Ali service repos
+  - afiniti-ali/artifact-transfer-control:
+  - afiniti-ali/pgaas-helm-charts:
+  - chameleon/sfci-managed-preprocessor:
+  - chameleon/chameleon-multi-substrate-service:
+  - chameleon/managed-docker:
+  - chameleon/managed-docker-fork:
+  - chameleon/test-docker:
+  - chameleon/ura: # temporary to resolve ALI build issues
+  - chameleon/(.*): # enable all of chameleon repos
+  # - services/go-sfdc-bazel: # Temporary disablement (W-16403125)
+  # - services/sfdc-bazel: # Temporary disablement (W-16403125)
+  # - services/shared-repo-base-image: # Temporary disablement (W-16403125)
+  - falcon-ali/golang_build_cag:
+  - falcon-ali/golang_cag:
+  - falcon-ali/openpolicyagent:
+  - falcon-ali/sfdc_centos7_cag:
+  - falcon-ali/sfdc_centos7_openjdk8_cag:
+  - falcon-ali/sfdc_centos7_openjdk11_cag:
+  - falcon-ali/sfdc_centos7_openjdk15:
+  - falcon-ali/sfdc_centos7_openjdk17_cag:
+  - falcon-ali/sfdc_centos7_python3.6_cag:
+  - falcon-ali/sfdc_centos7_python3.7_cag:
+  - falcon-ali/sfdc_centos7_python3.9_cag:
+  - falcon-ali/sfdc_rhel9_cag:
+  - falcon-ali/sfdc_rhel9_golang_cag:
+  - falcon-ali/sfdc_rhel9_openjdk8_cag:
+  - falcon-ali/sfdc_rhel9_openjdk11_cag:
+  - falcon-ali/sfdc_rhel9_openjdk17_cag:
+  - falcon-ali/sfdc_rhel9_python3.9_cag:
+  - falcon-ali/sfdc_rhel9_python3.11_cag:
+  - falcon-ali/ali-build:
+  - jgiron/managed-docker:
+  - pki/ura:
+  - pki/carrs_adaptor:
+  - pki/ura-cli:
+  - pki/ura-watchdog:
+  - Infrastructure-Security/cockroach:
+  - TESTS/chameleon-multi-substrate-service-fit-tests:
+  - sam/synthetic-test-runner:
+  - sam/sam-fedx:
+  - sam/samfedxtest-fedx:
+  - sam/sam-helm-charts:
+  - sdb/sdb:
+  - operations-tooling-cag/ross:
+  - sfcd/ross:
+  - falcon-ali/spinnaker-cag:
+  - iac/tfregistry:
+  - sdd/sdd:
+  - Sayonara/sdb-archival-worker:
+  - Cache-as-a-Service/caas-metrics-publisher:
+  - Cache-as-a-Service/redis-docker:
+  - reference-architectures/ali-sbd-fix:
+  - kubernetes-integrations/kube-synthetic-scaler-helm-charts:

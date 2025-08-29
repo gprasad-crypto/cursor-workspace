@@ -1,0 +1,15 @@
+disableGlobally: true
+list:
+  - afiniti-sfci-team/test-docker:
+    enforce:
+  - afiniti-sfci-team/test-terraform:
+    enforce:
+  - afiniti-sfci-team/test-helm:
+  - fit-cag/fit-test-twister-configmaps:
+    enforce:
+  - fit-cag/(.*):
+    enforce:
+  - tests-cag/(.*):
+    enforce:
+  - afiniti-sfci-pace/test-docker:
+    enforce:

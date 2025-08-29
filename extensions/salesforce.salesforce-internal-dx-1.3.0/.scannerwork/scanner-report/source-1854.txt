@@ -1,0 +1,48 @@
+const vscode = {
+  Uri: {
+    parse: jest.fn(url => ({ toString: () => url })),
+    file: jest.fn(path => ({ fsPath: path }))
+  },
+  commands: {
+    executeCommand: jest.fn().mockResolvedValue(undefined)
+  },
+  window: {
+    showWarningMessage: jest.fn().mockResolvedValue(undefined),
+    withProgress: jest.fn((options, task) => task()),
+    createOutputChannel: jest.fn(() => ({
+      appendLine: jest.fn(),
+      append: jest.fn(),
+      clear: jest.fn(),
+      show: jest.fn(),
+      hide: jest.fn(),
+      dispose: jest.fn()
+    })),
+    createStatusBarItem: jest.fn(() => ({
+      text: '',
+      tooltip: '',
+      command: '',
+      show: jest.fn(),
+      dispose: jest.fn()
+    }))
+  },
+  workspace: {
+    workspaceFolders: [],
+    onDidChangeWorkspaceFolders: jest.fn(() => ({ dispose: jest.fn() }))
+  },
+  extensions: {
+    getExtension: jest.fn()
+  },
+  EventEmitter: jest.fn().mockImplementation(() => ({
+    event: jest.fn(),
+    fire: jest.fn()
+  })),
+  ProgressLocation: {
+    Window: 1
+  },
+  StatusBarAlignment: {
+    Left: 1,
+    Right: 2
+  }
+};
+
+module.exports = vscode; 

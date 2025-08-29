@@ -1,0 +1,5 @@
+# Please review any changes to this file with Andrey Falko or Will Anderson in #sfci-managed-v2-pilot-support
+# Will remove this feature-rollout file after buildpack pilot goes company wide (late 238 / early 240).
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: true
+list: []

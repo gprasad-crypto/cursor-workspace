@@ -1,0 +1,4 @@
+# With disableGlobally=false, this acts as an exception list
+disableGlobally: false
+list:
+  - mulesoft/sre-hf-data-collector-service: # REASON: This is a non-prod cronjob

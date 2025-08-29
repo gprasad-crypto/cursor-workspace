@@ -1,0 +1,7 @@
+// created from 'create-ts-index'
+
+export * from './absrtract-extension-updater';
+export * from './async-tmp';
+export * from './check-new-version';
+export * from './extension-updater';
+export * from './interfaces';

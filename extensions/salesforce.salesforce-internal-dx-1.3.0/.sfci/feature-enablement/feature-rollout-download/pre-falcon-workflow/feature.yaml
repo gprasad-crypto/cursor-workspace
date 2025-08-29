@@ -1,0 +1,6 @@
+disableGlobally: true # If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - sfci/publish-to-falcon:
+  - sfci/publish-to-falcondev:
+  - sfci/publish-to-falcon-bake:
+  - sfci/publish-config-bundle-to-falcon:

@@ -1,0 +1,6 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - pki/stampy-k8s-job:
+  - pki/stampy-p3-dev:
+  - dva-stratafile-smoketests/stampy-p3-sign-test:
+  - pki/stampy-p3-prod:

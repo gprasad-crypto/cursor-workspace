@@ -1,0 +1,6 @@
+disableGlobally: true
+list:
+  - dci/sfci-maven-project:
+  - dci/salesforce-test-client:
+  - dva-stratafile-smoketests/managed-mvn-publish-jar:
+  - dva-stratafile-smoketests/managed-docker:

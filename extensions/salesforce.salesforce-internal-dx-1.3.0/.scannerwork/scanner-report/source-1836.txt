@@ -1,0 +1,183 @@
+import * as vscode from 'vscode';
+import { createCategoryLogger } from './logger';
+import { ProfileService, Profile } from '../services/profileService';
+
+const log = createCategoryLogger('recentProfiles');
+
+interface RecentProfile {
+  id: string;
+  name: string;
+  lastUsed: number;
+}
+
+const RECENT_PROFILES_KEY = 'salesforce-internal-dx.recentProfiles';
+const MAX_RECENT_PROFILES = 5;
+
+export class RecentProfilesManager {
+  private context: vscode.ExtensionContext;
+  private profileService: ProfileService;
+
+  constructor(context: vscode.ExtensionContext) {
+    this.context = context;
+    this.profileService = ProfileService.getInstance();
+  }
+
+  /**
+   * Add a profile to the recent profiles list
+   */
+  addRecentProfile(profileId: string, profileName: string): void {
+    try {
+      const recentProfiles = this.getRecentProfiles();
+      
+      // Remove existing entry if it exists
+      const filteredProfiles = recentProfiles.filter(p => p.id !== profileId);
+      
+      // Add new entry at the beginning
+      const newProfile: RecentProfile = {
+        id: profileId,
+        name: profileName,
+        lastUsed: Date.now()
+      };
+      
+      filteredProfiles.unshift(newProfile);
+      
+      // Keep only the most recent profiles
+      const limitedProfiles = filteredProfiles.slice(0, MAX_RECENT_PROFILES);
+      
+      this.context.globalState.update(RECENT_PROFILES_KEY, limitedProfiles);
+      log.info(`Added profile ${profileId} to recent profiles`);
+    } catch (error) {
+      log.error(`Error adding recent profile: ${error}`);
+    }
+  }
+
+  /**
+   * Get the list of recent profiles
+   */
+  getRecentProfiles(): RecentProfile[] {
+    try {
+      const recentProfiles = this.context.globalState.get<RecentProfile[]>(RECENT_PROFILES_KEY, []);
+      
+      // Sort by last used (most recent first)
+      return recentProfiles.sort((a, b) => b.lastUsed - a.lastUsed);
+    } catch (error) {
+      log.error(`Error getting recent profiles: ${error}`);
+      return [];
+    }
+  }
+
+  /**
+   * Clear all recent profiles
+   */
+  clearRecentProfiles(): void {
+    try {
+      this.context.globalState.update(RECENT_PROFILES_KEY, []);
+      log.info('Cleared recent profiles');
+    } catch (error) {
+      log.error(`Error clearing recent profiles: ${error}`);
+    }
+  }
+
+  /**
+   * Remove a specific profile from recent profiles
+   */
+  removeRecentProfile(profileId: string): void {
+    try {
+      const recentProfiles = this.getRecentProfiles();
+      const filteredProfiles = recentProfiles.filter(p => p.id !== profileId);
+      
+      this.context.globalState.update(RECENT_PROFILES_KEY, filteredProfiles);
+      log.info(`Removed profile ${profileId} from recent profiles`);
+    } catch (error) {
+      log.error(`Error removing recent profile: ${error}`);
+    }
+  }
+
+  /**
+   * Clean up recent profiles by removing those that are no longer available
+   */
+  async cleanupUnavailableProfiles(): Promise<void> {
+    try {
+      const recentProfiles = this.getRecentProfiles();
+      if (recentProfiles.length === 0) {
+        return;
+      }
+
+      // Get current available profiles
+      const availableProfiles = await this.profileService.getProfiles();
+      const availableProfileIds = new Set(availableProfiles.map(p => p.id));
+
+      // Filter out unavailable profiles
+      const validRecentProfiles = recentProfiles.filter(recentProfile => 
+        availableProfileIds.has(recentProfile.id)
+      );
+
+      // Update the list if any profiles were removed
+      if (validRecentProfiles.length !== recentProfiles.length) {
+        const removedCount = recentProfiles.length - validRecentProfiles.length;
+        this.context.globalState.update(RECENT_PROFILES_KEY, validRecentProfiles);
+        log.info(`Cleaned up ${removedCount} unavailable recent profile(s)`);
+        
+        // Log which profiles were removed
+        const removedProfiles = recentProfiles.filter(rp => 
+          !availableProfileIds.has(rp.id)
+        );
+        removedProfiles.forEach(profile => {
+          log.info(`Removed unavailable recent profile: ${profile.name} (${profile.id})`);
+        });
+      }
+    } catch (error) {
+      log.error(`Error cleaning up unavailable recent profiles: ${error}`);
+    }
+  }
+
+  /**
+   * Get recent profiles formatted for Quick Pick (includes cleanup)
+   */
+  async getRecentProfilesForQuickPick(): Promise<Array<vscode.QuickPickItem & { profileId: string }>> {
+    // Clean up unavailable profiles first
+    await this.cleanupUnavailableProfiles();
+    
+    const recentProfiles = this.getRecentProfiles();
+    
+    return recentProfiles.map((profile, index) => ({
+      label: `$(history) ${profile.name}`,
+      description: `Recently used • ${this.formatLastUsed(profile.lastUsed)}`,
+      detail: `Profile ID: ${profile.id}`,
+      profileId: profile.id
+    }));
+  }
+
+  /**
+   * Get recent profiles formatted for Quick Pick (synchronous version, no cleanup)
+   */
+  getRecentProfilesForQuickPickSync(): Array<vscode.QuickPickItem & { profileId: string }> {
+    const recentProfiles = this.getRecentProfiles();
+    
+    return recentProfiles.map((profile, index) => ({
+      label: `$(history) ${profile.name}`,
+      description: `Recently used • ${this.formatLastUsed(profile.lastUsed)}`,
+      detail: `Profile ID: ${profile.id}`,
+      profileId: profile.id
+    }));
+  }
+
+  private formatLastUsed(timestamp: number): string {
+    const now = Date.now();
+    const diff = now - timestamp;
+    
+    const minutes = Math.floor(diff / (1000 * 60));
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    
+    if (minutes < 1) {
+      return 'Just now';
+    } else if (minutes < 60) {
+      return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    } else if (hours < 24) {
+      return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    } else {
+      return `${days} day${days === 1 ? '' : 's'} ago`;
+    }
+  }
+} 

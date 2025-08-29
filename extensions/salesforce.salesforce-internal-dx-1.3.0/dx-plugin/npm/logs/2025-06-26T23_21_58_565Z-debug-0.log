@@ -1,0 +1,19 @@
+0 verbose cli /usr/bin/node /usr/bin/npm
+1 info using npm@10.8.3
+2 info using node@v18.20.8
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/cix/src/.npmrc
+5 silly config load:file:/root/.npmrc
+6 silly config load:file:/etc/npmrc
+7 verbose title npm config set logs-dir=.
+8 verbose argv "config" "set" "logs-dir=."
+9 verbose logfile logs-max:10 dir:/cix/tmp/dx-plugin/npm/logs/2025-06-26T23_21_58_565Z-
+10 verbose logfile /cix/tmp/dx-plugin/npm/logs/2025-06-26T23_21_58_565Z-debug-0.log
+11 info config set "logs-dir" "."
+12 silly logfile done cleaning log files
+13 verbose cwd /cix/src
+14 verbose os Linux 5.14.0-570.21.1.el9_6.x86_64
+15 verbose node v18.20.8
+16 verbose npm  v10.8.3
+17 verbose exit 0
+18 info ok

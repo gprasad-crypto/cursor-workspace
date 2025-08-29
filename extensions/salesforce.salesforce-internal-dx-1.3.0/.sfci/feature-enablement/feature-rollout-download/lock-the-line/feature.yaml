@@ -1,0 +1,87 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+   - blackjack-emulator/srqdev1-onboarding:
+       purpose: 'internal operation'
+   - blackjack-emulator/sdev1-onboarding:
+       purpose: 'internal operation'
+   - blackjack-emulator/sdev2-onboarding:
+       purpose: 'internal operation'
+   - productivity/ansible-bootstrap:
+       purpose: 'internal operation'
+   - productivity/blt:
+       purpose: 'internal operation'
+   - productivity/ciab-baseimages:
+       purpose: 'internal operation'
+   - productivity/song-temp:
+       purpose: 'internal operation'
+   - productivity/docker:
+       purpose: 'internal operation'
+   - sfci3pptest/3pp:
+       purpose: 'internal operation'
+   - sfci/ci-customer-onboarding:
+       purpose: 'internal operation'
+   - sfci/gus-compliance-whitelist:
+       purpose: 'internal operation'
+   - philanthropy-cloud-ios/kalani:
+       purpose: 'Does not use GUS'
+   - philanthropy-cloud-android/uwa:
+       purpose: 'Does not use GUS'
+   - LPPerf/docs:
+       purpose: 'internal team'
+   - LPPerf/jenkins-as-code:
+       purpose: 'internal team'
+   - LPPerf/lib-lpperf-jenkins-utils:
+       purpose: 'internal team'
+   - performance/lightning-speed:
+       purpose: 'internal team'
+   - LPPerf/plss:
+       purpose: 'internal team'
+   - LPPerf/release-scripts:
+       purpose: 'internal team'
+   - Perf/perf-fe-api:
+       purpose: 'internal team'
+   - performance/lightning-platform:
+       purpose: 'internal team'
+   - public-cloud-start/pcs-docs:
+       purpose: 'internal team'
+   - soleil/soleil-salescloud:
+       purpose: 'internal team'
+   - soleil/soleil-core:
+       purpose: 'internal team'
+   - soleil/soleil-publisher:
+       purpose: 'internal team'
+   - 3pp/3pp:
+       purpose: 'internal operation'
+   - searchdev/python-bazel:
+       purpose: 'internal operation'
+   - searchdev/cyclope:
+       purpose: 'internal operation'
+   - blackjack-emulator/sstage-onboarding:
+       purpose: 'internal operation'
+   - blackjack-emulator/spcsdev-onboarding:
+       purpose: 'internal operation'
+   - sfci/utest-pipeline:
+       purpose: 'github exception example'
+       gitScmUrl: [github.com]
+   - dva-stratafile-smoketests/animal-sounds-server:
+       purpose: 'internal team test'
+   - dva-stratafile-smoketests/managed-sfdx-package:
+       purpose: 'internal sfci repo test'   
+   - core-eng-ops/dpxbot_subscription:
+        purpose: 'sub repo for config files'
+   - product-data-science/EG2:
+        purpose: 'internal team'
+   - product-data-science/NAS2:
+        purpose: 'internal team'
+   - product-data-science/dataquality:
+        purpose: 'internal team'
+   - dci/gav-mapping:
+        purpose: 'sfci internal repo'
+   - falcon-ali/spinnaker-cag-export:
+        purpose: 'packaging only'
+   - falcon-ali/templates-mpl-cag:
+        purpose: 'automated operation'
+   - falcon-ali/cag-derived-bom:
+        purpose: 'packaging only'
+   - falcon-ali/cag-derived-bom-prod:
+        purpose: 'packaging only'

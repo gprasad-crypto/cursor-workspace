@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor & Expert Sourcing Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            background-color: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            color: var(--slds-g-color-neutral-base-10, #181818);
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+            min-height: 100vh;
+            box-shadow: var(--slds-g-shadow-outset-focus, 0 0 3px #0176d3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #032d60 0%, #0176d3 100%);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            padding: var(--slds-spacing-medium, 1rem) var(--slds-spacing-large, 1.5rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sourcing-icon {
+            font-size: 1.5rem;
+        }
+
+        .header-info h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-icon {
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notification-icon:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #ea001e;
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .nav-breadcrumb {
+            background: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            padding: var(--slds-spacing-small, 0.75rem) var(--slds-spacing-large, 1.5rem);
+            font-size: var(--slds-font-size-3, 0.875rem);
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+
+        .nav-breadcrumb a {
+            color: var(--slds-g-color-brand-base-10, #0176d3);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .content {
+            padding: var(--slds-spacing-large, 1.5rem);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Search and Filter Section */
+        .search-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #0176d3;
+        }
+
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #032d60;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #f3f2f2;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .view-toggle button {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .view-toggle button.active {
+            background: #0176d3;
+            color: white;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #032d60;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #c9c7c5;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0176d3;
+            box-shadow: 0 0 0 3px rgba(1, 118, 211, 0.1);
+        }
+
+        .search-input {
+            position: relative;
+        }
+
+        .search-input::before {
+            content: "🔍";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            z-index: 1;
+        }
+
+        .search-input input {
+            padding-left: 2.5rem;
+        }
+
+        .btn {
+            padding: var(--slds-spacing-small, 0.75rem) var(--slds-spacing-medium, 1rem);
+            border: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            font-size: var(--slds-font-size-3, 0.875rem);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--slds-g-color-brand-base-10, #0176d3);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-brand-base-10, #0176d3);
+        }
+
+        .btn-primary:hover {
+            background: var(--slds-g-color-brand-base-20, #032d60);
+            border-color: var(--slds-g-color-brand-base-20, #032d60);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #032d60;
+            border-color: #032d60;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-success {
+            background: var(--slds-g-color-success-base-50, #45c65a);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        /* Filter Tags */
+        .active-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            background: #e8f4fd;
+            color: #032d60;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Results Section */
+        .results-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .results-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #032d60;
+        }
+
+        .sort-options {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Vendor/Expert Cards */
+        .vendor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .vendor-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .vendor-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .vendor-card.vendor {
+            border-left: 4px solid #0176d3;
+        }
+
+        .vendor-card.expert {
+            border-left: 4px solid #45c65a;
+        }
+
+        .vendor-header {
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+
+        .vendor-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .vendor-type.vendor {
+            background: #e8f4fd;
+            color: #032d60;
+        }
+
+        .vendor-type.expert {
+            background: #f8fcf8;
+            color: #1b6625;
+        }
+
+        .vendor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 0.5rem;
+        }
+
+        .vendor-category {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .vendor-body {
+            padding: 1.5rem;
+        }
+
+        .vendor-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .detail-icon {
+            font-size: 1rem;
+            color: #0176d3;
+        }
+
+        .vendor-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stars {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            color: #fe9339;
+            font-size: 1rem;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .vendor-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #f3f2f2;
+            color: #032d60;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .vendor-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Detail View Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #032d60;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 1rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #0176d3;
+        }
+
+        .info-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Contract Creation Flow */
+        .contract-section {
+            background: linear-gradient(135deg, #f8fcf8 0%, white 100%);
+            border: 1px solid #45c65a;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .contract-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .contract-icon {
+            background: #45c65a;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+
+        .contract-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1b6625;
+        }
+
+        .contract-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-row {
+            grid-column: span 2;
+        }
+
+        .textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .vendor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+        }
+
+        /* Animation for loading states */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0176d3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success animation */
+        .success-indicator {
+            color: #45c65a;
+            font-size: 1.2rem;
+            animation: bounce 0.5s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        /* Recommendations Section */
+        .recommendations-section {
+            background: linear-gradient(135deg, #fff8e1 0%, white 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #fe9339;
+        }
+
+        .recommendations-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendations-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #b85d0f;
+        }
+
+        .recommendation-icon {
+            background: #fe9339;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+
+        .recommendations-count {
+            background: #fe9339;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .recommendation-card {
+            background: white;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .recommendation-card:hover {
+            box-shadow: 0 4px 12px rgba(254, 147, 57, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .recommendation-left {
+            flex: 1;
+        }
+
+        .recommendation-vendor {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-service {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .recommended-by {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .organizer-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0176d3;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .recommendation-priority {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .priority-medium {
+            background: #fefaf6;
+            color: #b85d0f;
+            border: 1px solid #fed7aa;
+        }
+
+        .priority-low {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .recommendation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendation-note {
+            background: #fefaf6;
+            border: 1px solid #fed7aa;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendation-note h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b85d0f;
+            margin-bottom: 0.5rem;
+        }
+
+        .recommendation-note p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .recommendation-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-approve {
+            background: var(--slds-g-color-success-base-50, #45c65a);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .btn-approve:hover {
+            background: #16a34a;
+            border-color: #16a34a;
+        }
+
+        .btn-reject {
+            background: var(--slds-g-color-error-base-40, #ea001e);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-error-base-40, #ea001e);
+        }
+
+        .btn-reject:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-review {
+            background: #fe9339;
+            color: white;
+            border-color: #fe9339;
+        }
+
+        .btn-review:hover {
+            background: #ea580c;
+            border-color: #ea580c;
+        }
+
+        .recommendation-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fefaf6;
+            color: #b85d0f;
+            border: 1px solid #fed7aa;
+        }
+
+        .status-approved {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-rejected {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .toggle-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-toggle {
+            display: flex;
+            background: #f3f2f2;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .section-toggle button {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .section-toggle button.active {
+            background: #fe9339;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="sourcing-icon">🎯</div>
+                <div class="header-info">
+                    <h1>Vendor & Expert Sourcing</h1>
+                    <div class="header-subtitle">Event Organization Team</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="notification-icon">
+                    🔔
+                    <div class="notification-badge">3</div>
+                </div>
+                <div class="user-avatar">SM</div>
+            </div>
+        </header>
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="nav-breadcrumb">
+            <a href="#">Event Management</a> > <a href="#">Sourcing</a> > <strong>Vendor & Expert Search</strong>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Section Toggle -->
+            <div class="toggle-section">
+                <div class="section-toggle">
+                    <button class="active" onclick="toggleSection('recommendations')">📋 Recommendations</button>
+                    <button onclick="toggleSection('search')">🔍 Search</button>
+                </div>
+                <button class="btn btn-primary" onclick="showNominationModal()">
+                    🎯 Nominate Expert
+                </button>
+            </div>
+
+            <!-- Recommendations Screen -->
+            <div id="recommendations-screen" class="screen active">
+                <!-- Recommendations Section -->
+                <section class="recommendations-section">
+                    <div class="recommendations-header">
+                        <div class="recommendations-title">
+                            <div class="recommendation-icon">📋</div>
+                            <span>Organizer Recommendations</span>
+                        </div>
+                        <div class="recommendations-count">4 Pending</div>
+                    </div>
+                    <!-- Kenneth Catering Recommendation -->
+                    <div class="recommendation-card">
+                        <div class="recommendation-priority priority-high">High Priority</div>
+                        <div class="recommendation-header">
+                            <div class="recommendation-left">
+                                <div class="recommendation-vendor">Kenneth Catering Services</div>
+                                <div class="recommendation-service">Premium Catering & Event Food Services</div>
+                                <div class="recommended-by">
+                                    <div class="organizer-avatar">JD</div>
+                                    <span>Recommended by Jessica Davis (Event Coordinator)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <span>Needed for: Annual Conference 2024</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">👥</span>
+                                <span>Expected guests: 300 attendees</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <span>Budget: $15,000 - $20,000</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">📍</span>
+                                <span>Location: San Francisco, CA</span>
+                            </div>
+                        </div>
+
+                        <div class="recommendation-note">
+                            <h4>Organizer's Note:</h4>
+                            <p>"Kenneth Catering provided exceptional service for our last 3 events. They handle dietary restrictions perfectly and their setup team is professional. Highly recommend for our upcoming annual conference. They've worked with us before and know our requirements well."</p>
+                        </div>
+
+                        <div class="recommendation-actions">
+                            <button class="btn btn-approve btn-sm" onclick="approveRecommendation('kenneth-catering')">
+                                ✅ Approve & Create Contract
+                            </button>
+                            <button class="btn btn-review btn-sm" onclick="reviewVendor('kenneth-catering')">
+                                🔍 Review Vendor Details
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="requestMoreInfo('kenneth-catering')">
+                                📞 Request More Info
+                            </button>
+                            <button class="btn btn-reject btn-sm" onclick="rejectRecommendation('kenneth-catering')">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dr. Sarah Chen Expert Recommendation -->
+                    <div class="recommendation-card">
+                        <div class="recommendation-priority priority-medium">Medium Priority</div>
+                        <div class="recommendation-header">
+                            <div class="recommendation-left">
+                                <div class="recommendation-vendor">Dr. Sarah Chen</div>
+                                <div class="recommendation-service">Technology Innovation Keynote Speaker</div>
+                                <div class="recommended-by">
+                                    <div class="organizer-avatar">MR</div>
+                                    <span>Recommended by Michael Roberts (Program Manager)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <span>Needed for: Tech Summit Q1 2024</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">⏱️</span>
+                                <span>Session: 60-minute keynote</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <span>Budget: $10,000 - $15,000</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🎯</span>
+                                <span>Topic: AI & Digital Transformation</span>
+                            </div>
+                        </div>
+
+                        <div class="recommendation-note">
+                            <h4>Organizer's Note:</h4>
+                            <p>"Dr. Chen is perfect for our tech audience. She's a TEDx speaker with deep AI expertise and can relate complex concepts to business applications. Her speaking style is engaging and she's excellent at Q&A sessions. Would be ideal for our main keynote slot."</p>
+                        </div>
+
+                        <div class="recommendation-actions">
+                            <button class="btn btn-approve btn-sm" onclick="approveRecommendation('sarah-chen')">
+                                ✅ Approve & Book Speaker
+                            </button>
+                            <button class="btn btn-review btn-sm" onclick="reviewVendor('sarah-tech')">
+                                🔍 Review Expert Profile
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="requestMoreInfo('sarah-chen')">
+                                📞 Contact Expert
+                            </button>
+                            <button class="btn btn-reject btn-sm" onclick="rejectRecommendation('sarah-chen')">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Elite Security Recommendation -->
+                    <div class="recommendation-card">
+                        <div class="recommendation-priority priority-low">Low Priority</div>
+                        <div class="recommendation-header">
+                            <div class="recommendation-left">
+                                <div class="recommendation-vendor">Elite Security Solutions</div>
+                                <div class="recommendation-service">Event Security & Crowd Management</div>
+                                <div class="recommended-by">
+                                    <div class="organizer-avatar">AS</div>
+                                    <span>Recommended by Alex Sullivan (Operations Lead)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <span>Needed for: Product Launch Event</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">👥</span>
+                                <span>Coverage: 8 security officers</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <span>Budget: $3,000 - $5,000</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">⏱️</span>
+                                <span>Duration: 12-hour coverage</span>
+                            </div>
+                        </div>
+
+                        <div class="recommendation-note">
+                            <h4>Organizer's Note:</h4>
+                            <p>"They provided excellent security for our previous product launches. Professional, discrete, and experienced with high-profile events. Their crowd management skills are top-notch and they coordinate well with venue staff."</p>
+                        </div>
+
+                        <div class="recommendation-actions">
+                            <button class="btn btn-approve btn-sm" onclick="approveRecommendation('elite-security')">
+                                ✅ Approve & Create Contract
+                            </button>
+                            <button class="btn btn-review btn-sm" onclick="reviewVendor('elite-security')">
+                                🔍 Review Security Details
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="requestMoreInfo('elite-security')">
+                                📞 Request Quote
+                            </button>
+                            <button class="btn btn-reject btn-sm" onclick="rejectRecommendation('elite-security')">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Search Screen -->
+            <div id="search-screen" class="screen">
+                <!-- Search and Filter Section -->
+                <section class="search-section">
+                    <div class="search-header">
+                        <h2 class="search-title">Find Vendors & Experts</h2>
+                        <div class="view-toggle">
+                            <button class="active" onclick="setView('all')">All</button>
+                            <button onclick="setView('vendors')">Vendors</button>
+                            <button onclick="setView('experts')">Experts</button>
+                        </div>
+                    </div>
+
+                    <form class="search-form" onsubmit="searchVendors(event)">
+                        <div class="form-group">
+                            <label for="search">Search by name, service, or expertise</label>
+                            <div class="search-input">
+                                <input type="text" id="search" class="form-control" placeholder="e.g., Kenneth Catering Services, Audio/Visual, Marketing Expert">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" class="form-control">
+                                <option value="">All Categories</option>
+                                <option value="catering">Catering & Food</option>
+                                <option value="av">Audio/Visual</option>
+                                <option value="venue">Venue & Space</option>
+                                <option value="decoration">Decoration & Design</option>
+                                <option value="security">Security</option>
+                                <option value="transport">Transportation</option>
+                                <option value="speaker">Keynote Speaker</option>
+                                <option value="consultant">Consultant</option>
+                                <option value="trainer">Trainer/Facilitator</option>
+                                <option value="moderator">Moderator</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <select id="location" class="form-control">
+                                <option value="">Any Location</option>
+                                <option value="san-francisco">San Francisco, CA</option>
+                                <option value="new-york">New York, NY</option>
+                                <option value="chicago">Chicago, IL</option>
+                                <option value="austin">Austin, TX</option>
+                                <option value="remote">Remote/Virtual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                🔍 Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="active-filters" id="active-filters">
+                        <!-- Dynamic filter tags will appear here -->
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section class="results-section">
+                    <div class="results-header">
+                        <div class="results-count" id="results-count">
+                            12 vendors and experts found
+                        </div>
+                        <div class="sort-options">
+                            <label for="sort">Sort by:</label>
+                            <select id="sort" class="form-control" style="width: auto;">
+                                <option value="relevance">Relevance</option>
+                                <option value="rating">Rating</option>
+                                <option value="price">Price</option>
+                                <option value="recent">Recently Added</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="vendor-grid" id="vendor-grid">
+                        <!-- Sample Vendor Cards -->
+                        <div class="vendor-card vendor" onclick="showVendorDetail('kenneth-catering')">
+                            <div class="vendor-header">
+                                <div class="vendor-type vendor">🍽️ Vendor</div>
+                                <div class="vendor-name">Kenneth Catering Services</div>
+                                <div class="vendor-category">Premium Catering & Event Food</div>
+                            </div>
+                            <div class="vendor-body">
+                                <div class="vendor-rating">
+                                    <div class="stars">
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                    </div>
+                                    <span class="rating-text">4.9 (127 reviews)</span>
+                                </div>
+                                <div class="vendor-details">
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📍</span>
+                                        <span>San Francisco, CA</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">💰</span>
+                                        <span>$35-85/person</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">👥</span>
+                                        <span>20-500 guests</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">⏱️</span>
+                                        <span>2-4 weeks lead time</span>
+                                    </div>
+                                </div>
+                                <div class="vendor-tags">
+                                    <span class="tag">Organic Options</span>
+                                    <span class="tag">Dietary Restrictions</span>
+                                    <span class="tag">Corporate Events</span>
+                                    <span class="tag">Setup Included</span>
+                                </div>
+                                <div class="vendor-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showContractForm('kenneth-catering')">
+                                        📋 Create Contract
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); contactVendor('kenneth-catering')">
+                                        📞 Contact
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vendor-card expert" onclick="showVendorDetail('sarah-tech')">
+                            <div class="vendor-header">
+                                <div class="vendor-type expert">🎤 Expert</div>
+                                <div class="vendor-name">Dr. Sarah Chen</div>
+                                <div class="vendor-category">Technology Innovation Speaker</div>
+                            </div>
+                            <div class="vendor-body">
+                                <div class="vendor-rating">
+                                    <div class="stars">
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                    </div>
+                                    <span class="rating-text">4.8 (89 reviews)</span>
+                                </div>
+                                <div class="vendor-details">
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📍</span>
+                                        <span>San Francisco, CA / Remote</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">💰</span>
+                                        <span>$8,500-15,000</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">⏱️</span>
+                                        <span>45-90 min sessions</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">🏆</span>
+                                        <span>TEDx Speaker</span>
+                                    </div>
+                                </div>
+                                <div class="vendor-tags">
+                                    <span class="tag">AI & Machine Learning</span>
+                                    <span class="tag">Digital Transformation</span>
+                                    <span class="tag">Innovation Strategy</span>
+                                    <span class="tag">Executive Coaching</span>
+                                </div>
+                                <div class="vendor-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showContractForm('sarah-tech')">
+                                        📋 Book Speaker
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); contactVendor('sarah-tech')">
+                                        📞 Contact
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vendor-card vendor" onclick="showVendorDetail('premier-av')">
+                            <div class="vendor-header">
+                                <div class="vendor-type vendor">🎬 Vendor</div>
+                                <div class="vendor-name">Premier AV Solutions</div>
+                                <div class="vendor-category">Audio Visual & Production</div>
+                            </div>
+                            <div class="vendor-body">
+                                <div class="vendor-rating">
+                                    <div class="stars">
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">☆</span>
+                                    </div>
+                                    <span class="rating-text">4.6 (203 reviews)</span>
+                                </div>
+                                <div class="vendor-details">
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📍</span>
+                                        <span>San Francisco Bay Area</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">💰</span>
+                                        <span>$2,500-25,000</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">👥</span>
+                                        <span>50-2000 guests</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">⏱️</span>
+                                        <span>1-3 weeks lead time</span>
+                                    </div>
+                                </div>
+                                <div class="vendor-tags">
+                                    <span class="tag">4K Video</span>
+                                    <span class="tag">Live Streaming</span>
+                                    <span class="tag">Sound Systems</span>
+                                    <span class="tag">Lighting Design</span>
+                                </div>
+                                <div class="vendor-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showContractForm('premier-av')">
+                                        📋 Create Contract
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); contactVendor('premier-av')">
+                                        📞 Contact
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vendor-card expert" onclick="showVendorDetail('marcus-leadership')">
+                            <div class="vendor-header">
+                                <div class="vendor-type expert">🎯 Expert</div>
+                                <div class="vendor-name">Marcus Rodriguez</div>
+                                <div class="vendor-category">Leadership & Team Building Expert</div>
+                            </div>
+                            <div class="vendor-body">
+                                <div class="vendor-rating">
+                                    <div class="stars">
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                        <span class="star">★</span>
+                                    </div>
+                                    <span class="rating-text">4.9 (156 reviews)</span>
+                                </div>
+                                <div class="vendor-details">
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📍</span>
+                                        <span>Austin, TX / Travel Available</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">💰</span>
+                                        <span>$5,000-12,000</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">⏱️</span>
+                                        <span>2-8 hour workshops</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">🏆</span>
+                                        <span>Fortune 500 Experience</span>
+                                    </div>
+                                </div>
+                                <div class="vendor-tags">
+                                    <span class="tag">Executive Coaching</span>
+                                    <span class="tag">Team Dynamics</span>
+                                    <span class="tag">Change Management</span>
+                                    <span class="tag">Interactive Workshops</span>
+                                </div>
+                                <div class="vendor-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); showContractForm('marcus-leadership')">
+                                        📋 Book Workshop
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); contactVendor('marcus-leadership')">
+                                        📞 Contact
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Vendor Detail Modal -->
+        <div id="vendor-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modal-title">Vendor Details</h2>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Expert Nomination Modal -->
+        <div id="nomination-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Nominate Expert/Speaker</h2>
+                    <button class="modal-close" onclick="closeNominationModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="contract-section">
+                        <div class="contract-header">
+                            <div class="contract-icon">🎯</div>
+                            <div class="contract-title">Expert Nomination Form</div>
+                        </div>
+                        <form class="contract-form" onsubmit="submitNomination(event)">
+                            <!-- Expert Basic Information -->
+                            <div class="form-row" style="margin-bottom: 1.5rem;">
+                                <h4 style="color: #032d60; margin-bottom: 1rem; font-size: 1rem;">Expert Information</h4>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Expert Name *</label>
+                                <input type="text" class="form-control" id="nomination-expert-name" required placeholder="Full name of the expert">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Professional Title *</label>
+                                <input type="text" class="form-control" id="nomination-title" required placeholder="e.g., Chief Technology Officer, AI Research Scientist">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Company/Organization *</label>
+                                <input type="text" class="form-control" id="nomination-company" required placeholder="Current employer or affiliation">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Contact Email</label>
+                                <input type="email" class="form-control" id="nomination-email" placeholder="expert@company.com">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>LinkedIn Profile</label>
+                                <input type="url" class="form-control" id="nomination-linkedin" placeholder="https://linkedin.com/in/expert-name">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Expert Type *</label>
+                                <select class="form-control" id="nomination-type" required>
+                                    <option value="">Select Expert Type</option>
+                                    <option value="keynote">Keynote Speaker</option>
+                                    <option value="panelist">Panel Discussion Expert</option>
+                                    <option value="workshop">Workshop Facilitator</option>
+                                    <option value="moderator">Session Moderator</option>
+                                    <option value="consultant">Technical Consultant</option>
+                                    <option value="trainer">Corporate Trainer</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Event Details -->
+                            <div class="form-row" style="margin: 2rem 0 1rem 0;">
+                                <h4 style="color: #032d60; margin-bottom: 1rem; font-size: 1rem;">Event Requirements</h4>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Proposed Event *</label>
+                                <select class="form-control" id="nomination-event" required>
+                                    <option value="">Select Event</option>
+                                    <option value="annual-conference">Annual Conference 2024</option>
+                                    <option value="tech-summit">Tech Summit Q1 2024</option>
+                                    <option value="product-launch">Product Launch Event</option>
+                                    <option value="leadership-retreat">Leadership Retreat</option>
+                                    <option value="customer-summit">Customer Success Summit</option>
+                                    <option value="innovation-day">Innovation Day</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Proposed Session Topic *</label>
+                                <input type="text" class="form-control" id="nomination-topic" required placeholder="e.g., AI in Digital Transformation, Future of Work">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Session Duration *</label>
+                                <select class="form-control" id="nomination-duration" required>
+                                    <option value="">Select Duration</option>
+                                    <option value="30min">30 minutes</option>
+                                    <option value="45min">45 minutes</option>
+                                    <option value="60min">1 hour</option>
+                                    <option value="90min">1.5 hours</option>
+                                    <option value="2hr">2 hours</option>
+                                    <option value="half-day">Half day (4 hours)</option>
+                                    <option value="full-day">Full day (8 hours)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Expected Audience Size</label>
+                                <select class="form-control" id="nomination-audience">
+                                    <option value="">Select Audience Size</option>
+                                    <option value="small">Small (10-50 people)</option>
+                                    <option value="medium">Medium (50-150 people)</option>
+                                    <option value="large">Large (150-500 people)</option>
+                                    <option value="xlarge">Extra Large (500+ people)</option>
+                                </select>
+                            </div>
+                            
+                                        <!-- Justification Questions -->
+            <div class="form-row" style="margin: 2rem 0 1rem 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4 style="color: #032d60; margin-bottom: 1rem; font-size: 1rem;">Nomination Justification (Nomination Questionnaires)</h4>
+                    <button type="button" id="toggle-questionnaires" class="btn btn-sm" 
+                            style="background: #f8f9fa; color: #032d60; border: 1px solid #c9c7c5; font-size: 0.8rem;"
+                            onclick="toggleQuestionnaires()">
+                        📋 View More Questions
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Always Visible Questions -->
+            <div class="form-group form-row">
+                <label>Why should this expert be included in our event? *</label>
+                <textarea class="form-control textarea" id="nomination-why" required 
+                         placeholder="Describe their expertise, unique perspective, and value they would bring to our audience..."></textarea>
+            </div>
+            
+            <div class="form-group form-row">
+                <label>What specific expertise or achievements make them qualified? *</label>
+                <textarea class="form-control textarea" id="nomination-expertise" required 
+                         placeholder="List their relevant experience, publications, awards, previous speaking engagements, industry recognition..."></textarea>
+            </div>
+            
+            <!-- Collapsible Additional Questions -->
+            <div id="additional-questionnaires" style="display: none;">
+                <div class="form-group form-row">
+                    <label>How does their expertise align with our event goals?</label>
+                    <textarea class="form-control textarea" id="nomination-alignment" 
+                             placeholder="Explain how their knowledge supports our event objectives and audience needs..."></textarea>
+                </div>
+                
+                <div class="form-group form-row">
+                    <label>Have you worked with this expert before?</label>
+                    <select class="form-control" id="nomination-previous-work">
+                        <option value="">Select Option</option>
+                        <option value="yes-multiple">Yes, multiple times</option>
+                        <option value="yes-once">Yes, once before</option>
+                        <option value="no-but-recommended">No, but they were recommended</option>
+                        <option value="no-research">No, found through research</option>
+                    </select>
+                </div>
+                
+                <div class="form-group form-row" id="previous-experience-details" style="display: none;">
+                    <label>Please describe your previous experience with this expert</label>
+                    <textarea class="form-control textarea" id="nomination-previous-details" 
+                             placeholder="Describe the quality of their work, audience engagement, professionalism, etc."></textarea>
+                </div>
+                
+                <div class="form-group form-row">
+                    <label>What makes them unique compared to other potential speakers?</label>
+                    <textarea class="form-control textarea" id="nomination-unique" 
+                             placeholder="Highlight their distinctive approach, communication style, or perspective..."></textarea>
+                </div>
+            </div>
+                            
+                            <div class="form-group">
+                                <label>Estimated Budget Range</label>
+                                <select class="form-control" id="nomination-budget">
+                                    <option value="">Select Budget Range</option>
+                                    <option value="pro-bono">Pro Bono</option>
+                                    <option value="under-5k">Under $5,000</option>
+                                    <option value="5k-10k">$5,000 - $10,000</option>
+                                    <option value="10k-15k">$10,000 - $15,000</option>
+                                    <option value="15k-25k">$15,000 - $25,000</option>
+                                    <option value="over-25k">Over $25,000</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Priority Level *</label>
+                                <select class="form-control" id="nomination-priority" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="high">High - Essential for event success</option>
+                                    <option value="medium">Medium - Would significantly enhance the event</option>
+                                    <option value="low">Low - Nice to have if budget allows</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group form-row">
+                                <label>Additional Notes or Special Requirements</label>
+                                <textarea class="form-control textarea" id="nomination-notes" 
+                                         placeholder="Any technical requirements, accessibility needs, travel considerations, or other important details..."></textarea>
+                            </div>
+                            
+                            <!-- Organizer Information -->
+                            <div class="form-row" style="margin: 2rem 0 1rem 0;">
+                                <h4 style="color: #032d60; margin-bottom: 1rem; font-size: 1rem;">Nominator Information</h4>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Your Name *</label>
+                                <input type="text" class="form-control" id="nomination-organizer-name" required placeholder="Your full name">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Your Role *</label>
+                                <input type="text" class="form-control" id="nomination-organizer-role" required placeholder="e.g., Event Coordinator, Program Manager">
+                            </div>
+                            
+                            <div class="form-group form-row" style="margin-top: 2rem;">
+                                <button type="submit" class="btn btn-success" style="margin-right: 1rem;">
+                                    🎯 Submit Nomination
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="closeNominationModal()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contract Creation Modal -->
+        <div id="contract-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Create Contract</h2>
+                    <button class="modal-close" onclick="closeContractModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="contract-section">
+                        <div class="contract-header">
+                            <div class="contract-icon">📋</div>
+                            <div class="contract-title">Service Agreement</div>
+                        </div>
+                        <form class="contract-form" onsubmit="submitContract(event)">
+                            <div class="form-group">
+                                <label>Vendor/Expert Name</label>
+                                <input type="text" class="form-control" id="contract-vendor-name" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Service Type</label>
+                                <select class="form-control" id="contract-service-type">
+                                    <option value="">Select Service Type</option>
+                                    <option value="catering">Catering Services</option>
+                                    <option value="speaking">Speaking Engagement</option>
+                                    <option value="av">Audio/Visual Services</option>
+                                    <option value="consulting">Consulting Services</option>
+                                    <option value="workshop">Workshop/Training</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Event Date</label>
+                                <input type="date" class="form-control" id="contract-event-date">
+                            </div>
+                            <div class="form-group">
+                                <label>Duration</label>
+                                <input type="text" class="form-control" id="contract-duration" placeholder="e.g., 4 hours, 2 days">
+                            </div>
+                            <div class="form-group">
+                                <label>Expected Guests/Attendees</label>
+                                <input type="number" class="form-control" id="contract-attendees" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Budget Range</label>
+                                <select class="form-control" id="contract-budget">
+                                    <option value="">Select Budget Range</option>
+                                    <option value="under-5k">Under $5,000</option>
+                                    <option value="5k-10k">$5,000 - $10,000</option>
+                                    <option value="10k-25k">$10,000 - $25,000</option>
+                                    <option value="25k-50k">$25,000 - $50,000</option>
+                                    <option value="over-50k">Over $50,000</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-row">
+                                <label>Special Requirements</label>
+                                <textarea class="form-control textarea" id="contract-requirements" 
+                                         placeholder="Please describe any specific requirements, dietary restrictions, accessibility needs, technical setup, etc."></textarea>
+                            </div>
+                            <div class="form-group form-row">
+                                <label>Payment Terms</label>
+                                <select class="form-control" id="contract-payment-terms">
+                                    <option value="">Select Payment Terms</option>
+                                    <option value="net-30">Net 30 Days</option>
+                                    <option value="50-50">50% Deposit, 50% Upon Completion</option>
+                                    <option value="upfront">100% Upfront</option>
+                                    <option value="milestone">Milestone-based</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-row">
+                                <label>Additional Notes</label>
+                                <textarea class="form-control textarea" id="contract-notes" 
+                                         placeholder="Any additional terms, conditions, or notes for the contract..."></textarea>
+                            </div>
+                            <div class="form-group form-row" style="margin-top: 2rem;">
+                                <button type="submit" class="btn btn-success" style="margin-right: 1rem;">
+                                    ✅ Generate Contract
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="closeContractModal()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentView = 'all';
+        let vendors = [
+            {
+                id: 'kenneth-catering',
+                name: 'Kenneth Catering Services',
+                type: 'vendor',
+                category: 'catering',
+                location: 'san-francisco',
+                rating: 4.9,
+                reviews: 127,
+                priceRange: '$35-85/person',
+                description: 'Premium catering services specializing in corporate events and special occasions.',
+                services: ['Menu Planning', 'Setup & Cleanup', 'Dietary Accommodations', 'Service Staff'],
+                portfolio: ['Salesforce Dreamforce 2023', 'Google I/O Catering', 'Meta Connect VIP Events'],
+                certifications: ['ServSafe Certified', 'Organic Food Handler', 'Allergen Safety Trained']
+            },
+            {
+                id: 'sarah-tech',
+                name: 'Dr. Sarah Chen',
+                type: 'expert',
+                category: 'speaker',
+                location: 'san-francisco',
+                rating: 4.8,
+                reviews: 89,
+                priceRange: '$8,500-15,000',
+                description: 'Leading AI researcher and innovation strategist with 15+ years experience.',
+                services: ['Keynote Speaking', 'Workshop Facilitation', 'Panel Moderation', 'Executive Coaching'],
+                portfolio: ['TEDx Silicon Valley', 'CES Innovation Summit', 'Salesforce AI Conference'],
+                certifications: ['PhD Computer Science - Stanford', 'Certified Executive Coach', 'TEDx Speaker']
+            }
+        ];
+
+        // Search functionality
+        function searchVendors(event) {
+            event.preventDefault();
+            
+            const searchTerm = document.getElementById('search').value;
+            const category = document.getElementById('category').value;
+            const location = document.getElementById('location').value;
+            
+            // Show loading state
+            const searchBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = searchBtn.innerHTML;
+            searchBtn.innerHTML = '<span class="loading"></span> Searching...';
+            
+            // Simulate API call
+            setTimeout(() => {
+                updateFilters(searchTerm, category, location);
+                updateResults();
+                searchBtn.innerHTML = originalText;
+            }, 1000);
+        }
+
+        function updateFilters(searchTerm, category, location) {
+            const filtersContainer = document.getElementById('active-filters');
+            filtersContainer.innerHTML = '';
+            
+            if (searchTerm) {
+                filtersContainer.innerHTML += `<div class="filter-tag">Search: "${searchTerm}" <span class="remove" onclick="clearSearch()">&times;</span></div>`;
+            }
+            if (category) {
+                const categoryName = document.querySelector(`option[value="${category}"]`).textContent;
+                filtersContainer.innerHTML += `<div class="filter-tag">Category: ${categoryName} <span class="remove" onclick="clearCategory()">&times;</span></div>`;
+            }
+            if (location) {
+                const locationName = document.querySelector(`option[value="${location}"]`).textContent;
+                filtersContainer.innerHTML += `<div class="filter-tag">Location: ${locationName} <span class="remove" onclick="clearLocation()">&times;</span></div>`;
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('search').value = '';
+            updateFilters('', document.getElementById('category').value, document.getElementById('location').value);
+        }
+
+        function clearCategory() {
+            document.getElementById('category').value = '';
+            updateFilters(document.getElementById('search').value, '', document.getElementById('location').value);
+        }
+
+        function clearLocation() {
+            document.getElementById('location').value = '';
+            updateFilters(document.getElementById('search').value, document.getElementById('category').value, '');
+        }
+
+        function updateResults() {
+            const resultsCount = document.getElementById('results-count');
+            resultsCount.innerHTML = `<span class="success-indicator">✓</span> 12 vendors and experts found`;
+            
+            setTimeout(() => {
+                resultsCount.innerHTML = '12 vendors and experts found';
+            }, 2000);
+        }
+
+        function setView(view) {
+            currentView = view;
+            
+            // Update toggle buttons
+            document.querySelectorAll('.view-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter vendor cards (in a real app, this would filter the data)
+            const cards = document.querySelectorAll('.vendor-card');
+            cards.forEach(card => {
+                if (view === 'all') {
+                    card.style.display = 'block';
+                } else if (view === 'vendors' && card.classList.contains('vendor')) {
+                    card.style.display = 'block';
+                } else if (view === 'experts' && card.classList.contains('expert')) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Modal functionality
+        function showVendorDetail(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (!vendor) return;
+            
+            const modal = document.getElementById('vendor-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            title.textContent = vendor.name;
+            
+            body.innerHTML = `
+                <div class="detail-section">
+                    <h3>Overview</h3>
+                    <div class="info-card">
+                        <h4>About</h4>
+                        <p>${vendor.description}</p>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>Services & Expertise</h3>
+                    <div class="detail-grid">
+                        ${vendor.services.map(service => `
+                            <div class="info-card">
+                                <h4>${service}</h4>
+                                <p>Professional ${service.toLowerCase()} services with attention to detail.</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>Portfolio & Experience</h3>
+                    <div class="detail-grid">
+                        ${vendor.portfolio.map(item => `
+                            <div class="info-card">
+                                <h4>${item}</h4>
+                                <p>Successfully delivered high-quality services for this major event.</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>Certifications & Qualifications</h3>
+                    <div class="vendor-tags">
+                        ${vendor.certifications.map(cert => `<span class="tag">${cert}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="showContractForm('${vendor.id}')" style="margin-right: 1rem;">
+                        📋 Create Contract
+                    </button>
+                    <button class="btn btn-secondary" onclick="contactVendor('${vendor.id}')">
+                        📞 Contact ${vendor.type === 'vendor' ? 'Vendor' : 'Expert'}
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('vendor-modal').classList.remove('active');
+        }
+
+        function showContractForm(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (!vendor) return;
+            
+            // Close vendor detail modal if open
+            closeModal();
+            
+            // Open contract modal
+            const contractModal = document.getElementById('contract-modal');
+            const vendorNameField = document.getElementById('contract-vendor-name');
+            
+            vendorNameField.value = vendor.name;
+            contractModal.classList.add('active');
+        }
+
+        function closeContractModal() {
+            document.getElementById('contract-modal').classList.remove('active');
+        }
+
+        function submitContract(event) {
+            event.preventDefault();
+            
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading"></span> Generating Contract...';
+            submitBtn.disabled = true;
+            
+            // Simulate contract generation
+            setTimeout(() => {
+                submitBtn.innerHTML = '<span class="success-indicator">✓</span> Contract Generated!';
+                
+                setTimeout(() => {
+                    alert('Contract has been generated and sent to the vendor for review. You will receive a notification when they respond.');
+                    closeContractModal();
+                    
+                    // Reset form
+                    event.target.reset();
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 1500);
+            }, 2000);
+        }
+
+        function contactVendor(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (!vendor) return;
+            
+            alert(`Contacting ${vendor.name}...\n\nAn email has been sent with your inquiry. They typically respond within 2-4 hours during business days.`);
+        }
+
+        // New Recommendation Functions
+        function toggleSection(section) {
+            // Update toggle buttons
+            document.querySelectorAll('.section-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide sections
+            const recommendationsScreen = document.getElementById('recommendations-screen');
+            const searchScreen = document.getElementById('search-screen');
+            
+            if (section === 'recommendations') {
+                recommendationsScreen.classList.add('active');
+                searchScreen.classList.remove('active');
+            } else {
+                recommendationsScreen.classList.remove('active');
+                searchScreen.classList.add('active');
+            }
+        }
+
+        function approveRecommendation(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId) || { name: vendorId.replace('-', ' ') };
+            
+            // Show confirmation and redirect to contract creation
+            const confirmed = confirm(`Approve recommendation for ${vendor.name}?\n\nThis will proceed to contract creation.`);
+            
+            if (confirmed) {
+                // Update recommendation status visually
+                updateRecommendationStatus(vendorId, 'approved');
+                
+                // Show contract form
+                setTimeout(() => {
+                    showContractForm(vendorId);
+                }, 500);
+            }
+        }
+
+        function rejectRecommendation(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId) || { name: vendorId.replace('-', ' ') };
+            
+            const reason = prompt(`Why are you rejecting the recommendation for ${vendor.name}?\n\nThis feedback will be shared with the organizer.`);
+            
+            if (reason) {
+                updateRecommendationStatus(vendorId, 'rejected');
+                alert('Recommendation rejected. The organizer has been notified with your feedback.');
+            }
+        }
+
+        function reviewVendor(vendorId) {
+            // If it's an existing vendor in our system, show their details
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (vendor) {
+                showVendorDetail(vendor.id);
+            } else {
+                // For new vendors, show a simulated detail view
+                alert(`Loading detailed profile for ${vendorId.replace('-', ' ')}...\n\nThis would show comprehensive vendor information including:\n- Complete service portfolio\n- Client testimonials\n- Pricing details\n- Availability calendar\n- Previous event gallery`);
+            }
+        }
+
+        function requestMoreInfo(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId) || { name: vendorId.replace('-', ' ') };
+            
+            const questions = prompt(`What additional information do you need about ${vendor.name}?\n\nEnter your questions and they will be sent to both the vendor and the recommending organizer.`);
+            
+            if (questions) {
+                alert('Your questions have been sent. You should receive a response within 24 hours.');
+            }
+        }
+
+        function updateRecommendationStatus(vendorId, status) {
+            // Find the recommendation card and update its status
+            const cards = document.querySelectorAll('.recommendation-card');
+            cards.forEach(card => {
+                const vendorName = card.querySelector('.recommendation-vendor').textContent;
+                if (vendorName.toLowerCase().includes(vendorId.replace('-', ' ').toLowerCase())) {
+                    const actionsDiv = card.querySelector('.recommendation-actions');
+                    
+                    if (status === 'approved') {
+                        actionsDiv.innerHTML = `
+                            <div class="recommendation-status status-approved">
+                                ✅ Approved - Contract in Progress
+                            </div>
+                        `;
+                    } else if (status === 'rejected') {
+                        actionsDiv.innerHTML = `
+                            <div class="recommendation-status status-rejected">
+                                ❌ Rejected - Organizer Notified
+                            </div>
+                        `;
+                    }
+                    
+                    // Update the card styling
+                    card.style.opacity = '0.7';
+                    card.style.border = status === 'approved' ? '2px solid #45c65a' : '2px solid #ea001e';
+                }
+            });
+            
+            // Update the pending count
+            updatePendingCount();
+        }
+
+        function updatePendingCount() {
+            const pendingCards = document.querySelectorAll('.recommendation-card:not([style*="opacity"])').length;
+            const countElement = document.querySelector('.recommendations-count');
+            countElement.textContent = `${pendingCards} Pending`;
+            
+            if (pendingCards === 0) {
+                countElement.textContent = 'All Reviewed';
+                countElement.style.background = '#45c65a';
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('contract-event-date').min = tomorrow.toISOString().split('T')[0];
+        });
+
+        // Nomination Modal Functions
+        function showNominationModal() {
+            const nominationModal = document.getElementById('nomination-modal');
+            nominationModal.classList.add('active');
+        }
+
+        function closeNominationModal() {
+            document.getElementById('nomination-modal').classList.remove('active');
+            // Reset form
+            document.querySelector('#nomination-modal form').reset();
+            // Hide conditional fields
+            document.getElementById('previous-experience-details').style.display = 'none';
+            // Reset questionnaires toggle
+            document.getElementById('additional-questionnaires').style.display = 'none';
+            const toggleButton = document.getElementById('toggle-questionnaires');
+            toggleButton.innerHTML = '📋 View More Questions';
+            toggleButton.style.background = '#f8f9fa';
+            toggleButton.style.color = '#032d60';
+        }
+
+        function submitNomination(event) {
+            event.preventDefault();
+            
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading"></span> Submitting Nomination...';
+            submitBtn.disabled = true;
+            
+            // Get form data for validation
+            const expertName = document.getElementById('nomination-expert-name').value;
+            const organizerName = document.getElementById('nomination-organizer-name').value;
+            const eventName = document.getElementById('nomination-event').value;
+            
+            // Simulate nomination submission
+            setTimeout(() => {
+                submitBtn.innerHTML = '<span class="success-indicator">✓</span> Nomination Submitted!';
+                
+                setTimeout(() => {
+                    alert(`Expert nomination submitted successfully!\n\nExpert: ${expertName}\nNominated by: ${organizerName}\nFor event: ${eventName.replace('-', ' ')}\n\nThe nomination has been sent for review and approval. You will receive updates on the status via email.`);
+                    closeNominationModal();
+                    
+                    // Reset form and button
+                    event.target.reset();
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 1500);
+            }, 2000);
+        }
+
+        // Toggle questionnaires visibility
+        function toggleQuestionnaires() {
+            const additionalQuestionnaires = document.getElementById('additional-questionnaires');
+            const toggleButton = document.getElementById('toggle-questionnaires');
+            
+            if (additionalQuestionnaires.style.display === 'none' || additionalQuestionnaires.style.display === '') {
+                additionalQuestionnaires.style.display = 'block';
+                toggleButton.innerHTML = '📋 Show Fewer Questions';
+                toggleButton.style.background = '#e5e5e5';
+                toggleButton.style.color = '#032d60';
+            } else {
+                additionalQuestionnaires.style.display = 'none';
+                toggleButton.innerHTML = '📋 View More Questions';
+                toggleButton.style.background = '#f8f9fa';
+                toggleButton.style.color = '#032d60';
+            }
+        }
+
+        // Handle conditional field display
+        document.addEventListener('DOMContentLoaded', function() {
+            const previousWorkSelect = document.getElementById('nomination-previous-work');
+            const previousDetailsDiv = document.getElementById('previous-experience-details');
+            
+            if (previousWorkSelect) {
+                previousWorkSelect.addEventListener('change', function() {
+                    if (this.value === 'yes-multiple' || this.value === 'yes-once') {
+                        previousDetailsDiv.style.display = 'block';
+                        document.getElementById('nomination-previous-details').required = true;
+                    } else {
+                        previousDetailsDiv.style.display = 'none';
+                        document.getElementById('nomination-previous-details').required = false;
+                    }
+                });
+            }
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            const vendorModal = document.getElementById('vendor-modal');
+            const contractModal = document.getElementById('contract-modal');
+            const nominationModal = document.getElementById('nomination-modal');
+            
+            if (event.target === vendorModal) {
+                closeModal();
+            }
+            if (event.target === contractModal) {
+                closeContractModal();
+            }
+            if (event.target === nominationModal) {
+                closeNominationModal();
+            }
+        });
+    </script>
+</body>
+</html>

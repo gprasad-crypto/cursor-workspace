@@ -1,0 +1,7 @@
+disableGlobally: true  #If disableGlobally=false, then list will act as exception list
+list:
+  # shared repos
+  - foo/foo: # dummy entry
+  - dva-stratafile-smoketests/smart-helm-terraform:
+  - dva-stratafile-smoketests/smart-docker-maven:
+  - dva-stratafile-smoketests/smart-rpm-gradle:

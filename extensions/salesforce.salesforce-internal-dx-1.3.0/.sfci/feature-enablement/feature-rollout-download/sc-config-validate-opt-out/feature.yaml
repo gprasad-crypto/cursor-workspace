@@ -1,0 +1,7 @@
+# Review any changes to this file with the Structured Config team through the #hyperforce-dev-platform-support channel on Slack.
+# Clone this GUS template: https://gus.lightning.force.com/lightning/r/ADM_Work__c/a07EE00001mfldFYAQ/view and tag the 
+# git-org/git-repo name with the Work ID of the Exemption/Extension request Work Item. See an example below.
+# - git-org/git-repo: #W-16001908
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - sfcd-ross-test/sc-test: #W-15693289

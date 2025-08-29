@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan FY 24 Operating Plan - Salesforce</title>
+    <link rel="stylesheet" href="https://design-system.netlify.app/assets/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            background-color: #f3f3f3;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .slds-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .record-header {
+            background: white;
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .record-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #181818;
+            margin-bottom: 15px;
+        }
+        
+        .record-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #706e6b;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #181818;
+            font-weight: 400;
+        }
+        
+        .related-lists {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .related-list-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        
+        .related-list-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #181818;
+        }
+        
+        .tab-container {
+            border-bottom: 1px solid #e5e5e5;
+        }
+        
+        .tab-list {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+        }
+        
+        .tab-item {
+            flex: 1;
+        }
+        
+        .tab-link {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #706e6b;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .tab-link.active {
+            color: #0176d3;
+            border-bottom-color: #0176d3;
+            background: white;
+        }
+        
+        .tab-content {
+            padding: 20px;
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .manage-limits-btn {
+            background: #0176d3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .manage-limits-btn:hover {
+            background: #014486;
+        }
+        
+        .limits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .limit-card {
+            background: #f8f9fa;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            padding: 15px;
+        }
+        
+        .limit-card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .limit-type {
+            font-weight: 600;
+            color: #181818;
+        }
+        
+        .limit-action {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        
+        .action-error {
+            background: #fef7f7;
+            color: #c23934;
+        }
+        
+        .action-warning {
+            background: #fefcf1;
+            color: #b05f0c;
+        }
+        
+        .limit-details {
+            font-size: 14px;
+            color: #706e6b;
+            line-height: 1.4;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #181818;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #706e6b;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #181818;
+            margin-bottom: 5px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d8dde6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #0176d3;
+            box-shadow: 0 0 0 2px rgba(1, 118, 211, 0.1);
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #0176d3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        .btn-secondary {
+            background: #e5e5e5;
+            color: #181818;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .quarterly-distribution {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .quarter-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .quarter-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #181818;
+        }
+        
+        .no-limits-message {
+            text-align: center;
+            color: #706e6b;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+        
+        .breadcrumb {
+            font-size: 14px;
+            color: #706e6b;
+            margin-bottom: 10px;
+        }
+        
+        .breadcrumb a {
+            color: #0176d3;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="slds-container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#">Home</a> > <a href="#">Plans</a> > Plan FY 24 Operating Plan
+        </div>
+        
+        <!-- Record Header -->
+        <div class="record-header">
+            <h1 class="record-title">Plan FY 24 Operating Plan</h1>
+            
+            <div class="record-details">
+                <div class="detail-item">
+                    <span class="detail-label">Plan Name</span>
+                    <span class="detail-value">FY 24 Operating Plan</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Fiscal Year</span>
+                    <span class="detail-value">2024</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value">Active</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Start Date</span>
+                    <span class="detail-value">February 1, 2024</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">End Date</span>
+                    <span class="detail-value">January 31, 2025</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total Budget</span>
+                    <span class="detail-value">$2,500,000</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Budget Used</span>
+                    <span class="detail-value">$1,250,000 (50%)</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Plan Owner</span>
+                    <span class="detail-value">Sarah Johnson</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Lists -->
+        <div class="related-lists">
+            <div class="related-list-header">
+                <h2 class="related-list-title">Event Plan Items</h2>
+            </div>
+            
+            <!-- Tab Navigation -->
+            <div class="tab-container">
+                <ul class="tab-list">
+                    <li class="tab-item">
+                        <a href="#engagement-limits" class="tab-link active" onclick="switchTab(event, 'engagement-limits')">
+                            Engagement Limits
+                        </a>
+                    </li>
+                    <li class="tab-item">
+                        <a href="#expert-limits" class="tab-link" onclick="switchTab(event, 'expert-limits')">
+                            Expert Limits
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Engagement Limits Tab -->
+            <div id="engagement-limits" class="tab-content active">
+                <div class="tab-header">
+                    <h3>Engagement Limits Configuration</h3>
+                    <button class="manage-limits-btn" onclick="openManageLimitsModal('engagement')">
+                        Manage Limits
+                    </button>
+                </div>
+                
+                <div id="engagement-limits-content">
+                    <div class="no-limits-message">
+                        No engagement limits configured yet. Click "Manage Limits" to get started.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expert Limits Tab -->
+            <div id="expert-limits" class="tab-content">
+                <div class="tab-header">
+                    <h3>Expert Limits Configuration</h3>
+                    <button class="manage-limits-btn" onclick="openManageLimitsModal('expert')">
+                        Manage Limits
+                    </button>
+                </div>
+                
+                <div id="expert-limits-content">
+                    <div class="no-limits-message">
+                        No expert limits configured yet. Click "Manage Limits" to get started.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manage Engagement Limits Modal -->
+    <div id="engagement-limits-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Manage Engagement Limits</h2>
+                <button class="modal-close" onclick="closeModal('engagement-limits-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="engagement-limits-form">
+                    <div class="form-group">
+                        <label class="form-label">Select Event Types</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="speaker-event" name="event-types" value="speaker-event">
+                                <label for="speaker-event">Speaker Event</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="advisory-report" name="event-types" value="advisory-report">
+                                <label for="advisory-report">Advisory Report</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="congress" name="event-types" value="congress">
+                                <label for="congress">Congress</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="workshop" name="event-types" value="workshop">
+                                <label for="workshop">Workshop</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="roundtable" name="event-types" value="roundtable">
+                                <label for="roundtable">Roundtable</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="webinar" name="event-types" value="webinar">
+                                <label for="webinar">Webinar</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="event-type-limits">
+                        <!-- Dynamic event type limit forms will be inserted here -->
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Country/Location Limits</label>
+                        <button type="button" class="btn-secondary" onclick="addCountryLimit()">Add Country Limit</button>
+                        <div id="country-limits-container"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Quarterly Distribution</label>
+                        <div class="quarterly-distribution">
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q1</div>
+                                <input type="number" class="form-control" placeholder="Min events" name="q1-min">
+                                <input type="number" class="form-control" placeholder="Max events" name="q1-max" style="margin-top: 5px;">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q2</div>
+                                <input type="number" class="form-control" placeholder="Min events" name="q2-min">
+                                <input type="number" class="form-control" placeholder="Max events" name="q2-max" style="margin-top: 5px;">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q3</div>
+                                <input type="number" class="form-control" placeholder="Min events" name="q3-min">
+                                <input type="number" class="form-control" placeholder="Max events" name="q3-max" style="margin-top: 5px;">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q4</div>
+                                <input type="number" class="form-control" placeholder="Min events" name="q4-min">
+                                <input type="number" class="form-control" placeholder="Max events" name="q4-max" style="margin-top: 5px;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button type="button" class="btn-secondary" onclick="closeModal('engagement-limits-modal')">Cancel</button>
+                        <button type="button" class="btn-primary" onclick="saveEngagementLimits()">Save Limits</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Manage Expert Limits Modal -->
+    <div id="expert-limits-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Manage Expert Limits</h2>
+                <button class="modal-close" onclick="closeModal('expert-limits-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="expert-limits-form">
+                    <div class="form-group">
+                        <label class="form-label">Expert Selection</label>
+                        <select class="form-control" name="expert-selection">
+                            <option value="">Select Expert</option>
+                            <option value="all-experts">All Experts (Global Limit)</option>
+                            <option value="specific-expert">Specific Expert</option>
+                            <option value="expert-category">Expert Category</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Annual Engagement Limit</label>
+                        <input type="number" class="form-control" name="annual-limit" placeholder="Maximum engagements per year">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Maximum Speaking Events</label>
+                        <input type="number" class="form-control" name="speaking-limit" placeholder="Maximum speaking events per expert">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Maximum Advisory Sessions</label>
+                        <input type="number" class="form-control" name="advisory-limit" placeholder="Maximum advisory sessions per expert">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Maximum Total Compensation</label>
+                        <input type="number" class="form-control" name="compensation-limit" placeholder="Maximum annual compensation">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Quarterly Distribution</label>
+                        <div class="quarterly-distribution">
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q1</div>
+                                <input type="number" class="form-control" placeholder="Max engagements" name="expert-q1-max">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q2</div>
+                                <input type="number" class="form-control" placeholder="Max engagements" name="expert-q2-max">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q3</div>
+                                <input type="number" class="form-control" placeholder="Max engagements" name="expert-q3-max">
+                            </div>
+                            <div class="quarter-item">
+                                <div class="quarter-label">Q4</div>
+                                <input type="number" class="form-control" placeholder="Max engagements" name="expert-q4-max">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Action on Limit Exceeded</label>
+                        <select class="form-control" name="limit-action">
+                            <option value="error">Throw Error (Block Action)</option>
+                            <option value="warning">Show Warning (Allow Override)</option>
+                            <option value="notify">Notify Only</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button type="button" class="btn-secondary" onclick="closeModal('expert-limits-modal')">Cancel</button>
+                        <button type="button" class="btn-primary" onclick="saveExpertLimits()">Save Limits</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables to store limits
+        let engagementLimits = [];
+        let expertLimits = [];
+        let countryLimitCounter = 0;
+        
+        // Tab switching functionality
+        function switchTab(event, tabId) {
+            event.preventDefault();
+            
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab links
+            document.querySelectorAll('.tab-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked tab link
+            event.target.classList.add('active');
+        }
+        
+        // Modal functionality
+        function openManageLimitsModal(type) {
+            const modalId = type === 'engagement' ? 'engagement-limits-modal' : 'expert-limits-modal';
+            document.getElementById(modalId).classList.add('active');
+            
+            if (type === 'engagement') {
+                setupEventTypeCheckboxes();
+            }
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // Setup event type checkboxes to show/hide limit forms
+        function setupEventTypeCheckboxes() {
+            const checkboxes = document.querySelectorAll('input[name="event-types"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        addEventTypeLimitForm(this.value);
+                    } else {
+                        removeEventTypeLimitForm(this.value);
+                    }
+                });
+            });
+        }
+        
+        function addEventTypeLimitForm(eventType) {
+            const container = document.getElementById('event-type-limits');
+            const eventTypeLabel = document.querySelector(`label[for="${eventType}"]`).textContent;
+            
+            const formHtml = `
+                <div id="${eventType}-limits" class="form-group" style="border: 1px solid #e5e5e5; padding: 15px; margin: 10px 0; border-radius: 4px;">
+                    <h4>${eventTypeLabel} Limits</h4>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                        <div>
+                            <label class="form-label">Maximum Number of Meetings</label>
+                            <input type="number" class="form-control" name="${eventType}-max-meetings" placeholder="e.g., 50">
+                        </div>
+                        <div>
+                            <label class="form-label">Maximum Total Amount</label>
+                            <input type="number" class="form-control" name="${eventType}-max-amount" placeholder="e.g., 100000">
+                        </div>
+                        <div>
+                            <label class="form-label">Maximum Expense Per Event</label>
+                            <input type="number" class="form-control" name="${eventType}-max-per-event" placeholder="e.g., 5000">
+                        </div>
+                        <div>
+                            <label class="form-label">Maximum Attendee Expense Per Event</label>
+                            <input type="number" class="form-control" name="${eventType}-max-attendee-expense" placeholder="e.g., 2000">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <label class="form-label">Action on Limit Exceeded</label>
+                        <select class="form-control" name="${eventType}-action">
+                            <option value="error">Throw Error (Block Action)</option>
+                            <option value="warning">Show Warning (Allow Override)</option>
+                            <option value="notify">Notify Only</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', formHtml);
+        }
+        
+        function removeEventTypeLimitForm(eventType) {
+            const limitForm = document.getElementById(`${eventType}-limits`);
+            if (limitForm) {
+                limitForm.remove();
+            }
+        }
+        
+        function addCountryLimit() {
+            countryLimitCounter++;
+            const container = document.getElementById('country-limits-container');
+            
+            const countryLimitHtml = `
+                <div id="country-limit-${countryLimitCounter}" style="border: 1px solid #e5e5e5; padding: 15px; margin: 10px 0; border-radius: 4px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h5>Country/Location Limit ${countryLimitCounter}</h5>
+                        <button type="button" class="btn-secondary" onclick="removeCountryLimit(${countryLimitCounter})">Remove</button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label class="form-label">Country/Location</label>
+                            <select class="form-control" name="country-${countryLimitCounter}">
+                                <option value="">Select Country</option>
+                                <option value="US">United States</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="DE">Germany</option>
+                                <option value="FR">France</option>
+                                <option value="JP">Japan</option>
+                                <option value="AU">Australia</option>
+                                <option value="CA">Canada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Maximum Events</label>
+                            <input type="number" class="form-control" name="country-${countryLimitCounter}-max-events" placeholder="e.g., 20">
+                        </div>
+                        <div>
+                            <label class="form-label">Maximum Spend</label>
+                            <input type="number" class="form-control" name="country-${countryLimitCounter}-max-spend" placeholder="e.g., 50000">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', countryLimitHtml);
+        }
+        
+        function removeCountryLimit(counterId) {
+            const countryLimit = document.getElementById(`country-limit-${counterId}`);
+            if (countryLimit) {
+                countryLimit.remove();
+            }
+        }
+        
+        function saveEngagementLimits() {
+            // Collect form data
+            const formData = new FormData(document.getElementById('engagement-limits-form'));
+            const selectedEventTypes = [];
+            
+            // Get selected event types
+            document.querySelectorAll('input[name="event-types"]:checked').forEach(checkbox => {
+                selectedEventTypes.push({
+                    type: checkbox.value,
+                    label: document.querySelector(`label[for="${checkbox.value}"]`).textContent,
+                    maxMeetings: formData.get(`${checkbox.value}-max-meetings`),
+                    maxAmount: formData.get(`${checkbox.value}-max-amount`),
+                    maxPerEvent: formData.get(`${checkbox.value}-max-per-event`),
+                    maxAttendeeExpense: formData.get(`${checkbox.value}-max-attendee-expense`),
+                    action: formData.get(`${checkbox.value}-action`)
+                });
+            });
+            
+            // Store limits
+            engagementLimits = selectedEventTypes;
+            
+            // Update the UI
+            displayEngagementLimits();
+            
+            // Close modal
+            closeModal('engagement-limits-modal');
+        }
+        
+        function saveExpertLimits() {
+            const formData = new FormData(document.getElementById('expert-limits-form'));
+            
+            const expertLimit = {
+                expertSelection: formData.get('expert-selection'),
+                annualLimit: formData.get('annual-limit'),
+                speakingLimit: formData.get('speaking-limit'),
+                advisoryLimit: formData.get('advisory-limit'),
+                compensationLimit: formData.get('compensation-limit'),
+                action: formData.get('limit-action'),
+                quarterly: {
+                    q1: formData.get('expert-q1-max'),
+                    q2: formData.get('expert-q2-max'),
+                    q3: formData.get('expert-q3-max'),
+                    q4: formData.get('expert-q4-max')
+                }
+            };
+            
+            expertLimits.push(expertLimit);
+            
+            displayExpertLimits();
+            closeModal('expert-limits-modal');
+        }
+        
+        function displayEngagementLimits() {
+            const container = document.getElementById('engagement-limits-content');
+            
+            if (engagementLimits.length === 0) {
+                container.innerHTML = '<div class="no-limits-message">No engagement limits configured yet. Click "Manage Limits" to get started.</div>';
+                return;
+            }
+            
+            let html = '<div class="limits-grid">';
+            
+            engagementLimits.forEach(limit => {
+                const actionClass = limit.action === 'error' ? 'action-error' : 'action-warning';
+                html += `
+                    <div class="limit-card">
+                        <div class="limit-card-header">
+                            <span class="limit-type">${limit.label}</span>
+                            <span class="limit-action ${actionClass}">${limit.action.toUpperCase()}</span>
+                        </div>
+                        <div class="limit-details">
+                            ${limit.maxMeetings ? `Max Meetings: ${limit.maxMeetings}<br>` : ''}
+                            ${limit.maxAmount ? `Max Amount: $${parseInt(limit.maxAmount).toLocaleString()}<br>` : ''}
+                            ${limit.maxPerEvent ? `Max Per Event: $${parseInt(limit.maxPerEvent).toLocaleString()}<br>` : ''}
+                            ${limit.maxAttendeeExpense ? `Max Attendee Expense: $${parseInt(limit.maxAttendeeExpense).toLocaleString()}` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function displayExpertLimits() {
+            const container = document.getElementById('expert-limits-content');
+            
+            if (expertLimits.length === 0) {
+                container.innerHTML = '<div class="no-limits-message">No expert limits configured yet. Click "Manage Limits" to get started.</div>';
+                return;
+            }
+            
+            let html = '<div class="limits-grid">';
+            
+            expertLimits.forEach((limit, index) => {
+                const actionClass = limit.action === 'error' ? 'action-error' : 'action-warning';
+                html += `
+                    <div class="limit-card">
+                        <div class="limit-card-header">
+                            <span class="limit-type">Expert Limit ${index + 1}</span>
+                            <span class="limit-action ${actionClass}">${limit.action ? limit.action.toUpperCase() : 'WARNING'}</span>
+                        </div>
+                        <div class="limit-details">
+                            Selection: ${limit.expertSelection}<br>
+                            ${limit.annualLimit ? `Annual Limit: ${limit.annualLimit} engagements<br>` : ''}
+                            ${limit.speakingLimit ? `Speaking Events: ${limit.speakingLimit}<br>` : ''}
+                            ${limit.advisoryLimit ? `Advisory Sessions: ${limit.advisoryLimit}<br>` : ''}
+                            ${limit.compensationLimit ? `Max Compensation: $${parseInt(limit.compensationLimit).toLocaleString()}` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

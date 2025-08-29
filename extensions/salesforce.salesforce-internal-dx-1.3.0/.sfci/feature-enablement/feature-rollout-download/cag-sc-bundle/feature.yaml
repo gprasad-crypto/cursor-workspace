@@ -1,0 +1,26 @@
+disableGlobally: true
+list:
+    - afiniti-team/afiniti-fedx-new:
+    - frontend-gateway/ingressassistant-fedx:
+    - frontend-gateway/ingressconfig-fedx:
+    - frontend-gateway/ingressgateway-fedx:
+    - Kuleana/quantumk-fedx:
+    - sam/sam-fedx:
+    - service-cloud-realtime/scrt2-persistence-service:
+    - service-cloud-realtime/scrt2-control-plane-service:
+    - service-cloud-realtime/scrt2-event-router: 
+    - service-cloud-realtime/scrt2-admin:
+    - service-cloud-realtime/scrt2-cluster-singleton-service:
+    - service-cloud-realtime/scrt2-ia-routing-connect-service:
+    - servicemesh/istio-operator-fedx:
+    - servicemesh/istiod-fedx:
+    - servicemesh/istio-mesh-config-fedx:
+    - servicemesh/mesh-operator-fedx:
+    - servicemesh/istio-copilot-fedx:
+    - servicemesh/istio-components-fedx:
+    - servicemesh/istio-route-update-service-fedx:
+    - servicemesh/istio-ordering-fedx:
+    - servicemesh/servicemesh-fedx:
+    - servicemesh/istio-namespaces-fedx:
+    - servicemesh/istio-metrics-service-fedx:
+    - servicemesh/istio-shipping-fedx:

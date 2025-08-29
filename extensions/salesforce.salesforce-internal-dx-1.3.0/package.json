@@ -1,0 +1,190 @@
+{
+	"name": "salesforce-internal-dx",
+	"displayName": "Salesforce Internal DX",
+	"description": "Salesforce Internal Developer Experience",
+	"version": "1.3.0",
+	"repository": {
+		"type": "git",
+		"url": "https://git.soma.salesforce.com/codeai/salesforce-internal-dx.git"
+	},
+	"publisher": "Salesforce",
+	"engines": {
+		"vscode": "^1.96.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"icon": "images/extension.png",
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./dist/extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "salesforce-internal-dx.selectProfile",
+				"title": "Select AI exchange Profile",
+				"category": "Salesforce DX",
+				"description": "Select the AI exchange profile to use for the Salesforce DX extension."
+			},
+			{
+				"command": "salesforce-internal-dx.setupMcpAdaptor",
+				"title": "Setup AI exchange Adaptor",
+				"category": "Salesforce DX",
+				"description": "Download and configure the AI exchange adaptor for Salesforce DX."
+			},
+			{
+				"command": "salesforce-internal-dx.refreshProfiles",
+				"title": "Refresh Profiles",
+				"icon": "$(refresh)",
+				"category": "Salesforce DX"
+			},
+			{
+				"command": "salesforce-internal-dx.selectProfileFromTree",
+				"title": "Select Profile",
+				"category": "Salesforce DX"
+			},
+			{
+				"command": "salesforce-internal-dx.selectProfileDirectly",
+				"title": "Select Profile Directly",
+				"category": "Salesforce DX"
+			},
+			{
+				"command": "salesforce-internal-dx.openAiExchangeWebsite",
+				"title": "Open AI Exchange Website",
+				"icon": "$(globe)",
+				"category": "Salesforce DX",
+				"description": "Open the AI Exchange website in your default browser."
+			}
+		],
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "salesforce-internal-dx",
+					"title": "Salesforce AI exchange",
+					"icon": "./images/mcp-icon.svg",
+					"when": "config.salesforce-internal-dx.enableMcpGateway"
+				}
+			]
+		},
+		"views": {
+			"salesforce-internal-dx": [
+				{
+					"id": "salesforce-internal-dx.profilesView",
+					"name": "AI exchange Profiles",
+					"when": "config.salesforce-internal-dx.enableMcpGateway"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Salesforce Internal DX",
+			"properties": {
+				"salesforce-internal-dx.mcpGatewayEnvironment": {
+					"type": "string",
+					"enum": [
+						"production",
+						"stage",
+						"dev"
+					],
+					"tags": [
+						"preview"
+					],
+					"enumDescriptions": [
+						"Production environment (preprod gateway)",
+						"Stage environment",
+						"Development environment"
+					],
+					"default": "production",
+					"description": "Select the AI exchange environment to connect to"
+				},
+				"salesforce-internal-dx.enableMcpGateway": {
+					"type": "boolean",
+					"tags": [
+						"preview"
+					],
+					"default": false,
+					"description": "Enable the AI exchange"
+				}
+			}
+		},
+		"menus": {
+			"view/title": [
+				{
+					"command": "salesforce-internal-dx.refreshProfiles",
+					"when": "view == salesforce-internal-dx.profilesView",
+					"group": "navigation"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "salesforce-internal-dx.selectProfileFromTree",
+					"when": "view == salesforce-internal-dx.profilesView && viewItem == profile",
+					"group": "inline"
+				}
+			]
+		}
+	},
+	"scripts": {
+		"vscode:prepublish": "npm run package",
+		"compile": "node esbuild.js",
+		"watch": "npm-run-all -p watch:*",
+		"watch:esbuild": "node esbuild.js --watch",
+		"watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+		"package": "node esbuild.js --production",
+		"compile-tests": "tsc -p . --outDir out",
+		"watch-tests": "tsc -p . -w --outDir out",
+		"pretest": "npm run lint",
+		"test": "jest --no-typescript --coverage",
+		"lint": "eslint src",
+		"jest": "jest --no-typescript",
+		"compile-tests-watch": "tsc -p . --outDir out --watch",
+		"check-types": "tsc --noEmit",
+		"check-vsix-size": "node tools/check-vsix-size.js",
+		"analyze-vsix": "node tools/check-vsix-size.js --verbose",
+		"package:vsix": "echo y | npx vsce package --no-rewrite-relative-links"
+	},
+	"dependencies": {
+		"@aws-sdk/client-s3": "^3.779.0",
+		"@types/unzipper": "^0.10.11",
+		"semver": "^7.5.8",
+		"tmp": "^0.2.3",
+		"unzipper": "^0.12.3"
+	},
+	"devDependencies": {
+		"@commitlint/config-conventional": "^17.0.0",
+		"@jest/globals": "^29.7.0",
+		"@semantic-release/exec": "^6.0.3",
+		"@types/axios": "^0.9.36",
+		"@types/mocha": "^10.0.10",
+		"@types/node": "20.x",
+		"@types/semver": "^7.5.8",
+		"@types/tmp": "^0.2.6",
+		"@types/vscode": "^1.96.0",
+		"@typescript-eslint/eslint-plugin": "^7.0.0",
+		"@typescript-eslint/parser": "^7.0.0",
+		"@vscode/test-cli": "^0.0.10",
+		"@vscode/test-electron": "^2.4.1",
+		"axios": "^1.9.0",
+		"commitlint": "^17.0.0",
+		"conventional-changelog-cli": "^3.0.0",
+		"conventional-changelog-conventionalcommits": "^6.0.0",
+		"esbuild": "^0.20.0",
+		"eslint": "^8.56.0",
+		"jest": "^29.7.0",
+		"minimatch": "^9.0.3",
+		"npm-run-all2": "^5.0.0",
+		"semantic-release": "^19.0.5",
+		"ts-jest": "^29.1.2",
+		"typescript": "^5.3.3",
+		"vsce": "^2.15.0"
+	},
+	"baseContentUrl": "https://git.soma.salesforce.com/raw/codeai/salesforce-internal-dx/main",
+	"baseImagesUrl": "https://git.soma.salesforce.com/raw/codeai/salesforce-internal-dx/main",
+	"__metadata": {
+		"isApplicationScoped": false,
+		"installedTimestamp": 1753966940668,
+		"pinned": true,
+		"source": "vsix",
+		"size": 41261238
+	}
+}

@@ -1,0 +1,5 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: false
+list:
+  - komal-vaidya/sfci-jenkins-validation:
+  - sfci-testing/sfci-jenkins-validation:

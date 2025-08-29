@@ -1,0 +1,4 @@
+version: 2.4
+kind: Plugin
+preprocessor:
+  image: docker.repo.local.sfdc.net/sfci/sfci/sfci-managed-preprocessor:609c50c61ae1e551f8f8f55740505ff8fac7015b

@@ -1,0 +1,3 @@
+disableGlobally: false
+list:
+    - ajna/ajna-self-service-fedx:

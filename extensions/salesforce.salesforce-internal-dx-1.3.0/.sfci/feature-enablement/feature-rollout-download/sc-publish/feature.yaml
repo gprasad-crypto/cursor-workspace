@@ -1,0 +1,2 @@
+disableGlobally: false # If disableGlobally=false, then list will act as an exception list. If disableGlobally=true, then list will act as an allow list.
+# enabled by default for all sfci managed github orgs

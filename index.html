@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Creation - Basic Info</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Placeholder images - in a real implementation, these would be actual image URLs
+        const placeholderImages = {
+          logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjEiIGhlaWdodD0iNDIiIHZpZXdCb3g9IjAgMCA2MSA0MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYxIiBoZWlnaHQ9IjQyIiBmaWxsPSIjMDA5NkZGIi8+Cjx0ZXh0IHg9IjMwLjUiIHk9IjIxIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+TE9HTzwvdGV4dD4KPHN2Zz4=',
+          avatar: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiM5Q0E4QjgiLz4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxMiIgcj0iNSIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI2IDI4QzI2IDIyLjQ3NzIgMjEuNTIyOCAxOCAxNiAxOEM4LjQ3NzE1IDE4IDQgMjIuNDc3MiA0IDI4IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=',
+          searchIcon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNyIgY3k9IjciIHI9IjMiIHN0cm9rZT0iIzVDNUM1QyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHBhdGggZD0iTTExIDExTDE0IDE0IiBzdHJva2U9IiM1QzVDNUMiIHN0cm9rZS13aWR0aD0iMS41Ii8+Cjwvc3ZnPg==',
+          topicIcon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNCQTAxRkYiLz4KPHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIGZpbGw9IndoaXRlIiByeD0iMiIvPgo8L3N2Zz4=',
+          bannerBg: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDIxIiBoZWlnaHQ9IjIxOCIgdmlld0JveD0iMCAwIDQyMSAyMTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MjEiIGhlaWdodD0iMjE4IiBmaWxsPSIjRkVGM0Q5Ii8+CjxwYXRoIGQ9Ik0wIDIxOEw0MjEgMjE4VjBMMCAwVjIxOFoiIGZpbGw9InVybCgjZ3JhZGllbnQwX2xpbmVhcikiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ3JhZGllbnQwX2xpbmVhciIgeDE9IjAiIHkxPSIwIiB4Mj0iNDIxIiB5Mj0iMjE4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNGRkUzQTIiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZDNzY2Ii8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHN2Zz4='
+        };
+
+        // Icon components
+        const SearchIcon = () => (
+          React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+            React.createElement('circle', { cx: "7", cy: "7", r: "3", stroke: "#5C5C5C", strokeWidth: "1.5" }),
+            React.createElement('path', { d: "M11 11L14 14", stroke: "#5C5C5C", strokeWidth: "1.5" })
+          )
+        );
+
+        const FilterIcon = () => (
+          React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+            React.createElement('path', { d: "M2 4h12M4 8h8M6 12h4", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round" })
+          )
+        );
+
+        const EditIcon = () => (
+          React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+            React.createElement('path', { d: "M11.5 2.5L13.5 4.5L5 13H3V11L11.5 2.5Z", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+          )
+        );
+
+        const DownIcon = () => (
+          React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+            React.createElement('path', { d: "M4 6L8 10L12 6", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+          )
+        );
+
+        const CheckIcon = () => (
+          React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+            React.createElement('path', { d: "M3 8L6 11L13 4", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+          )
+        );
+
+        // Button components
+        const Button = ({ 
+          variant = 'primary', 
+          size = 'medium', 
+          children, 
+          className = '',
+          ...props 
+        }) => {
+          const baseClasses = "inline-flex items-center justify-center font-medium rounded-full transition-colors";
+          
+          const variantClasses = {
+            primary: "bg-blue-600 text-white hover:bg-blue-700",
+            outline: "bg-white text-blue-600 border border-gray-500 hover:bg-gray-50",
+            icon: "bg-white border border-gray-500 hover:bg-gray-50"
+          };
+          
+          const sizeClasses = {
+            small: "px-3 py-1 text-sm h-8",
+            medium: "px-4 py-1 text-sm h-8",
+            large: "px-6 py-2 text-base h-10"
+          };
+          
+          return React.createElement('button', {
+            className: `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`,
+            ...props
+          }, children);
+        };
+
+        // Progress indicator component
+        const ProgressIndicator = () => (
+          React.createElement('div', { className: "flex items-center gap-2 flex-1" },
+            // Step 1 - Completed
+            React.createElement('div', { className: "flex items-center" },
+              React.createElement('div', { className: "w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center" },
+                React.createElement(CheckIcon)
+              ),
+              React.createElement('div', { className: "h-0.5 bg-blue-600 w-full flex-1 ml-1" })
+            ),
+            
+            // Step 2 - Current
+            React.createElement('div', { className: "flex items-center" },
+              React.createElement('div', { className: "w-4 h-4 bg-blue-600 rounded-full" }),
+              React.createElement('div', { className: "h-0.5 bg-gray-300 w-full flex-1 ml-1" })
+            ),
+            
+            // Remaining steps
+            ...[3, 4, 5, 6].map((step) => (
+              React.createElement('div', { key: step, className: "flex items-center" },
+                React.createElement('div', { className: "w-4 h-4 bg-gray-300 rounded-full" }),
+                React.createElement('div', { className: "h-0.5 bg-gray-300 w-full flex-1 ml-1" })
+              )
+            )),
+            
+            // End step
+            React.createElement('div', { className: "w-4 h-4 bg-gray-300 rounded-full" })
+          )
+        );
+
+
+
+        // Calendar component
+        const Calendar = ({ selectedDate, onDateSelect, sessions, onAddSession }) => {
+          const [currentMonth, setCurrentMonth] = React.useState(new Date());
+          
+          const getDaysInMonth = (date) => {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+            
+            const days = [];
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < startingDayOfWeek; i++) {
+              days.push(null);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+              days.push(new Date(year, month, day));
+            }
+            
+            return days;
+          };
+          
+          const formatDate = (date) => {
+            return date.toLocaleDateString('en-US', { 
+              weekday: 'long', 
+              year: 'numeric', 
+              month: 'long', 
+              day: 'numeric' 
+            });
+          };
+          
+          const isSameDay = (date1, date2) => {
+            if (!date1 || !date2) return false;
+            return date1.toDateString() === date2.toDateString();
+          };
+          
+          const getSessionsForDate = (date) => {
+            return sessions.filter(session => isSameDay(session.date, date));
+          };
+          
+          const days = getDaysInMonth(currentMonth);
+          const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+          ];
+          
+          const nextMonth = () => {
+            setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
+          };
+          
+          const prevMonth = () => {
+            setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+          };
+          
+          return React.createElement('div', { className: "p-6" },
+            // Calendar Header
+            React.createElement('div', { className: "flex items-center justify-between mb-6" },
+              React.createElement('h3', { className: "text-lg font-semibold text-gray-800" }, "Schedule Sessions"),
+              React.createElement('div', { className: "flex items-center gap-4" },
+                React.createElement('button', { 
+                  onClick: prevMonth, 
+                  className: "p-1 hover:bg-gray-100 rounded" 
+                },
+                  React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+                    React.createElement('path', { d: "M10 12L6 8L10 4", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+                  )
+                ),
+                React.createElement('span', { className: "text-lg font-medium min-w-[140px] text-center" },
+                  `${monthNames[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`
+                ),
+                React.createElement('button', { 
+                  onClick: nextMonth, 
+                  className: "p-1 hover:bg-gray-100 rounded" 
+                },
+                  React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+                    React.createElement('path', { d: "M6 4L10 8L6 12", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+                  )
+                )
+              )
+            ),
+            
+            // Calendar Grid
+            React.createElement('div', { className: "mb-6" },
+              // Day headers
+              React.createElement('div', { className: "grid grid-cols-7 gap-1 mb-2" },
+                ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                  React.createElement('div', { key: day, className: "p-2 text-center text-sm font-medium text-gray-600" }, day)
+                ))
+              ),
+              
+              // Calendar days
+              React.createElement('div', { className: "grid grid-cols-7 gap-1" },
+                days.map((day, index) => {
+                  if (!day) {
+                    return React.createElement('div', { key: index, className: "p-2 h-10" });
+                  }
+                  
+                  const isSelected = isSameDay(day, selectedDate);
+                  const daysSessions = getSessionsForDate(day);
+                  const hasSession = daysSessions.length > 0;
+                  const isToday = isSameDay(day, new Date());
+                  
+                  return React.createElement('button', {
+                    key: index,
+                    onClick: () => onDateSelect(day),
+                    className: `
+                      p-2 h-10 text-sm rounded-lg border transition-colors relative
+                      ${isSelected 
+                        ? 'bg-blue-600 text-white border-blue-600' 
+                        : isToday
+                        ? 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100'
+                        : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                      }
+                    `
+                  },
+                    day.getDate(),
+                    hasSession && React.createElement('div', { 
+                      className: `absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full ${
+                        isSelected ? 'bg-white' : 'bg-blue-600'
+                      }` 
+                    })
+                  );
+                })
+              )
+            ),
+            
+            // Selected Date Info
+            selectedDate && React.createElement('div', { className: "border-t pt-6" },
+              React.createElement('div', { className: "flex items-center justify-between mb-4" },
+                React.createElement('h4', { className: "font-medium text-gray-800" }, formatDate(selectedDate)),
+                React.createElement(Button, {
+                  size: "small",
+                  onClick: () => onAddSession(selectedDate),
+                  className: "flex items-center gap-2"
+                },
+                  React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+                    React.createElement('path', { d: "M8 3V13M3 8H13", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+                  ),
+                  "Add Session"
+                )
+              ),
+              
+              // Sessions for selected date
+              React.createElement('div', { className: "space-y-3" },
+                getSessionsForDate(selectedDate).map(session => (
+                  React.createElement('div', { key: session.id, className: "bg-gray-50 rounded-lg p-3 border" },
+                    React.createElement('div', { className: "flex items-center justify-between" },
+                      React.createElement('div', {},
+                        React.createElement('h5', { className: "font-medium text-gray-800" }, session.title),
+                        React.createElement('div', { className: "flex items-center gap-4 text-sm text-gray-600 mt-1" },
+                          React.createElement('div', { className: "flex items-center gap-1" },
+                            React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+                              React.createElement('circle', { cx: "8", cy: "8", r: "6", stroke: "#5C5C5C", strokeWidth: "1.5" }),
+                              React.createElement('path', { d: "M8 4V8L10.5 10.5", stroke: "#5C5C5C", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" })
+                            ),
+                            session.time
+                          ),
+                          React.createElement('span', {}, `Duration: ${session.duration}`)
+                        )
+                      ),
+                      React.createElement('button', { className: "text-red-600 hover:text-red-700 text-sm" }, "Remove")
+                    )
+                  )
+                )),
+                
+                getSessionsForDate(selectedDate).length === 0 && React.createElement('p', { 
+                  className: "text-gray-500 text-sm text-center py-4" 
+                }, "No sessions scheduled for this date. Click \"Add Session\" to create one.")
+              )
+            )
+          );
+        };
+
+        // Vendor Write-In Modal component
+        const VendorWriteInModal = ({ isOpen, onClose, onSave }) => {
+          const [formData, setFormData] = React.useState({
+            vendorName: '',
+            serviceType: '',
+            address: '',
+            comments: ''
+          });
+
+          const handleInputChange = (field, value) => {
+            setFormData(prev => ({
+              ...prev,
+              [field]: value
+            }));
+          };
+
+          const handleSave = () => {
+            onSave(formData);
+            setFormData({
+              vendorName: '',
+              serviceType: '',
+              address: '',
+              comments: ''
+            });
+            onClose();
+          };
+
+          const handleCancel = () => {
+            setFormData({
+              vendorName: '',
+              serviceType: '',
+              address: '',
+              comments: ''
+            });
+            onClose();
+          };
+
+          if (!isOpen) return null;
+
+          return React.createElement(React.Fragment, {},
+            // Backdrop
+            React.createElement('div', { 
+              className: "fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center",
+              onClick: onClose
+            },
+              // Modal
+              React.createElement('div', { 
+                className: "bg-white rounded-lg shadow-xl w-full max-w-md mx-4",
+                onClick: (e) => e.stopPropagation()
+              },
+                // Modal Header
+                React.createElement('div', { className: "px-6 py-4 border-b border-gray-200" },
+                  React.createElement('h2', { className: "text-lg font-semibold text-gray-800" }, "Vendor Write-In Details")
+                ),
+                
+                // Modal Body
+                React.createElement('div', { className: "px-6 py-4 space-y-4" },
+                  // Vendor Name Field
+                  React.createElement('div', {},
+                    React.createElement('label', { 
+                      className: "block text-sm font-medium text-gray-700 mb-1" 
+                    }, "Vendor Name *"),
+                    React.createElement('input', {
+                      type: "text",
+                      value: formData.vendorName,
+                      onChange: (e) => handleInputChange('vendorName', e.target.value),
+                      className: "w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
+                      placeholder: "Enter vendor name"
+                    })
+                  ),
+                  
+                  // Service Type Field
+                  React.createElement('div', {},
+                    React.createElement('label', { 
+                      className: "block text-sm font-medium text-gray-700 mb-1" 
+                    }, "Service Type *"),
+                    React.createElement('select', {
+                      value: formData.serviceType,
+                      onChange: (e) => handleInputChange('serviceType', e.target.value),
+                      className: "w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    },
+                      React.createElement('option', { value: "" }, "Select service type"),
+                      React.createElement('option', { value: "consulting" }, "Consulting"),
+                      React.createElement('option', { value: "software" }, "Software"),
+                      React.createElement('option', { value: "hardware" }, "Hardware"),
+                      React.createElement('option', { value: "maintenance" }, "Maintenance"),
+                      React.createElement('option', { value: "support" }, "Support"),
+                      React.createElement('option', { value: "other" }, "Other")
+                    )
+                  ),
+                  
+                  // Address Field
+                  React.createElement('div', {},
+                    React.createElement('label', { 
+                      className: "block text-sm font-medium text-gray-700 mb-1" 
+                    }, "Address"),
+                    React.createElement('textarea', {
+                      value: formData.address,
+                      onChange: (e) => handleInputChange('address', e.target.value),
+                      rows: 3,
+                      className: "w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none",
+                      placeholder: "Enter vendor address"
+                    })
+                  ),
+                  
+                  // Comments Field
+                  React.createElement('div', {},
+                    React.createElement('label', { 
+                      className: "block text-sm font-medium text-gray-700 mb-1" 
+                    }, "Comments"),
+                    React.createElement('textarea', {
+                      value: formData.comments,
+                      onChange: (e) => handleInputChange('comments', e.target.value),
+                      rows: 3,
+                      className: "w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none",
+                      placeholder: "Enter any additional comments"
+                    })
+                  )
+                ),
+                
+                // Modal Footer
+                React.createElement('div', { className: "px-6 py-4 border-t border-gray-200 flex justify-end gap-3" },
+                  React.createElement(Button, {
+                    variant: "outline",
+                    onClick: handleCancel
+                  }, "Cancel"),
+                  React.createElement(Button, {
+                    variant: "primary",
+                    onClick: handleSave,
+                    disabled: !formData.vendorName || !formData.serviceType
+                  }, "Save")
+                )
+              )
+            )
+          );
+        };
+
+        // Side Panel component
+        const SidePanel = ({ isOpen, onClose, topic, selectedDate, onDateSelect, sessions, onAddSession }) => {
+          if (!isOpen || !topic) return null;
+          
+          return React.createElement(React.Fragment, {},
+            // Backdrop
+            React.createElement('div', { 
+              className: "fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity",
+              onClick: onClose
+            }),
+            
+            // Side Panel
+            React.createElement('div', { 
+              className: `fixed top-0 right-0 h-full w-96 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
+                isOpen ? 'translate-x-0' : 'translate-x-full'
+              }`
+            },
+              // Panel Header
+              React.createElement('div', { className: "flex items-center justify-between p-4 border-b border-gray-200" },
+                React.createElement('div', {},
+                  React.createElement('h2', { className: "text-lg font-semibold text-gray-800" }, topic.title),
+                  React.createElement('p', { className: "text-sm text-gray-600" }, "Create and manage sessions")
+                ),
+                React.createElement('button', {
+                  onClick: onClose,
+                  className: "p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                },
+                  React.createElement('svg', { width: "20", height: "20", viewBox: "0 0 20 20", fill: "none" },
+                    React.createElement('path', { d: "M15 5L5 15M5 5L15 15", stroke: "#5C5C5C", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+                  )
+                )
+              ),
+              
+              // Panel Content
+              React.createElement('div', { className: "flex-1 overflow-y-auto" },
+                React.createElement(Calendar, {
+                  selectedDate: selectedDate,
+                  onDateSelect: onDateSelect,
+                  sessions: sessions,
+                  onAddSession: onAddSession
+                })
+              )
+            )
+          );
+        };
+
+        // Topic card component
+        const TopicCard = ({ title = "Topic Name", onClick }) => (
+          React.createElement('div', { 
+            className: "bg-white border border-gray-300 rounded-lg p-4 w-[441px] cursor-pointer hover:shadow-md transition-shadow",
+            onClick: onClick
+          },
+            React.createElement('div', { className: "flex items-start justify-between mb-3" },
+              React.createElement('div', { className: "flex items-center gap-2" },
+                React.createElement('div', { className: "w-8 h-8 rounded-full overflow-hidden" },
+                  React.createElement('img', { src: placeholderImages.topicIcon, alt: "Topic icon", className: "w-full h-full" })
+                ),
+                React.createElement('span', { className: "font-bold text-blue-600 text-sm" }, title)
+              ),
+              
+              React.createElement('div', { className: "flex rounded-full border border-gray-500 overflow-hidden" },
+                React.createElement('button', { 
+                  className: "p-2 border-r border-gray-500 hover:bg-gray-50",
+                  onClick: (e) => e.stopPropagation()
+                },
+                  React.createElement(EditIcon)
+                ),
+                React.createElement('button', { 
+                  className: "p-2 border-r border-gray-500 hover:bg-gray-50",
+                  onClick: (e) => e.stopPropagation()
+                },
+                  React.createElement(FilterIcon)
+                ),
+                React.createElement('button', { 
+                  className: "p-2 hover:bg-gray-50",
+                  onClick: (e) => e.stopPropagation()
+                },
+                  React.createElement(DownIcon)
+                )
+              )
+            ),
+            
+            React.createElement('div', { className: "flex gap-6 text-sm" },
+              React.createElement('div', { className: "flex flex-col" },
+                React.createElement('span', { className: "text-gray-600" }, "Name"),
+                React.createElement('span', { className: "text-gray-800" }, "Lorem Ipsum")
+              ),
+              React.createElement('div', { className: "flex flex-col" },
+                React.createElement('span', { className: "text-gray-600" }, "Name"),
+                React.createElement('span', { className: "text-gray-800" }, "Lorem Ipsum")
+              ),
+              React.createElement('div', { className: "flex flex-col" },
+                React.createElement('span', { className: "text-gray-600" }, "Name"),
+                React.createElement('span', { className: "text-gray-800" }, "Lorem Ipsum")
+              )
+            )
+          )
+        );
+
+        // Main component
+        function EventCreationBasicInfo() {
+          const [isPanelOpen, setIsPanelOpen] = React.useState(false);
+          const [selectedTopic, setSelectedTopic] = React.useState(null);
+          const [selectedDate, setSelectedDate] = React.useState(null);
+          const [sessions, setSessions] = React.useState([]);
+          const [isVendorModalOpen, setIsVendorModalOpen] = React.useState(false);
+          const [vendors, setVendors] = React.useState([]);
+          
+          const topics = [
+            { id: '1', title: 'Topic Name 1' },
+            { id: '2', title: 'Topic Name 2' },
+            { id: '3', title: 'Topic Name 3' }
+          ];
+          
+          const handleTopicClick = (topic) => {
+            setSelectedTopic(topic);
+            setIsPanelOpen(true);
+          };
+          
+          const handleClosPanel = () => {
+            setIsPanelOpen(false);
+            setSelectedTopic(null);
+            setSelectedDate(null);
+          };
+          
+          const handleDateSelect = (date) => {
+            setSelectedDate(date);
+          };
+          
+          const handleAddSession = (date) => {
+            const newSession = {
+              id: Date.now().toString(),
+              date: date,
+              time: '10:00 AM',
+              duration: '1 hour',
+              title: `${selectedTopic?.title} Session`
+            };
+            setSessions(prev => [...prev, newSession]);
+          };
+
+          const handleVendorSave = (vendorData) => {
+            const newVendor = {
+              id: Date.now().toString(),
+              ...vendorData
+            };
+            setVendors(prev => [...prev, newVendor]);
+          };
+          return React.createElement('div', { className: "bg-gray-100 min-h-screen flex flex-col" },
+            // Global Header
+            React.createElement('header', { className: "bg-white h-16 flex items-center justify-between px-3 shadow-sm" },
+              // Logo
+              React.createElement('div', { className: "w-[200px] px-1" },
+                React.createElement('img', { src: placeholderImages.logo, alt: "Logo", className: "h-10" })
+              ),
+              
+              // Search Bar
+              React.createElement('div', { className: "w-[483px]" },
+                React.createElement('div', { className: "relative" },
+                  React.createElement('div', { className: "absolute left-2 top-1/2 transform -translate-y-1/2" },
+                    React.createElement(SearchIcon)
+                  ),
+                  React.createElement('input', {
+                    type: "text",
+                    placeholder: "Search...",
+                    className: "w-full h-8 pl-8 pr-3 border border-gray-500 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  })
+                )
+              ),
+              
+              // Header Icons
+              React.createElement('div', { className: "flex items-center gap-4 px-4" },
+                React.createElement('div', { className: "w-8 h-8 rounded-full overflow-hidden" },
+                  React.createElement('img', { src: placeholderImages.avatar, alt: "User avatar", className: "w-full h-full" })
+                )
+              )
+            ),
+            
+            // Global Navigation
+            React.createElement('nav', { className: "bg-white border-b border-gray-200 shadow-sm" },
+              React.createElement('div', { className: "flex items-center justify-between pr-6" },
+                React.createElement('div', { className: "flex items-center" },
+                  React.createElement('div', { className: "px-4 py-2" },
+                    React.createElement('span', { className: "text-xl font-medium text-blue-900" }, "Home")
+                  ),
+                  
+                  React.createElement('div', { className: "flex" },
+                    React.createElement('div', { className: "px-3 py-2 border-b-2 border-transparent" },
+                      React.createElement('span', { className: "text-sm font-semibold text-blue-900" }, "Home")
+                    ),
+                    React.createElement('div', { className: "px-3 py-2 border-b-2 border-transparent" },
+                      React.createElement('span', { className: "text-sm font-semibold text-blue-900" }, "Event")
+                    ),
+                    React.createElement('div', { className: "px-3 py-2 border-b-2 border-blue-600" },
+                      React.createElement('span', { className: "text-sm font-semibold text-blue-600" }, "Create Event")
+                    )
+                  )
+                ),
+                
+                React.createElement('button', { className: "p-2 rounded-full hover:bg-gray-100" },
+                  React.createElement(EditIcon)
+                )
+              )
+            ),
+            
+            // Page Content
+            React.createElement('main', { className: "flex-1 p-4" },
+              React.createElement('div', { className: "bg-white rounded-[20px] shadow-lg max-w-full" },
+                // Modal Header
+                React.createElement('div', { className: "p-4 border-b border-gray-200 rounded-t-[20px]" },
+                  React.createElement('h1', { className: "text-xl font-medium text-blue-900 text-center" }, "New Event")
+                ),
+                
+                // Modal Body
+                React.createElement('div', { className: "p-4 max-h-[615px] overflow-y-auto" },
+                  // Banner Section
+                  React.createElement('div', { 
+                    className: "bg-gradient-to-r from-yellow-200 to-orange-200 rounded-[20px] h-[134px] mb-4 relative overflow-hidden" 
+                  },
+                    React.createElement('div', { 
+                      className: "absolute inset-0 bg-cover bg-center opacity-30",
+                      style: { backgroundImage: `url(${placeholderImages.bannerBg})` }
+                    }),
+                    React.createElement('div', { className: "relative p-4 flex items-center h-full" },
+                      React.createElement('div', { className: "flex-1" },
+                        React.createElement('h2', { className: "text-2xl font-medium text-blue-900 mb-1" }, "Add Subject"),
+                        React.createElement('p', { className: "text-sm text-blue-900 mb-4" }, "Start by searching topics you want to add"),
+                        
+                        React.createElement('div', { className: "flex gap-3 items-center" },
+                          React.createElement('div', { className: "flex-1 max-w-[574px]" },
+                            React.createElement('div', { className: "relative" },
+                              React.createElement('div', { className: "absolute left-2 top-1/2 transform -translate-y-1/2" },
+                                React.createElement(SearchIcon)
+                              ),
+                              React.createElement('input', {
+                                type: "text",
+                                placeholder: "Product Name",
+                                className: "w-full h-8 pl-8 pr-3 border border-gray-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              })
+                            )
+                          ),
+                          
+                          React.createElement(Button, { variant: "outline", className: "flex items-center gap-2" },
+                            React.createElement(FilterIcon),
+                            "Advance Search / Bulk selection"
+                          ),
+                          
+                          React.createElement(Button, { 
+                            variant: "primary", 
+                            className: "flex items-center gap-2",
+                            onClick: () => setIsVendorModalOpen(true)
+                          },
+                            React.createElement('svg', { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none" },
+                              React.createElement('path', { d: "M8 3V13M3 8H13", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+                            ),
+                            "Add Vendor"
+                          )
+                        )
+                      )
+                    )
+                  ),
+                  
+                  // Added Subjects Section
+                  React.createElement('div', { className: "mb-4" },
+                    React.createElement('p', { className: "text-sm text-gray-600 mb-2" }, "Added Subjects:"),
+                    
+                    React.createElement('div', { className: "flex gap-6 overflow-x-auto pb-4" },
+                      topics.map(topic => (
+                        React.createElement(TopicCard, { 
+                          key: topic.id,
+                          title: topic.title,
+                          onClick: () => handleTopicClick(topic)
+                        })
+                      ))
+                    )
+                  )
+                ),
+                
+                // Modal Footer
+                React.createElement('div', { className: "h-16 border-t border-gray-200 rounded-b-[20px] px-3 py-4" },
+                  React.createElement('div', { className: "flex items-center justify-between h-full" },
+                    React.createElement(Button, { variant: "outline" }, "Previous"),
+                    
+                    React.createElement('div', { className: "flex-1 px-8" },
+                      React.createElement(ProgressIndicator)
+                    ),
+                    
+                    React.createElement('div', { className: "flex gap-2" },
+                      React.createElement(Button, { variant: "outline" }, "Cancel"),
+                      React.createElement(Button, { variant: "primary" }, "Save and Next")
+                    )
+                  )
+                )
+              ),
+              
+              // Side Panel
+              React.createElement(SidePanel, {
+                isOpen: isPanelOpen,
+                onClose: handleClosPanel,
+                topic: selectedTopic,
+                selectedDate: selectedDate,
+                onDateSelect: handleDateSelect,
+                sessions: sessions,
+                onAddSession: handleAddSession
+              }),
+              
+              // Vendor Write-In Modal
+              React.createElement(VendorWriteInModal, {
+                isOpen: isVendorModalOpen,
+                onClose: () => setIsVendorModalOpen(false),
+                onSave: handleVendorSave
+              })
+            )
+          );
+        }
+
+        // Render the component
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(EventCreationBasicInfo));
+    </script>
+</body>
+</html>

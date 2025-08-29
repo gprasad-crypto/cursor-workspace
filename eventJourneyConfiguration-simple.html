@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Journey Configuration - Salesforce Style</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f2f2;
+            color: #080707;
+        }
+        
+        .header {
+            background: #16325c;
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+        
+        .nav-bar {
+            background: #0176d3;
+            padding: 0.5rem 1rem;
+            color: white;
+        }
+        
+        .nav-item {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            margin-right: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            text-decoration: none;
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .page-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-header h2 {
+            margin: 0;
+            color: #16325c;
+            font-size: 1.75rem;
+        }
+        
+        .page-header p {
+            margin: 0.5rem 0 0 0;
+            color: #706e6b;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #0176d3;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #014486;
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #0176d3;
+            border: 1px solid #dddbda;
+        }
+        
+        .btn-secondary:hover {
+            background: #f3f2f2;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: #fafaf9;
+            border-bottom: 1px solid #dddbda;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.125rem;
+            color: #16325c;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stage-item {
+            border: 1px solid #dddbda;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: white;
+            transition: border-color 0.2s;
+        }
+        
+        .stage-item:hover {
+            border-color: #0176d3;
+        }
+        
+        .stage-header {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dddbda;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stage-number {
+            background: #0176d3;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+        
+        .stage-content {
+            padding: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #16325c;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #0176d3;
+            box-shadow: 0 0 0 2px rgba(1, 118, 211, 0.1);
+        }
+        
+        .textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .criteria-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #dddbda;
+        }
+        
+        .criteria-item {
+            background: #f4f6fe;
+            border: 1px solid #d8ddf6;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .badge {
+            background: #ecebea;
+            color: #080707;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .flow-stage {
+            background: linear-gradient(45deg, #1b96ff 0%, #159eca 100%);
+            color: white;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        .flow-connector {
+            text-align: center;
+            color: #706e6b;
+            margin: 0.25rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #dddbda;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #16325c;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #dddbda;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #706e6b;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .radio-option {
+            padding: 0.75rem 1rem;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .radio-option.selected {
+            background: #0176d3;
+            color: white;
+            border-color: #0176d3;
+        }
+        
+        .conditional-section {
+            display: none;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+        
+        .conditional-section.show {
+            display: block;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #706e6b;
+        }
+        
+        .success-message {
+            background: #04844b;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Salesforce Event Management</h1>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <a href="#" class="nav-item">Events</a>
+        <a href="#" class="nav-item active">Journey Configuration</a>
+        <a href="#" class="nav-item">Templates</a>
+        <a href="#" class="nav-item">Reports</a>
+    </div>
+    
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h2>Event Journey Configuration</h2>
+                <p>Design automated communication flows for your event lifecycle</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="previewJourney()">Preview Journey</button>
+                <button class="btn btn-primary" onclick="saveConfiguration()">Save Configuration</button>
+            </div>
+        </div>
+        
+        <div id="successMessage" class="success-message">
+            Configuration saved successfully! 🎉
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Column - Stages -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Communication Stages</h3>
+                    <button class="btn btn-primary" onclick="addStage()">+ Add Stage</button>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: 1.5rem; color: #706e6b;">
+                        Build your event journey by defining key communication stages. Each stage can have multiple triggers and automated actions.
+                    </p>
+                    <div id="stagesContainer">
+                        <!-- Stages will be added here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Flow -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Journey Flow</h3>
+                </div>
+                <div class="card-body">
+                    <div id="flowVisualization">
+                        <div class="empty-state">
+                            <h4>No stages yet</h4>
+                            <p>Add stages to see your journey flow</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Criteria Modal -->
+    <div id="criteriaModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Communication Criteria</h3>
+                <button class="close-btn" onclick="closeCriteriaModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="criteriaForm">
+                    <div class="form-group">
+                        <label class="form-label">Trigger Type</label>
+                        <div class="radio-group">
+                            <div class="radio-option" onclick="selectTrigger('manual')">Manual</div>
+                            <div class="radio-option" onclick="selectTrigger('time')">Time-based</div>
+                            <div class="radio-option" onclick="selectTrigger('action')">Action</div>
+                        </div>
+                    </div>
+                    
+                    <div id="timeConfig" class="conditional-section">
+                        <h4>Time Configuration</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Send</label>
+                                <input type="number" class="form-input" id="timeNumber" value="1" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Unit</label>
+                                <select class="form-input" id="timeUnit">
+                                    <option value="days">Days</option>
+                                    <option value="hours">Hours</option>
+                                    <option value="weeks">Weeks</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Direction</label>
+                                <select class="form-input" id="timeDirection">
+                                    <option value="before">Before</option>
+                                    <option value="after">After</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Reference</label>
+                                <select class="form-input" id="timeReference">
+                                    <option value="event-start">Event Start</option>
+                                    <option value="event-end">Event End</option>
+                                    <option value="registration">Registration Deadline</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="actionConfig" class="conditional-section">
+                        <h4>Action Configuration</h4>
+                        <div class="form-group">
+                            <label class="form-label">Participant Action</label>
+                            <select class="form-input" id="participantAction">
+                                <option value="">Select an action...</option>
+                                <option value="registered">Registered</option>
+                                <option value="accepted">Accepted Invitation</option>
+                                <option value="declined">Declined Invitation</option>
+                                <option value="checked-in">Checked In</option>
+                                <option value="completed-survey">Completed Survey</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Target Audience</label>
+                        <select class="form-input" id="audience">
+                            <option value="all">All Participants</option>
+                            <option value="attendees">Attendees</option>
+                            <option value="speakers">Speakers</option>
+                            <option value="sponsors">Sponsors</option>
+                            <option value="vip">VIP Guests</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email Template</label>
+                        <select class="form-input" id="template">
+                            <option value="">Select a template...</option>
+                            <option value="welcome">Welcome & Details</option>
+                            <option value="reminder">Event Reminder</option>
+                            <option value="confirmation">Registration Confirmation</option>
+                            <option value="follow-up">Post-Event Survey</option>
+                            <option value="thank-you">Thank You Message</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="requireApproval"> Require approval before sending
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCriteriaModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCriteria()">Add Criteria</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stages = [];
+        let stageCounter = 0;
+        let currentStageId = null;
+        let selectedTriggerType = null;
+
+        function addStage() {
+            stageCounter++;
+            const stage = {
+                id: `stage-${stageCounter}`,
+                name: `Stage ${stageCounter}`,
+                description: '',
+                criteria: []
+            };
+            stages.push(stage);
+            renderStages();
+            updateFlow();
+        }
+
+        function renderStages() {
+            const container = document.getElementById('stagesContainer');
+            
+            if (stages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No stages configured</h4>
+                        <p>Click "Add Stage" to start building your journey</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = stages.map((stage, index) => `
+                <div class="stage-item">
+                    <div class="stage-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="stage-number">${index + 1}</div>
+                            <strong>${stage.name}</strong>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="openCriteriaModal('${stage.id}')" style="margin-right: 0.5rem;">Add Criteria</button>
+                            <button class="btn btn-secondary" onclick="deleteStage('${stage.id}')">&times;</button>
+                        </div>
+                    </div>
+                    <div class="stage-content">
+                        <div class="form-group">
+                            <label class="form-label">Stage Name</label>
+                            <input type="text" class="form-input" value="${stage.name}" 
+                                   onchange="updateStageName('${stage.id}', this.value)"
+                                   placeholder="e.g., Pre-Event Communication">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-input textarea" 
+                                      onchange="updateStageDescription('${stage.id}', this.value)"
+                                      placeholder="Describe this communication stage">${stage.description}</textarea>
+                        </div>
+                        <div class="criteria-section">
+                            <h4>Communication Criteria (${stage.criteria.length})</h4>
+                            ${stage.criteria.length === 0 ? 
+                                '<p style="color: #706e6b; font-style: italic;">No criteria defined yet</p>' : 
+                                stage.criteria.map((criterion, i) => `
+                                    <div class="criteria-item">
+                                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                                            <div>
+                                                <span class="badge">${criterion.trigger}</span>
+                                                <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+                                                    <strong>Audience:</strong> ${criterion.audience}<br>
+                                                    <strong>Template:</strong> ${criterion.template}
+                                                    ${criterion.approval ? '<br><strong>Approval Required</strong>' : ''}
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-secondary" onclick="deleteCriterion('${stage.id}', ${i})">&times;</button>
+                                        </div>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStageName(stageId, name) {
+            const stage = stages.find(s => s.id === stageId);
+            if (stage) {
+                stage.name = name;
+                updateFlow();
+            }
+        }
+
+        function updateStageDescription(stageId, description) {
+            const stage = stages.find(s => s.id === stageId);
+            if (stage) {
+                stage.description = description;
+            }
+        }
+
+        function deleteStage(stageId) {
+            if (confirm('Delete this stage?')) {
+                stages = stages.filter(s => s.id !== stageId);
+                renderStages();
+                updateFlow();
+            }
+        }
+
+        function deleteCriterion(stageId, criterionIndex) {
+            const stage = stages.find(s => s.id === stageId);
+            if (stage) {
+                stage.criteria.splice(criterionIndex, 1);
+                renderStages();
+                updateFlow();
+            }
+        }
+
+        function openCriteriaModal(stageId) {
+            currentStageId = stageId;
+            document.getElementById('criteriaModal').classList.add('show');
+            
+            // Reset form
+            document.getElementById('criteriaForm').reset();
+            document.querySelectorAll('.conditional-section').forEach(section => {
+                section.classList.remove('show');
+            });
+            document.querySelectorAll('.radio-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            selectedTriggerType = null;
+        }
+
+        function closeCriteriaModal() {
+            document.getElementById('criteriaModal').classList.remove('show');
+            currentStageId = null;
+        }
+
+        function selectTrigger(type) {
+            selectedTriggerType = type;
+            
+            // Update UI
+            document.querySelectorAll('.radio-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Show/hide conditional sections
+            document.querySelectorAll('.conditional-section').forEach(section => {
+                section.classList.remove('show');
+            });
+            
+            if (type === 'time') {
+                document.getElementById('timeConfig').classList.add('show');
+            } else if (type === 'action') {
+                document.getElementById('actionConfig').classList.add('show');
+            }
+        }
+
+        function saveCriteria() {
+            if (!selectedTriggerType) {
+                alert('Please select a trigger type');
+                return;
+            }
+            
+            const audience = document.getElementById('audience').value;
+            const template = document.getElementById('template').value;
+            const approval = document.getElementById('requireApproval').checked;
+            
+            if (!audience || !template) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            let triggerDescription = '';
+            
+            if (selectedTriggerType === 'manual') {
+                triggerDescription = 'Manual Trigger';
+            } else if (selectedTriggerType === 'time') {
+                const num = document.getElementById('timeNumber').value;
+                const unit = document.getElementById('timeUnit').value;
+                const direction = document.getElementById('timeDirection').value;
+                const reference = document.getElementById('timeReference').value;
+                triggerDescription = `${num} ${unit} ${direction} ${reference.replace('-', ' ')}`;
+            } else if (selectedTriggerType === 'action') {
+                const action = document.getElementById('participantAction').value;
+                triggerDescription = `On: ${action}`;
+            }
+            
+            const criterion = {
+                trigger: triggerDescription,
+                audience: audience,
+                template: template,
+                approval: approval
+            };
+            
+            const stage = stages.find(s => s.id === currentStageId);
+            if (stage) {
+                stage.criteria.push(criterion);
+                renderStages();
+                updateFlow();
+            }
+            
+            closeCriteriaModal();
+        }
+
+        function updateFlow() {
+            const container = document.getElementById('flowVisualization');
+            
+            if (stages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h4>No stages yet</h4>
+                        <p>Add stages to see your journey flow</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = stages.map((stage, index) => `
+                <div class="flow-stage">
+                    <strong>${stage.name}</strong>
+                    <div style="font-size: 0.875rem; margin-top: 0.5rem;">
+                        ${stage.criteria.length} criteria configured
+                    </div>
+                </div>
+                ${index < stages.length - 1 ? '<div class="flow-connector">↓</div>' : ''}
+            `).join('');
+        }
+
+        function previewJourney() {
+            if (stages.length === 0) {
+                alert('Add some stages first to preview the journey');
+                return;
+            }
+            
+            let preview = 'Journey Preview:\n\n';
+            stages.forEach((stage, index) => {
+                preview += `${index + 1}. ${stage.name}\n`;
+                if (stage.description) {
+                    preview += `   Description: ${stage.description}\n`;
+                }
+                preview += `   Criteria: ${stage.criteria.length} configured\n\n`;
+            });
+            
+            alert(preview);
+        }
+
+        function saveConfiguration() {
+            if (stages.length === 0) {
+                alert('Please add at least one stage before saving');
+                return;
+            }
+            
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+            
+            console.log('Configuration saved:', stages);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('criteriaModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCriteriaModal();
+            }
+        });
+    </script>
+</body>
+</html>

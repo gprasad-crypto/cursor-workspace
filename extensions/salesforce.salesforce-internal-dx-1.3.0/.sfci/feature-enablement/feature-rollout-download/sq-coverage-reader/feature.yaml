@@ -1,0 +1,65 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - FIREINFRA/internal-testenv-portal-dba: #W-15775723
+  - TESTS/(.*): # These are FIT tests - no need to add tests for tests
+  # --- SDB Repos need to be moved to unmanaged feature file list (User story: W-16275799) ---- #
+  - SFStorage/bookkeeper: #W-16177553
+  - SdbStoreOps/Prod-Operations: #W-16177553
+  - Sayonara/sdb-archival-worker: #W-16177553
+  - Sayonara/sdb-docker: #W-16177553
+  - Sayonara/sdb-build-rhel9: #W-16177553
+  - Sayonara/SayonaraDB: #W-16177553
+  - sdd/sdd: #W-16177553
+  - sf-analyticscloud/monolith: #W-15644387
+       gitScmUrl: [github.com]
+  - bazel/rhel-sfdc-buildfarm: #W-16778554
+  # Watchdog repos
+  - Armada2/fedx-watchtower: #W-17137120
+  - Watchdog-stage-SF-emu/watchdog-stage-business-logic-validation: #W-17137120
+      gitScmUrl: [github.com]
+  - Watchdog-stage-SF-emu/watchdog-stage-poc: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-buildpack-kennel: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/racetrack: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-buildpack-daycare: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-prod-team-definition-validation: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-prod-connectivity: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-papillon: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-prod-business-logic-validation: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-english-setter: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-irish-wolfhound: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-pomeranian: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-prod-service-definition-validation: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-japanese-chin: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-prod-fit-validation: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-siberian-husky: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-weimaraner: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-labrador-retriever: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-shiba-inu: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-airedale-terrier: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-akita: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-alaskan-malamute: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-american-bulldog: #W-17137120
+      gitScmUrl: [github.com]
+  - Armada-SF-emu/watchdog-poc-service: #W-17137120
+      gitScmUrl: [github.com]

@@ -1,0 +1,592 @@
+disableGlobally: true
+list:
+  - ai-research-innovation/xmodel:
+      sfdc-xmodel
+  - cx-docs-on-git/idog-metro:
+     sfdc-metro
+  - da-mle/ml-trails:
+      sfdc-dna-ml-trails
+  - da-mle/ai-toolkit:
+      sfdc-dna-ai-toolkit
+  - da-mle/MLPTK:
+      sfdc-dna-mlplat-toolkit
+  - da-mle-playground/mlptk-60m:
+      sfdc-dna-mlplat-toolkit-60m
+  - da-mle/MLPTK_Session:
+      sfdc-dna-mlplat-session
+  - da-mle/langchain-secure:
+      sfdc-dna-mlplat-langchain
+  - data-and-analytics/sfdc-datautils:
+      sfdc-datautils
+  - einstein-ai-services/einstein-transcribe-processing:
+      sfdc-einstein-transcribe
+  - einstein-ai-services/einstein-real-time-insights-processing:
+      sfdc-einstein-real-time-insights
+  - product-data-science/NAS2:
+      sfdc-dsa-nas2
+  - product-data-science/NAS2-DEV:
+      sfdc-dsa-nas2-dev
+  - product-data-science/EG2:
+      sfdc-dsa-eg2
+  - product-data-science/dataquality:
+      sfdc-dsa-dataquality
+  - mcci/sfmc-managed-poc:
+      sfdc-mcci-poc
+  - neteng-gno/ansible_dependency_manager:
+      sfdc-ansible-dependency-manager
+  - neteng-gno/sso:
+      sfdc-sso
+  - neteng-gno/case_creator:
+      sfdc-case-creator
+  - neteng-gno/config_secrets_redact:
+      sfdc-config-secrets-redact
+  - neteng-gno/drain:
+      sfdc-drain
+  - neteng-gno/eliot_utils:
+      sfdc-eliot-utils
+  - neteng-gno/gus:
+      sfdc-gus
+  - neteng-gno/gus_tools:
+      sfdc-gus-tools
+  - neteng-gno/network_data_engine:
+      sfdc-network-data-engine
+  - neteng-gno/ops_tools:
+      sfdc-ops-tools
+  - neteng-gno/pings:
+      sfdc-pings
+  - neteng-gno/pydantic_utils:
+      sfdc-pydantic-utils
+  - neteng-gno/requests_hooks:
+      sfdc-requests-hooks
+  - neteng-gno/rotate_secrets:
+      sfdc-rotate-secrets
+  - neteng-gno/rtb:
+      sfdc-rtb
+  - neteng-gno/scrapli_drivers:
+      sfdc-scrapli-drivers
+  - neteng-gno/secrets_service:
+      sfdc-secrets-service
+  - neteng-gno/sfcertifi:
+      sfdc-sfcertifi
+  - neteng-gno/synner:
+      sfdc-synner
+  - neteng-gno/team_repos:
+      sfdc-team-repos
+  - neteng-gno/thousand_eyes_auditor:
+      sfdc-thousand-eyes-auditor
+  - neteng-gno/tmp_auth:
+      sfdc-tmp-auth
+  - neteng-gno/tnrp_data_client:
+      sfdc-tnrp-data-client
+  - neteng-gno/typer_utils:
+      sfdc-typer-utils
+  - neteng-gno/alert_router:
+      sfdc-alert-router
+  - python-at-sfdc/promote_artifacts:
+      sfdc-promote-artifacts
+  - python-at-sfdc/python_dependency_manager:
+      sfdc-python-dependency-manager
+  - searchdev/flows-cli:
+      sfdc-flowsctl
+  - searchdev/flows-services:
+      sfdc-airflowlib
+      sfdc-flows
+      sfdc-precog
+  - searchdev/sfcerts:
+      sfdc-sfcerts
+  - searchdev/binocle:
+      sfdc-binocle
+  - searchdev/bob:
+      sfdc-bob
+  - searchdev/dal:
+      sfdc-dal
+  - searchdev/docforce:
+      sfdc-docforce
+  - searchdev/searchops:
+      sfdc-searchops
+  - searchdev/search-utils:
+      sfdc-search-utils
+  - searchdev/shortbread:
+      sfdc-shortbread
+  - searchdev/commons:
+      sfdc-commons
+  - searchdev/arcanist:
+      sfdc-arcanist
+  - SearchRelevance/search-qna:
+      sfdc-qna
+  - SearchRelevance/search-chunking:
+      sfdc-chunking
+  - SearchRelevance/search-gpt:
+      sfdc-search-gpt
+  - SearchRelevance/SplunkSearcher:
+      sfdc-splunksearcher
+  - SearchRelevance/ml4ir:
+      sfdc-ml4ir
+  - sfcd/python-pgaas-client:
+      sfdc-pgaas-client
+  - sfcd/spinnaker-artifacts:
+      sfdc-sfcd-lib
+      sfdc-config-generator
+      sfdc-pipeline-generator
+  - fbot-test/jinjatest:
+      sfdc-j2test
+  - fire/ftep-git:
+      sfdc-ftep-git
+  - ftep/ftep-common-utils:
+      sfdc-ftep-common-utils
+  - ftep/vmf-generator:
+      sfdc-vmf-generator
+  - servicemesh/mesh-analyzer:
+      sfdc-mesh-analyzer
+  - foundational-ai-shared-services/streamhist:
+      sfdc-streamhist
+  - foundational-ai-shared-services/crm-parser:
+      sfdc-crm-parser
+  - Infrastructure-Security/bourne-tools:
+      sfdc-bourne-tools
+  - Infrastructure-Security/credential-rotation-tool:
+      sfdc-salesforce-credential-rotation
+  - Infrastructure-Security/flink-python-utils:
+      sfdc-flink-python-utils
+  - Infrastructure-Security/sfdc-metric-lib-python:
+      sfdc-metric-lib-python
+  - Infrastructure-Security/sfdc-dnr-statslib:
+      sfdc-dnr-statslib
+  - Infrastructure-Security/sfdc-secorg-handler:
+      sfdc-secorg-handler
+  - Infrastructure-Security/molokai-auth-lib:
+      sfdc-molokai-auth-lib
+  - Infrastructure-Security/dnr_ml_orchestrator:
+      sfdc-dnr-ml-orchestrator
+  - Infrastructure-Security/dnr_data_validation:
+      sfdc-dnr-data-validation-library
+  - Infrastructure-Security/spl-sql-converter:
+      sfdc-spl-sql-converter
+  - Infrastructure-Security/python-cloudhsm:
+      sfdc-cloudhsm-cli
+  - ise/amg_client:
+      sfdc-amg-client
+  - monitoring/aceml-merlion:
+      sfdc-ace-merlion
+  - hawking/einstein-normalization:
+      sfdc-einstein-normalization-python
+  - hawking/einstein-grpc-python:
+      sfdc-einstein-grpc-python
+  - dva-stratafile-smoketests/managed-python-lib:
+      sfdc-managed-python-lib
+  - dva-stratafile-smoketests/managed-manylinux-python:
+      sfdc-managed-manylinux-python
+  - SalesforceResearch/Merlion:
+      sfdc-merlion
+      sfdc-merlion-internal
+  - hawking/hawking-python-sdk:
+      sfdc-hawking-python-sdk
+  - hawking/byom:
+      sfdc-byom
+  - hawking/hawking-python-sdk-wrapper:
+      sfdc-hawking-python-sdk-wrapper
+  - hawking/hawking-notebooking-sdk:
+      sfdc-hawking-notebooking-sdk
+  - hawking/hawking-notebook-plugins:
+      sfdc-hawking-notebook-plugins
+  - hawking/hybridcontents:
+      sfdc-hybridcontents
+  - hawking/hawking-notebook-examples:
+      sfdc-hawking-notebook-examples
+  - hawking/modelstore-python-sdk:
+      sfdc-modelstore-python-sdk
+  - hawking/shukaku:
+      sfdc-shukaku
+  - hawking/pyps:
+      sfdc-pyps
+  - hawking/modeling-common-python:
+      sfdc-einstein-modeling-common
+  - hawking/ai-platform-sdk:
+      sfdc-ai-platform-sdk
+  - hawking/dagwerk-python:
+      sfdc-einstein-dagwerk
+  - hawking/ml-pipeline-interfaces-python:
+      sfdc-einstein-ml-pipeline-interfaces
+  - hawking/eflow-tools:
+      sfdc-einstein-eflow-tools
+  - hawking/planck-common-python:
+      sfdc-planck-common
+  - hawking/compute-notebook-extensions:
+      sfdc-compute-notebook-extensions
+  - hawking/ml-pipeline-sdk:
+      sfdc-einstein-ml-pipeline-sdk
+  - hawking/inference-pipeline-sdk:
+      sfdc-einstein-inference-pipeline-sdk
+  - hawking/aiplatform-cli:
+      sfdc-einstein-aiplatform-cli
+  - hawking/ml-data-pysdk:
+      sfdc-ml-data-pysdk
+  - hawking/einstein-byop-sdk:
+      sfdc-einstein-byop-sdk
+  - falcon-growth/oaas_client:
+      sfdc-oaas-client
+  - falcon-growth/ssr_client:
+      sfdc-ssr-client
+  - falcon-growth/fmt_client:
+      sfdc-fmt-client
+  - falcon-growth/fre_client:
+      sfdc-fre-client
+  - falcon-growth/common:
+      sfdc-fg-common
+  - falcon-growth/common_utils:
+      sfdc-fg-common-utils
+  - falcon-growth/gus:
+      sfdc-fg-gus
+  - falcon-growth/simple_spinnaker_client:
+      sfdc-simple-spinnaker-client
+  - fire/ssr-manager:
+      sfdc-ssr-manager
+  - fire/crispr:
+      sfdc-crispr
+  - fire/falcon-class-definition:
+      sfdc-falcon-class-definition
+  - fire/falcon-ipa-engine:
+      sfdc-falcon-ipa-engine
+  - fire/pyfalcon-bom-derivation:
+      sfdc-pyfalcon-bom-derivation
+  - fire/fire-monitoring-library:
+      sfdc-fire-monitoring-library
+  - fire/falcon-workflow-definition:
+      sfdc-falcon-workflow-definition
+  - fire/ctc_client:
+      sfdc-fire-ctc-client
+  - fire/json-schema-diff:
+      sfdc-json-schema-diff
+  - fire/fmvf-core:
+      sfdc-fmvf-core
+  - fire/fmvf-validations:
+      sfdc-fmvf-validations
+  - fire/opa-api:
+      sfdc-opa-api
+  - sfci-strata-health-jobs/managed-python-lib:
+      sfdc-managed-python-lib-health
+  - di-productivity/di-datautil:
+      sfdc-di-datautil
+  - horizon/ial-ds-toolkit:
+      sfdc-ial-ds-toolkit
+  - horizon/ial-uip-utility:
+      sfdc-ial-uip-utility
+  - horizon/ial-secrets-utility:
+      sfdc-ial-secrets-utility
+  - horizon/ial-forecasting-package:
+      sfdc-ial-forecasting-package
+  - horizon/forecasting-service:
+      sfdc-ial-forecasting-service
+  - horizon/uni2ts:
+      sfdc-horizon-uni2ts
+  - horizon/horizon-components:
+      sfdc-horizon-components
+  - horizon/horizon-dash-components:
+      sfdc-horizon-dash-components
+  - horizon/feature-flags:
+      sfdc-horizon-feature-flags
+  - horizon/budget-mapping-automation:
+      sfdc-horizon-budget-config
+  - horizon/hdp-core:
+      sfdc-hdp-core
+  - horizon/hrs-core:
+      sfdc-hrs-core
+  - horizon/horizon_planner_models:
+      sfdc-horizon-planner-models
+  - sfci/managed-python-lib:
+      - sfdc-managed-python-lib-gec
+      - gitScmUrl: [github.com]
+  - sfci-smoketests-emu/managed-python-lib:
+      - sfdc-managed-python-lib-gec-emu
+      - gitScmUrl: [github.com]
+  - a360/perf-test-service-api:
+      sfdc-perf-test-service-api
+  - a360/cdp-q4-scripts:
+      sfdc-cdp-q4-scripts
+  - kuleana/python_service_helpers:
+      sfdc-kst
+  - kuleana/sfdc-test:
+      sfdc-test
+  - sfdc-ti/tempo-sdk:
+      sfdc-tempo-sdk
+  - sfdc-ti/harmony:
+      sfdc-harmony
+  - sfdc-ti/ti-vertex-sdk:
+      sfdc-ti-vertex-sdk
+  - sfdc-ti/ti-octavian:
+      sfdc-ti-octavian
+  - ump/fun-python-sdk:
+      sfdc-fun-python-sdk
+  - cdn-foundation/cdn-foundation-lib:
+      sfdc-cdn-foundation
+  - NarrativeScience/sfdc-ns-env-config:
+      sfdc-ns-env-config
+  - NarrativeScience/sfdc-ns-melt:
+      sfdc-ns-melt
+  - NarrativeScience/sfdc-ns-data-structures:
+      sfdc-ns-data-structures
+  - NarrativeScience/sfdc-ns-service-client:
+      sfdc-ns-service-client
+  - NarrativeScience/sfdc-ns-feature-flag-client:
+      sfdc-ns-feature-flag-client
+  - NarrativeScience/sfdc-ns-fastapi-utils:
+      sfdc-ns-fastapi-utils
+  - NarrativeScience/sfdc-ns-crma-api-client:
+      sfdc-ns-crma-api-client
+  - NarrativeScience/sfdc-ns-pysaql:
+      sfdc-ns-pysaql
+  - NarrativeScience/sfdc-ns-time-utils:
+      sfdc-ns-time-utils
+  - NarrativeScience/sfdc-ns-analytics:
+      sfdc-ns-analytics-client
+      sfdc-ns-analytics-models
+  - NarrativeScience/sfdc-ns-ontology:
+      sfdc-ns-ontology-client
+      sfdc-ns-ontology-common
+  - NarrativeScience/sfdc-ns-bc-model:
+      sfdc-ns-bc-model-client
+      sfdc-ns-bc-model-common
+  - NarrativeScience/sfdc-ns-pynocular:
+      sfdc-ns-pynocular
+  - NarrativeScience/sfdc-ns-alembic:
+      sfdc-ns-alembic
+  - NarrativeScience/sfdc-ns-behave:
+      sfdc-ns-behave
+  - NarrativeScience/sfdc-ns-cache-client:
+      sfdc-ns-cache-client
+  - NarrativeScience/sfdc-ns-project-cli:
+      sfdc-ns-project-cli
+  - hawking/orchestration-python-sdk:
+      sfdc-orchestration
+  - containersec-strata-smoketests/managed-python-lib:
+      sfdc-managed-python-lib
+  - hawking/byom-sfdcpackager:
+      sfdc-byom-packager
+  - hawking/app-deployment-common-python:
+      sfdc-hawking-app-deployment-common
+  - hawking/hawking-had-deployers:
+      sfdc-har-model-upload
+  - hawking-public/shared-ml-pipelines:
+      sfdc-shared-mlpipeline-shared-training
+  - product-data-science/dse-data-integration-tool:
+      sfdc-dit
+  - deepsea/uip-service-client:
+      sfdc-uip-service-client
+  - deepsea/uip-dbt-spark-livy:
+      sfdc-uip-dbt-spark-livy
+  - edgeops/epa-utils:
+      sfdc-epa-utils
+  - edgeops/raf:
+      sfdc-raf
+  - public-cloud-start/bom-common:
+      sfdc-bom-common
+  - monitoring/salesforce-apmagent-python:
+      sfdc-salesforce-apmagent
+  - einsteingpt/llm-gateway-python-sdk:
+      sfdc-llm-gateway-python-sdk
+  - einsteingpt/llm-gateway-batch-python-sdk:
+      sfdc-batch-inference-lib
+  - SalesforceResearch/OmniXAI:
+      sfdc-omnixai
+  - orcaas/temporal-python:
+      sfdc-temporal-python
+  - blackjack/blackjack_chaos:
+      sfdc-blackjack-chaos
+  - infrastructure-monitoring/python-argusclient:
+      sfdc-argusclient
+  - amg/amg-governance-api-python-client:
+      sfdc-amg-governance-api-client
+  - govSvcEng/pyquoia:
+      sfdc-sequoia-client
+  - hawking/hawking-state-store:
+      sfdc-state-store-sdk
+  - hawking/feature-store:
+      sfdc-feast-python-sdk
+  - hawking/codegen-processing-scripts:
+      sfdc-codegen-package
+  - infrastructure-monitoring/grafana_api:
+      sfdc-grafana-api
+  - d360-personalization/sfdc-dlpr:
+      sfdc-dlpr
+  - ise/breya:
+      sfdc-breya
+  - ise/cans-git:
+      sfdc-cans-git
+  - capacity/simple-gusforce:
+      sfdc-simple-gusforce
+  - dbcloud-infralib/gus:
+      sfdc-gus-lib
+  - amg/amg-artifact-api-python-client:
+      sfdc-amg-artifact-api-client
+  - hawking/sf-eval:
+      sfdc-sf-eval
+  - hawking/hawking-ai-observability:
+      sfdc-sf-eval-sdk
+  - hawking/hawking-llm-gateway-python-sdk:
+      sfdc-hawking-llm-gateway-python-sdk
+  - hawking/metrics-hub:
+      sfdc-metrics-hub
+  - hawking/autolabel:
+      sfdc-einstein-autolabel
+  - hawking/model-deployment-sdk:
+      sfdc-model-deployment-sdk
+  - hawking/data-labeling-sdk:
+      sfdc-data-labeling-sdk
+  - hawking/inference-lib-python:
+      sfdc-inference-sdk
+      sfdc-inference-lib
+      sfdc-inference-config-python
+      sfdc-inference-lib-common
+  - hawking/ai-platform-inference-lib:
+      sfdc-inference-sdk
+      sfdc-inference-lib
+      sfdc-inference-config-python
+  - hawking/sfdc-test-lib:
+      sfdc-test-lib
+  - hawking/synthetic-data-generation:
+      sfdc-synthetic-data-generation
+  - hawking/sis-python:
+      sfdc-iges-python-plugins
+  - sfci/test-python-lib:
+      - sfdc-managed-test-python-lib-gec
+      - gitScmUrl: [github.com]
+  - SiteReliability/srcore:
+      sfdc-srm
+      sfdc-utils
+      sfdc-slackr
+  - ise/temporal-python-workflows:
+      sfdc-temporal-python-workflows
+  - sai-bharadwaj-avvari/managed-python-lib:
+      sfdc-managed-python-lib-health-sai
+  - hawking-public/SharedLanguage:
+      sfdc-language-detector
+  - searchdev/graph-execution-platform:
+      sfdc-iges-python-plugins
+  - a360/prism-ds:
+      sfdc-prism-ds
+  - a360/prism-ds-dvc-jupyter-tools:
+      sfdc-prism-ds-dvc-jupyter-tools
+  - casp/sfdc-aiops:
+      sfdc-aiops
+  - casp/copilot-oss:
+      sfdc-copilot
+  - CP-CS-Admin-Experiences/tabcld-cloud-admin-experience-services:
+      aidp_glue_job_eligiblesites
+      aidp_glue_job_hist_events
+      aidp_glue_job_sync_historical_events_from_s3
+      aidp_glue_job_metadata
+      aidp_glue_job_zeusdata
+      aidp-spark-jobs
+      export_cepp_config
+      org62_to_dynamo
+  - govSvcEng/operator-utils:
+      sfdc-govsvceng-utils
+  - HSE/llm-gateway-python-sdk:
+      sfdc-hse-llm-gateway-python-sdk
+  - HSE/agentforce-python-sdk:
+      sfdc-agentforce-python-sdk
+  - HSE/sfdc-epic-copilot-handler-sdk:
+      sfdc-epic-copilot-handler-sdk
+  - casp/fawkes:
+      sfdc-fawkes
+  - chatbots/agent-dsl:
+      sfdc-agent-dsl
+  - chatbots/agentforce-lifecycle-sdk-python:
+      sfdc-agentforce-lifecycle-sdk-python
+  - chatbots/planner-prompts:
+      sfdc-planner-prompts
+  - chatbots/module-copilot-evaluations:
+      sfdc-copilot-evaluations
+  - chatbots/planner-python-chat-client:
+      sfdc-planner-python-chat-client
+  - chatbots/module-chatbot-service:
+      sfdc-module-chatbot-service
+  - chatbots/planner-dev-experience-ui:
+      sfdc-planner-development-ui
+  - tableau-pulse/sfdc-corex-pacemaker:
+      sfdc-corex-pacemaker
+  - tableau-pulse/sfdc-corex-project-development-kit:
+      sfdc-corex-project-development-kit
+  - tableau-pulse/sfdc-py-env-config:
+      sfdc-py-env-config
+  - tableau-pulse/sfdc-py-melt:
+      sfdc-py-melt
+  - tableau-pulse/sfdc-feature-flag-client:
+      sfdc-feature-flag-client
+  - tableau-pulse/sfdc-ml-algorithms:
+      sfdc-ml-algorithms
+  - tableau-pulse/sfdc-corex-behave:
+      sfdc-corex-behave
+  - hawking/ml-res-evaluator:
+      sfdc-ml-res-evaluator
+  - core-eng-ops/searchinator_connectors:
+      sfdc-searchinator-connectors
+  - copter-emu/gustool:
+      - sfdc-gustool
+      - gitScmUrl: [github.com]
+  - hawking/nugget:
+      sfdc-einstein-nugget
+  - sfci-smoketests-emu/smart-python:
+      - gitScmUrl: [github.com]
+      - sfdc-smart-manylinux-python
+  - sfci/smart-python:
+      - gitScmUrl: [github.com]
+      - sfdc-smart-manylinux-python
+  - dva-stratafile-smoketests/smart-python:
+      sfdc-smart-manylinux-python
+  - core-eng-ops/salesforce-cdp-connector:
+      sfdc-salesforce-cdp-connector
+  - blueprint/funnel-client:
+      sfdc-funnelclient
+  - SayonaraAnalytics/kgraph-core:
+      sfdc-kgraph-core
+  - casp/smart-ai-tools:
+      sfdc-smart-ai-tools
+  - casp/smart-ai:
+      sfdc-smart-ai
+  - SA-emu/sfdc-assetmodel:
+      - sfdc-assetmodel
+      - gitScmUrl: [github.com]
+  - product-data-science/ths-etl-pipeline:
+      sfdc-ths-etl-pipeline-prod
+  - dataintelligence-dev/ths-etl-pipeline:
+      sfdc-ths-etl-pipeline-dev
+  - fkp-compute-team/qspin:
+      sfdc-qspin
+  - a360/cdp-data-analyzer:
+      sfdc-data-analyzer
+  - dbpie/semantic-router:
+      sfdc-semantic-router
+  - a360/sfdc-datacloud-customcode-script:
+      sfdc-datacloud-customcode-script
+  - a360/sfdc-datacloud-customcode-sdk:
+      sfdc-datacloud-customcode-sdk
+  - a360/sfdc-datacloud-customcode-internal-sdk:
+      sfdc-datacloud-customcode-internal-sdk
+  - dbpie/entity-extraction-model:
+      sfdc-sdb-ner-model
+  - a360/the_palace:
+      sfdc-semantic-ds
+  - insights/sfdc-tree-duck:
+      sfdc-tree-duck
+  - FIREINFRA/server-id-management-system-cli:
+      sfdc-server-id-management-system-cli
+  - GovCloud-NetSec/iodyn-tools:
+      sfdc-iodyn
+  - a360/data-cloud-index-sdk:
+      sfdc-index-sdk
+  - a360/uds-indexing-lib:
+      sfdc-indexing-lib
+  - SalesforceDocs/cx-token-manager:
+      sfdc-cx-token-manager
+  - services/python-sfdc-bazel:
+      sfdc-scone-calculator-test-lib
+      sfdc-scone-python
+  - a360/unstructured-lib:
+      sfdc-unstructured-lib
+  - NCD/ncd-llm-gateway-adaptor:
+      sfdc-ncd-llm-gateway-adaptor
+  - a360/cdp-byoc-utility:
+      sfdc-app-logging
+  - a360/cdp-uds-python-spark-job:
+      sfdc-indexing-lib

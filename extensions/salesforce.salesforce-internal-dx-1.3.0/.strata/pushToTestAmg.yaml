@@ -1,0 +1,4 @@
+{shouldBlockFalcon_push-to-test-amg: false, metadata_push-to-test-amg: null, description_push-to-test-amg: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', shouldBlock_push-to-test-amg: false,
+  allowFeatureToRun_push-to-test-amg: false, disableFalcon_push-to-test-amg: true}

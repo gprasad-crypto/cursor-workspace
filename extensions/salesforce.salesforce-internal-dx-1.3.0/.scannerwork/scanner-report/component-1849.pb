@@ -1,0 +1,1 @@
+¹ 2tsXKhr src/updater/check-new-version.ts

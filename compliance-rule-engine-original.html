@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Rule Engine</title>
+    <link rel="stylesheet" href="https://unpkg.com/@salesforce-ux/design-system@2.24.2/assets/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        .slds-scope {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+        }
+        
+        .rule-builder-container {
+            background: #f8f9fa;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .rule-template-card {
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        
+        .rule-template-card:hover {
+            border-color: #0176d3;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .rule-template-card.selected {
+            border-color: #0176d3;
+            background: #f3f9ff;
+        }
+        
+        .rule-summary {
+            background: #e8f4fd;
+            border: 1px solid #1589ee;
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+        }
+        
+        .rule-item {
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: white;
+        }
+        
+        .rule-item.inactive {
+            opacity: 0.6;
+            background: #f8f9fa;
+        }
+        
+        .entity-card {
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            text-align: center;
+        }
+        
+        .entity-card:hover {
+            border-color: #0176d3;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .entity-card.selected {
+            border-color: #0176d3;
+            background: #f3f9ff;
+        }
+        
+        .breadcrumb-nav {
+            background: #f8f9fa;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #dddbda;
+        }
+        
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            color: #706e6b;
+        }
+        
+        .step.active {
+            color: #0176d3;
+            font-weight: 600;
+        }
+        
+        .step.completed {
+            color: #04844b;
+        }
+        
+        .step-separator {
+            margin: 0 0.5rem;
+            color: #706e6b;
+        }
+        
+        .field-autocomplete {
+            position: relative;
+        }
+        
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dddbda;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .autocomplete-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .autocomplete-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .autocomplete-item.selected {
+            background: #e8f4fd;
+            color: #0176d3;
+        }
+        
+        .help-icon {
+            margin-left: 0.25rem;
+            color: #706e6b;
+            cursor: help;
+        }
+        
+        .validation-error {
+            color: #ea001e;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        
+        .template-preview {
+            background: #f8f9fa;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="slds-scope">
+        <!-- Header -->
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <span class="slds-icon_container slds-icon-standard-approval" style="background-color: #1589ee;">
+                                <span class="slds-icon slds-page-header__icon" style="width: 2rem; height: 2rem; display: block; background: white; border-radius: 50%; text-align: center; line-height: 2rem; color: #1589ee; font-weight: bold;">✓</span>
+                            </span>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span class="slds-page-header__title slds-truncate" title="Compliance Rule Engine">Compliance Rule Engine</span>
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-page-header__col-actions">
+                    <div class="slds-page-header__controls">
+                        <div class="slds-page-header__control">
+                            <button class="slds-button slds-button_neutral" id="saveTemplateBtn" style="display: none;">
+                                <span class="slds-button__icon slds-button__icon_left" style="display: inline-block; width: 1rem; height: 1rem; text-align: center; margin-right: 0.5rem;">💾</span>
+                                Save as Template
+                            </button>
+                            <button class="slds-button slds-button_brand" id="addRuleBtn" style="display: none;">
+                                <span class="slds-button__icon slds-button__icon_left" style="display: inline-block; width: 1rem; height: 1rem; text-align: center; margin-right: 0.5rem;">➕</span>
+                                Add New Rule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav" id="breadcrumbNav" style="display: none;">
+            <nav role="navigation" aria-label="Breadcrumbs">
+                <ol class="slds-breadcrumb slds-list_horizontal slds-wrap">
+                    <li class="slds-breadcrumb__item">
+                        <a href="#" id="breadcrumbHome">Compliance Configuration</a>
+                    </li>
+                    <li class="slds-breadcrumb__item" id="breadcrumbEntity" style="display: none;">
+                        <a href="#" id="breadcrumbEntityLink"></a>
+                    </li>
+                    <li class="slds-breadcrumb__item" id="breadcrumbSubtype" style="display: none;">
+                        <span id="breadcrumbSubtypeText"></span>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="stepIndicator" style="display: none;">
+            <div class="slds-container_fluid slds-p-horizontal_medium">
+                <div class="step active" id="step1">
+                    <span class="slds-icon_container slds-icon_xx-small" style="background: #1589ee; border-radius: 50%; width: 1.5rem; height: 1.5rem; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 0.5rem;">1</span>
+                    <span class="slds-m-left_x-small">Select Entity</span>
+                </div>
+                <span class="step-separator">></span>
+                <div class="step" id="step2">
+                    <span class="slds-icon_container slds-icon_xx-small" style="background: #706e6b; border-radius: 50%; width: 1.5rem; height: 1.5rem; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 0.5rem;">2</span>
+                    <span class="slds-m-left_x-small">Configure Rules</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Container -->
+        <div class="slds-container_fluid slds-p-around_medium">
+            
+            <!-- Entity Selection Screen -->
+            <div id="entitySelection" class="fade-in">
+                <div class="slds-text-align_center slds-m-bottom_large">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_small">Select Business Entity</h2>
+                    <p class="slds-text-color_weak">Choose the primary business entity you want to configure compliance rules for</p>
+                </div>
+                
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="entity-card" data-entity="events">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-event" style="background-color: #1589ee; width: 3rem; height: 3rem; border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                        <span style="color: white; font-size: 1.5rem;">📅</span>
+                                    </span>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h3 class="slds-text-heading_small">Events</h3>
+                                    <p class="slds-text-color_weak slds-text-body_small">Manage compliance rules for events, conferences, and speaking engagements</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="entity-card" data-entity="budgets">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-budget" style="background-color: #04844b; width: 3rem; height: 3rem; border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                        <span style="color: white; font-size: 1.5rem;">💰</span>
+                                    </span>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h3 class="slds-text-heading_small">Budgets</h3>
+                                    <p class="slds-text-color_weak slds-text-body_small">Define validation rules for budget planning and expense management</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="entity-card" data-entity="plans">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-forecasts" style="background-color: #e07934; width: 3rem; height: 3rem; border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                        <span style="color: white; font-size: 1.5rem;">📊</span>
+                                    </span>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h3 class="slds-text-heading_small">Plans</h3>
+                                    <p class="slds-text-color_weak slds-text-body_small">Configure compliance requirements for strategic planning and operations</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple demonstration content for comparison -->
+            <div class="slds-m-top_large">
+                <div class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Original Version (Pre-SLDS)</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <p>This is the original version before SLDS component updates. Click on the entity cards above to see the basic functionality.</p>
+                        <div class="slds-m-top_medium">
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                Key differences from SLDS version:
+                            </p>
+                            <ul class="slds-list_dotted slds-m-top_x-small">
+                                <li>Uses older CDN for SLDS</li>
+                                <li>Custom CSS styling instead of pure SLDS components</li>
+                                <li>Basic icon references without proper sprite paths</li>
+                                <li>Simpler form components</li>
+                                <li>Custom step indicator instead of SLDS progress</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Enhanced JavaScript for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Original Compliance Rule Engine loaded');
+            
+            // Initialize entity card interactions
+            document.querySelectorAll('.entity-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    console.log('Entity card clicked:', this.dataset.entity);
+                    
+                    try {
+                        // Remove previous selections
+                        document.querySelectorAll('.entity-card').forEach(c => c.classList.remove('selected'));
+                        
+                        // Add selection to clicked card
+                        this.classList.add('selected');
+                        
+                        // Show breadcrumb and step indicator
+                        const breadcrumbNav = document.getElementById('breadcrumbNav');
+                        const stepIndicator = document.getElementById('stepIndicator');
+                        
+                        if (breadcrumbNav) breadcrumbNav.style.display = 'block';
+                        if (stepIndicator) stepIndicator.style.display = 'block';
+                        
+                        // Update breadcrumb
+                        const entityName = this.querySelector('h3').textContent;
+                        const breadcrumbEntityLink = document.getElementById('breadcrumbEntityLink');
+                        const breadcrumbEntity = document.getElementById('breadcrumbEntity');
+                        
+                        if (breadcrumbEntityLink) breadcrumbEntityLink.textContent = entityName;
+                        if (breadcrumbEntity) breadcrumbEntity.style.display = 'list-item';
+                        
+                        // Show action buttons
+                        const addRuleBtn = document.getElementById('addRuleBtn');
+                        const saveTemplateBtn = document.getElementById('saveTemplateBtn');
+                        
+                        if (addRuleBtn) addRuleBtn.style.display = 'inline-flex';
+                        if (saveTemplateBtn) saveTemplateBtn.style.display = 'inline-flex';
+                        
+                        // Update step indicator
+                        const step1 = document.getElementById('step1');
+                        const step2 = document.getElementById('step2');
+                        
+                        if (step1) {
+                            step1.classList.add('completed');
+                            step1.classList.remove('active');
+                        }
+                        if (step2) {
+                            step2.classList.add('active');
+                        }
+                        
+                        // Show success message
+                        showToast(`Selected: ${entityName}`, 'success');
+                        
+                    } catch (error) {
+                        console.error('Error handling entity selection:', error);
+                        showToast('Error selecting entity', 'error');
+                    }
+                });
+            });
+            
+            // Add button event listeners
+            const addRuleBtn = document.getElementById('addRuleBtn');
+            if (addRuleBtn) {
+                addRuleBtn.addEventListener('click', function() {
+                    showToast('Add Rule functionality - This is the simplified original version', 'info');
+                });
+            }
+            
+            const saveTemplateBtn = document.getElementById('saveTemplateBtn');
+            if (saveTemplateBtn) {
+                saveTemplateBtn.addEventListener('click', function() {
+                    showToast('Save Template functionality - This is the simplified original version', 'info');
+                });
+            }
+            
+            // Toast notification function
+            function showToast(message, type = 'info') {
+                // Create toast notification
+                const toast = document.createElement('div');
+                toast.className = `slds-notify slds-notify_toast slds-theme_${type}`;
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                    min-width: 300px;
+                    border-radius: 4px;
+                    animation: slideIn 0.3s ease-out;
+                `;
+                
+                const colors = {
+                    success: '#04844b',
+                    error: '#ea001e',
+                    warning: '#fe9339',
+                    info: '#1589ee'
+                };
+                
+                toast.style.backgroundColor = colors[type] || colors.info;
+                toast.style.color = 'white';
+                toast.style.padding = '1rem';
+                
+                toast.innerHTML = `
+                    <div class="slds-notify__content">
+                        <h2 class="slds-text-heading_small" style="color: white; margin: 0;">${message}</h2>
+                    </div>
+                `;
+                
+                document.body.appendChild(toast);
+                
+                // Auto remove after 3 seconds
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.style.animation = 'slideOut 0.3s ease-in';
+                        setTimeout(() => {
+                            if (toast.parentNode) {
+                                toast.parentNode.removeChild(toast);
+                            }
+                        }, 300);
+                    }
+                }, 3000);
+            }
+            
+            // Add CSS animations
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - SFStorage/bookkeeper: #W-16177553
+  - SdbStoreOps/Prod-Operations: #W-16177553
+  - Sayonara/sdb-archival-worker: #W-16177553
+  - Sayonara/sdb-docker: #W-16177553
+  - Sayonara/sdb-build-rhel9: #W-16177553
+  - Sayonara/SayonaraDB: #W-16177553
+  - sdd/sdd: #W-16177553

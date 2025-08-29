@@ -1,0 +1,2 @@
+# docker-compose-latest
+This feature is used to switch docker-compose version between 1.29.2 and 2.15.1 based on doker-compose.yaml version feild and docker-compose-latest feature. docker-compose-latest is true by-default for all but still want to use older docker-compose need to add exception in https://git.soma.salesforce.com/sfci/feature-rollout/blob/master/docker-compose-latest/feature.yaml

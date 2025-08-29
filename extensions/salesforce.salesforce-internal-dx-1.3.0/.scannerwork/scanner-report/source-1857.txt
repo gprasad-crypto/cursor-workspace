@@ -1,0 +1,290 @@
+// The module 'vscode' contains the VS Code extensibility API
+// Import the module and reference it with the alias vscode in your code below
+import * as vscode from 'vscode';
+import { Updater } from "./updater";
+import { createCategoryLogger } from './helpers/logger';
+import { McpAdaptorHandler } from './mcp-adaptor';
+import { selectProfileCommand, initializeRecentProfilesManager, notifyProfileChanged } from './commands/selectProfileCommand';
+import { ProfileStatusBar } from './statusbar/profileStatusBar';
+import { ProfileTreeProvider } from './views/profileTreeProvider';
+import { readMcpConfig, writeMcpConfig } from './helpers/config-utils';
+import { MCP_CONFIG_FILE } from './helpers/mcp-path-utils';
+import { RecentProfilesManager } from './helpers/recentProfiles';
+import { ProfileService } from './services/profileService';
+import { ProfileSyncService } from './services/profileSyncService';
+
+// Create a category logger for the extension core
+const log = createCategoryLogger('core');
+
+let extensionContext: vscode.ExtensionContext;
+let updater: Updater | undefined;
+let mcpAdaptorHandler: McpAdaptorHandler | undefined;
+let profileStatusBar: ProfileStatusBar | undefined;
+let recentProfilesManager: RecentProfilesManager | undefined;
+let profileTreeProvider: ProfileTreeProvider | undefined;
+let profileService: ProfileService | undefined;
+let profileSyncService: ProfileSyncService | undefined;
+
+// Shared state for the extension
+export const sharedState = {
+	downloadedNewVersion: false
+};
+
+// Export the MCP adaptor handler for use in other modules
+export function getMcpAdaptorHandler(): McpAdaptorHandler | undefined {
+	return mcpAdaptorHandler;
+}
+
+function initializeMcpFeatures(context: vscode.ExtensionContext) {
+	// Initialize the profile services first
+	profileService = ProfileService.getInstance();
+	profileSyncService = ProfileSyncService.getInstance();
+	
+	// Initialize the recent profiles manager
+	initializeRecentProfilesManager(context);
+	recentProfilesManager = new RecentProfilesManager(context);
+	
+	// Set the recent profiles manager in the sync service for cleanup operations
+	if (profileSyncService && recentProfilesManager) {
+		profileSyncService.setRecentProfilesManager(recentProfilesManager);
+	}
+	
+	// Register the select profile command
+	const selectProfileCmd = vscode.commands.registerCommand('salesforce-internal-dx.selectProfile', selectProfileCommand);
+	context.subscriptions.push(selectProfileCmd);
+	log.info('Command "salesforce-internal-dx.selectProfile" registered.');
+	
+	// Register the setup MCP adaptor command
+	const setupMcpAdaptorCmd = vscode.commands.registerCommand('salesforce-internal-dx.setupMcpAdaptor', async () => {
+		if (mcpAdaptorHandler) {
+			try {
+				await mcpAdaptorHandler.forceSetupMcpAdaptor();
+				vscode.window.showInformationMessage('MCP adaptor setup completed successfully.');
+				// Refresh profiles after setup completes
+				if (profileTreeProvider) {
+					profileTreeProvider.refresh();
+				}
+			} catch (error) {
+				log.error(`Error setting up MCP adaptor: ${error instanceof Error ? error.stack : error}`);
+				vscode.window.showErrorMessage(`Failed to set up MCP adaptor: ${error instanceof Error ? error.message : 'Unknown error'}`);
+			}
+		} else {
+			vscode.window.showErrorMessage('MCP adaptor handler is not available.');
+		}
+	});
+	context.subscriptions.push(setupMcpAdaptorCmd);
+	log.info('Command "salesforce-internal-dx.setupMcpAdaptor" registered.');
+	
+	// Register the cleanup recent profiles command
+	const cleanupRecentProfilesCmd = vscode.commands.registerCommand('salesforce-internal-dx.cleanupRecentProfiles', async () => {
+		if (profileSyncService) {
+			try {
+				await profileSyncService.cleanupRecentProfiles();
+				vscode.window.showInformationMessage('Cleaned up unavailable recent profiles.');
+			} catch (error) {
+				log.error(`Error cleaning up recent profiles: ${error}`);
+				vscode.window.showErrorMessage('Failed to clean up recent profiles. Check logs for details.');
+			}
+		}
+	});
+	context.subscriptions.push(cleanupRecentProfilesCmd);
+	log.info('Command "salesforce-internal-dx.cleanupRecentProfiles" registered.');
+	
+	// Register the open AI Exchange website command
+	const openAiExchangeWebsiteCmd = vscode.commands.registerCommand('salesforce-internal-dx.openAiExchangeWebsite', async () => {
+		const url = 'https://falcon.devhub.internal.salesforce.com/aihub/resources/mcps';
+		try {
+			await vscode.env.openExternal(vscode.Uri.parse(url));
+			log.info('Opened AI Exchange website');
+		} catch (error) {
+			log.error(`Error opening AI Exchange website: ${error}`);
+			vscode.window.showErrorMessage('Failed to open AI Exchange website');
+		}
+	});
+	context.subscriptions.push(openAiExchangeWebsiteCmd);
+	log.info('Command "salesforce-internal-dx.openAiExchangeWebsite" registered.');
+	
+	// Initialize the profile status bar
+	profileStatusBar = new ProfileStatusBar();
+	context.subscriptions.push(profileStatusBar);
+	log.info('Profile status bar initialized.');
+	
+	// Register profile tree view - create provider but don't load profiles yet
+	profileTreeProvider = new ProfileTreeProvider(false); // Pass false to skip initial loading
+	const profileTreeView = vscode.window.createTreeView('salesforce-internal-dx.profilesView', {
+		treeDataProvider: profileTreeProvider,
+		showCollapseAll: false,
+		canSelectMany: false
+	});
+	context.subscriptions.push(profileTreeView);
+	
+	// Register profile tree view commands
+	const refreshProfilesCmd = vscode.commands.registerCommand('salesforce-internal-dx.refreshProfiles', async () => {
+		if (profileSyncService) {
+			try {
+				await profileSyncService.refreshProfiles();
+			} catch (error) {
+				log.error(`Error refreshing profiles: ${error}`);
+				vscode.window.showErrorMessage('Failed to refresh profiles. Check logs for details.');
+			}
+		}
+		if (profileTreeProvider) {
+			profileTreeProvider.refresh();
+		}
+	});
+	context.subscriptions.push(refreshProfilesCmd);
+	
+	const selectProfileFromTreeCmd = vscode.commands.registerCommand('salesforce-internal-dx.selectProfileFromTree', async (profileItem) => {
+		if (profileItem && profileItem.profileId) {
+			// Use the existing profile selection logic
+			await vscode.commands.executeCommand('salesforce-internal-dx.selectProfile');
+		}
+	});
+	context.subscriptions.push(selectProfileFromTreeCmd);
+	
+	// Register direct profile selection command for tree view
+	const selectProfileDirectlyCmd = vscode.commands.registerCommand('salesforce-internal-dx.selectProfileDirectly', async (profileItem) => {
+		if (profileItem && profileItem.profileId && !profileItem.isManagement) {
+			try {
+				// Configure profile directly without showing popup
+				const configToUpdate = readMcpConfig();
+				
+				if (!configToUpdate.mcpServers) {
+					configToUpdate.mcpServers = {};
+				}
+				
+				if (!configToUpdate.mcpServers['mcp-adaptor']) {
+					configToUpdate.mcpServers['mcp-adaptor'] = {};
+				}
+				
+				if (!configToUpdate.mcpServers['mcp-adaptor'].env) {
+					configToUpdate.mcpServers['mcp-adaptor'].env = {};
+				}
+				
+				// Use the profile service to update both GW_PROFILE and GW_API_URL
+				if (profileService) {
+					profileService.updateMcpConfigWithProfileAndApiUrl(profileItem.profileId);
+				} else {
+					// Fallback if profileService is not available
+					configToUpdate.mcpServers['mcp-adaptor'].env.GW_PROFILE = profileItem.profileId;
+					writeMcpConfig(configToUpdate);
+				}
+				
+				// Notify all components that the profile has changed
+				notifyProfileChanged(profileItem.profileId);
+				
+				// Also notify through the sync service
+				if (profileSyncService) {
+					profileSyncService.notifyProfileSelected(profileItem.profileId);
+				}
+				
+				// Use clean profile name for display (remove any icon markup)
+				const displayName = profileItem.label.replace(/^\$\([^)]+\)\s*/, ''); // Remove icons
+				
+				// Add to recent profiles with clean name
+				if (recentProfilesManager) {
+					recentProfilesManager.addRecentProfile(profileItem.profileId, displayName);
+				}
+				
+				vscode.window.showInformationMessage(`Profile '${displayName}' selected and configured.`);
+				log.info(`Profile '${displayName}' (ID: ${profileItem.profileId}) selected directly from tree view`);
+			} catch (error) {
+				log.error(`Error selecting profile directly: ${error}`);
+				vscode.window.showErrorMessage(`Failed to select profile: ${error instanceof Error ? error.message : 'Unknown error'}`);
+			}
+		}
+	});
+	context.subscriptions.push(selectProfileDirectlyCmd);
+	
+	log.info('Profile tree view registered.');
+
+	
+	// Initialize and check the MCP adaptor
+	if (!mcpAdaptorHandler) {
+		mcpAdaptorHandler = new McpAdaptorHandler();
+		// Setup MCP adaptor and then initialize profiles
+		mcpAdaptorHandler.checkAndSetupMcpAdaptor()
+			.then(async () => {
+				log.info('MCP adaptor setup completed successfully');
+				// Now that MCP adaptor is ready, load profiles
+				if (profileTreeProvider) {
+					profileTreeProvider.refresh();
+					log.info('Profile tree provider refreshed after MCP setup completion');
+				}
+				
+				// Clean up unavailable recent profiles on startup
+				if (profileSyncService) {
+					try {
+						await profileSyncService.cleanupRecentProfiles();
+						log.info('Completed startup cleanup of recent profiles');
+					} catch (error) {
+						log.warn(`Failed to cleanup recent profiles on startup: ${error}`);
+					}
+				}
+			})
+			.catch(async err => {
+				log.error(`Error setting up MCP adaptor: ${err instanceof Error ? err.stack : err}`);
+				// Even if MCP setup fails, try to load profiles anyway
+				if (profileTreeProvider) {
+					profileTreeProvider.refresh();
+					log.info('Profile tree provider refreshed despite MCP setup failure');
+				}
+				
+				// Still try to cleanup recent profiles even if MCP setup failed
+				if (profileSyncService) {
+					try {
+						await profileSyncService.cleanupRecentProfiles();
+						log.info('Completed startup cleanup of recent profiles despite MCP setup failure');
+					} catch (error) {
+						log.warn(`Failed to cleanup recent profiles on startup: ${error}`);
+					}
+				}
+			});
+	}
+}
+
+export function activate(context: vscode.ExtensionContext) {
+	// Store context for use in other functions
+	extensionContext = context;
+
+	const config = vscode.workspace.getConfiguration('salesforce-internal-dx');
+	const mcpGatewayEnabled = config.get<boolean>('enableMcpGateway');
+
+	if (mcpGatewayEnabled) {
+		initializeMcpFeatures(context);
+	}
+
+	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
+		if (e.affectsConfiguration('salesforce-internal-dx.enableMcpGateway')) {
+			vscode.window.showInformationMessage(
+									'Changing the AI exchange setting requires a reload to take effect.',
+				'Reload Window'
+			).then(selection => {
+				if (selection === 'Reload Window') {
+					vscode.commands.executeCommand('workbench.action.reloadWindow');
+				}
+			});
+		}
+	}));
+	
+	// Only create and activate the updater if it doesn't exist
+	if (!updater) {
+		updater = new Updater();
+		updater.activate(context);
+	}
+}
+
+// This method is called when your extension is deactivated
+export function deactivate() {
+	updater?.deactivate();
+	// Stop the MCP config file watcher when the extension is deactivated
+	mcpAdaptorHandler?.stopConfigWatcher();
+	// Dispose of the profile status bar
+	profileStatusBar?.dispose();
+	// Dispose of the profile tree provider
+	profileTreeProvider?.dispose();
+	// Dispose of the profile services
+	profileService?.dispose();
+	profileSyncService?.dispose();
+}
+

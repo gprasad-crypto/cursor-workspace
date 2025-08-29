@@ -1,0 +1,116 @@
+import * as vscode from 'vscode';
+import * as path from 'path';
+import * as fs from 'fs';
+import { readMcpConfig, McpConfig } from '../helpers/config-utils';
+import { createCategoryLogger } from '../helpers/logger';
+import { MCP_CONFIG_FILE } from '../helpers/mcp-path-utils';
+import { onProfileChanged } from '../commands/selectProfileCommand';
+import { ProfileService } from '../services/profileService';
+import { ProfileSyncService } from '../services/profileSyncService';
+
+const log = createCategoryLogger('profileStatusBar');
+
+export class ProfileStatusBar {
+    private statusBarItem: vscode.StatusBarItem;
+    private disposables: vscode.Disposable[] = [];
+    private globalConfigWatcher: fs.FSWatcher | null = null;
+    private profileService: ProfileService;
+    private profileSyncService: ProfileSyncService;
+
+    constructor() {
+        this.profileService = ProfileService.getInstance();
+        this.profileSyncService = ProfileSyncService.getInstance();
+        // Create status bar item
+        this.statusBarItem = vscode.window.createStatusBarItem(
+            vscode.StatusBarAlignment.Left,
+            100 // Priority - higher numbers appear more to the left
+        );
+        
+        // Set up the status bar item
+        this.statusBarItem.command = 'salesforce-internal-dx.selectProfile';
+        		this.statusBarItem.tooltip = 'Click to select AI exchange Profile';
+        
+        // Update the status bar with current profile
+        this.updateStatusBar();
+        
+        // Show the status bar item
+        this.statusBarItem.show();
+        
+        // Set up file watchers
+        this.setupFileWatchers();
+        
+        // Listen for profile changes from other components
+        this.disposables.push(onProfileChanged(() => {
+            this.updateStatusBar();
+        }));
+        
+        // Listen for profile selection from the sync service
+        this.disposables.push(this.profileSyncService.onProfileSelected(() => {
+            this.updateStatusBar();
+        }));
+    }
+
+    /**
+     * Sets up file system watchers for global configuration file only
+     */
+    private setupFileWatchers(): void {
+        // Clean up existing watchers
+        this.cleanupWatchers();
+
+        try {
+            // Watch global config file only
+            if (fs.existsSync(MCP_CONFIG_FILE)) {
+                this.globalConfigWatcher = fs.watch(MCP_CONFIG_FILE, (eventType) => {
+                    if (eventType === 'change') {
+                        log.debug('Global MCP config changed, updating status bar');
+                        this.updateStatusBar();
+                    }
+                });
+            }
+        } catch (err) {
+            log.warn(`Failed to setup file watchers: ${err}`);
+        }
+    }
+
+    /**
+     * Cleans up file system watchers
+     */
+    private cleanupWatchers(): void {
+        if (this.globalConfigWatcher) {
+            this.globalConfigWatcher.close();
+            this.globalConfigWatcher = null;
+        }
+    }
+
+    /**
+     * Gets the current profile from global configuration only
+     */
+    private getCurrentProfile(): { profileId: string | null, scope: 'global' | null } {
+        return this.profileService.getCurrentProfile();
+    }
+
+    /**
+     * Updates the status bar display with current profile information
+     */
+    public updateStatusBar(): void {
+        const { profileId, scope } = this.getCurrentProfile();
+        
+        if (profileId && scope) {
+            this.statusBarItem.text = `$(plug) MCP Profile: ${profileId}`;
+            			this.statusBarItem.tooltip = `Current AI exchange Profile: ${profileId} (${scope})\nClick to change profile`;
+        } else {
+            // No profile configured
+            this.statusBarItem.text = '$(plug) No MCP Profile';
+            			this.statusBarItem.tooltip = 'No AI exchange Profile configured\nClick to select a profile';
+        }
+    }
+
+    /**
+     * Disposes of the status bar item and cleans up resources
+     */
+    public dispose(): void {
+        this.cleanupWatchers();
+        this.statusBarItem.dispose();
+        this.disposables.forEach(d => d.dispose());
+    }
+} 

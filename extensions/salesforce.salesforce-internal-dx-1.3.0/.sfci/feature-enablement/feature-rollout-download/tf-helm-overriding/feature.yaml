@@ -1,0 +1,25 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+   - dva-stratafile-smoketests/terraform-pipeline2:
+   - dva-stratafile-smoketests/unicorn-terraform:
+   - ciac/ciac-terraform-overrides:
+   - casam/casam-helm-charts:
+   - a360/cdp-mgmt-openapis:
+   - a360/helm-charts-resources:
+   - a360/authentication-service-terraform:
+   - public-cloud-start/pcs-helm:
+   - public-cloud-start/pcs-services-infra-tf:
+   - public-cloud-start/pcs-spinnaker-pipeline-tf:
+   - sfcd-sid/ami-perms-helm-charts:
+   - sfcd-sid/container-replicator-helm-charts:
+   - sfcd-sid/ecr-perms-helm-charts:
+   - sfcd-sid/firefly-containers-helm-charts:
+   - sfcd-sid/object-replicator-helm-charts:
+   - sfcd-sid/yum-updater-helm-charts:
+   - sfcd-sid/ami-replicator-terraform-manifest:
+   - sfcd-sid/container-replicator-terraform-manifest:
+   - sfcd-sid/objectreplicator-identity-terraform-manifest:
+   - wanderson-testing/helm:
+   - cc-cnp/helm-charts:
+   - cc-cnp/terraform-falcon-aws:
+   - relateiq/engagement-analytics:

@@ -1,0 +1,43 @@
+import { Uri } from 'vscode';
+
+/**
+ * Info about the new package version.
+ */
+export interface ExtensionVersion {
+    version: string;
+    when?: number;
+    downloadUrl: Uri;
+    fallbackDownloadUrl?: Uri;
+    /** labels/tags in the repository */
+    tags?: string[];
+}
+
+export enum ExtensionChanel {
+    Release = "https://rpm.repo.local.sfdc.net/artifactory/api/storage/generic-prod-gitsoma-codeai/salesforce-internal-dx/plugin",
+    Beta = "https://rpm.repo.local.sfdc.net/artifactory/api/storage/generic-prod-gitsoma-codeai/salesforce-internal-dx/plugin"
+}
+
+// Extension download base URLs (in order of preference)
+export const EXTENSION_PRIMARY_DOWNLOAD_URL = "https://rpm.repo.local.sfdc.net/artifactory/generic-prod-gitsoma-codeai/salesforce-internal-dx/plugin";
+export const EXTENSION_FALLBACK_DOWNLOAD_URL = "https://rpm.repo.local.sfdc.net/artifactory/generic-prod-gitsoma-codeai/codeai/plugin";
+
+/**
+ * Extension `package.json` fields
+ */
+export interface ExtensionManifest {
+    displayName: string;
+    name: string;
+    publisher: string;
+    version: string;
+}
+
+export interface ExtensionUpdaterOptions {
+    // If `true`, a notification will be displayed when no new version is available.
+    showUpToDateConfirmation?: boolean;
+    // If `true`, the extension will be reinstalled even if the version is the same.
+    reInstall?: boolean;
+    // silent update and reload
+    silent?: boolean;
+
+    channel: ExtensionChanel | ExtensionChanel.Release;
+}

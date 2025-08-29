@@ -1,0 +1,342 @@
+import * as vscode from 'vscode';
+import {
+  readMcpConfig,
+  writeMcpConfig,
+  McpConfig,
+  isMcpAdaptorConfigured
+} from '../helpers/config-utils';
+import { MCP_CONFIG_FILE } from '../helpers/mcp-path-utils';
+import { createCategoryLogger } from '../helpers/logger';
+import { RecentProfilesManager } from '../helpers/recentProfiles';
+import { ProfileService, Profile } from '../services/profileService';
+import { ProfileSyncService } from '../services/profileSyncService';
+import * as path from 'path';
+
+const log = createCategoryLogger('selectProfileCommand');
+
+// Global reference to recent profiles manager
+let recentProfilesManager: RecentProfilesManager | undefined;
+
+// Event emitter for profile changes - other components can listen to this
+const profileChangeEventEmitter = new vscode.EventEmitter<string | null>();
+export const onProfileChanged = profileChangeEventEmitter.event;
+
+/**
+ * Notify all components that the profile has changed
+ */
+function notifyProfileChange(profileId: string | null): void {
+  profileChangeEventEmitter.fire(profileId);
+}
+
+/**
+ * Export the notify function for use by other components
+ */
+export function notifyProfileChanged(profileId: string | null): void {
+  notifyProfileChange(profileId);
+}
+
+/**
+ * Initialize the recent profiles manager
+ */
+export function initializeRecentProfilesManager(context: vscode.ExtensionContext): void {
+  recentProfilesManager = new RecentProfilesManager(context);
+}
+
+/**
+ * Checks if MCP adaptor is configured and offers to set it up if not
+ * @param configPath The path to the config file that was updated
+ */
+async function checkAndOfferMcpAdaptorSetup(configPath: string): Promise<void> {
+  try {
+    const [isConfigured, scope, hasValidBinary] = isMcpAdaptorConfigured();
+    
+    if (!isConfigured || !hasValidBinary) {
+      const message = !isConfigured ? 
+        'MCP adaptor is not configured. Would you like to set it up now?' :
+        'MCP adaptor is configured but the binary is missing. Would you like to reinstall it?';
+      
+      const action = await vscode.window.showInformationMessage(
+        message,
+        'Yes, set up MCP adaptor',
+        'No, skip for now'
+      );
+      
+      if (action === 'Yes, set up MCP adaptor') {
+        // Trigger MCP adaptor setup by calling the setup command
+        await vscode.commands.executeCommand('salesforce-internal-dx.setupMcpAdaptor');
+      }
+    } else {
+      log.info(`MCP adaptor is properly configured in ${scope} scope with valid binary`);
+    }
+  } catch (error) {
+    log.error(`Error checking MCP adaptor configuration: ${error}`);
+  }
+}
+
+/**
+ * Gets the current profile from global configuration only
+ */
+function getCurrentProfile(): { profileId: string | null, scope: 'global' | null } {
+  const profileService = ProfileService.getInstance();
+  return profileService.getCurrentProfile();
+}
+
+async function fetchProfiles(): Promise<Profile[]> {
+  const profileService = ProfileService.getInstance();
+  return profileService.getProfiles();
+}
+
+export async function selectProfileCommand() {
+  try {
+    const profiles = await fetchProfiles();
+    if (!profiles || profiles.length === 0) {
+      vscode.window.showInformationMessage('No profiles found or an error occurred while fetching them.');
+      return;
+    }
+
+    // Check if there's currently a profile selected
+    const currentProfile = getCurrentProfile();
+    
+    const profileItems: (vscode.QuickPickItem & { profileId: string })[] = [];
+
+    // Add recent profiles section if available
+    if (recentProfilesManager) {
+      const recentProfiles = await recentProfilesManager.getRecentProfilesForQuickPick();
+      if (recentProfiles.length > 0) {
+        profileItems.push({
+          label: 'Recent Profiles',
+          profileId: 'RECENT_HEADER',
+          kind: vscode.QuickPickItemKind.Separator
+        });
+        
+        profileItems.push(...recentProfiles);
+        
+        profileItems.push({
+          label: '',
+          profileId: 'SEPARATOR_RECENT',
+          kind: vscode.QuickPickItemKind.Separator
+        });
+      }
+    }
+
+    // Separate current profile from the rest
+    const current = profiles.find(p => p.id === currentProfile.profileId);
+    const others = profiles.filter(p => p.id !== currentProfile.profileId);
+
+    // Show current profile (if exists)
+    if (current) {
+      profileItems.push({
+        label: 'Current Profile',
+        profileId: 'CURRENT_PROFILE_HEADER',
+        kind: vscode.QuickPickItemKind.Separator
+      });
+
+      profileItems.push({
+        label: `$(check) ${String(current.name || 'Unnamed MCP Profile')}`,
+        description: String(current.description || 'No Description'),
+        detail: `ID: ${current.id} (current)`,
+        profileId: String(current.id),
+      });
+
+      profileItems.push({
+        label: '',
+        profileId: 'SEPARATOR_CURRENT_PROFILE',
+        kind: vscode.QuickPickItemKind.Separator
+      });
+    }
+
+    // Add remaining profiles
+    others.forEach(profile => {
+      profileItems.push({
+        label: `${String(profile.name || 'Unnamed MCP Profile')}`,
+        description: String(profile.description || 'No Description'),
+        detail: `ID: ${profile.id}`,
+        profileId: String(profile.id),
+      });
+    });
+
+
+    // Add management options at the end
+    profileItems.push({
+      label: '',
+      profileId: 'SEPARATOR_MANAGEMENT',
+      kind: vscode.QuickPickItemKind.Separator
+    });
+    
+    profileItems.push({
+      label: 'Management',
+      profileId: 'MANAGEMENT_HEADER',
+      kind: vscode.QuickPickItemKind.Separator
+    });
+    
+    profileItems.push({
+      label: '$(tools) Setup MCP Adaptor',
+      description: 'Download and configure the MCP adaptor',
+      profileId: 'SETUP_MCP_ADAPTOR'
+    });
+
+    // Create enhanced quick pick
+    const quickPick = vscode.window.createQuickPick();
+    quickPick.items = profileItems;
+    quickPick.placeholder = 'Search and select a profile to configure';
+    quickPick.matchOnDescription = true;
+    quickPick.matchOnDetail = true;
+    quickPick.canSelectMany = false;
+    		quickPick.title = 'AI exchange Profile Selection';
+    
+    // Add buttons for additional actions
+    quickPick.buttons = [
+      {
+        iconPath: new vscode.ThemeIcon('refresh'),
+        tooltip: 'Refresh profiles list'
+      },
+      {
+        iconPath: new vscode.ThemeIcon('gear'),
+        tooltip: 'Open MCP configuration'
+      }
+    ];
+
+    return new Promise<void>((resolve) => {
+      quickPick.onDidChangeSelection(async (selection) => {
+        if (selection.length === 0) {
+          return;
+        }
+        
+        const selectedItem = selection[0] as vscode.QuickPickItem & { profileId: string };
+        quickPick.hide();
+        
+        await handleProfileSelection(selectedItem, profiles);
+        resolve();
+      });
+
+      quickPick.onDidTriggerButton(async (button) => {
+        if (button.tooltip === 'Refresh profiles list') {
+          quickPick.busy = true;
+          try {
+            // Refresh the command to reload profiles
+            await vscode.commands.executeCommand('salesforce-internal-dx.selectProfile');
+          } finally {
+            quickPick.busy = false;
+          }
+          quickPick.hide();
+          resolve();
+        } else if (button.tooltip === 'Open MCP configuration') {
+          const configUri = vscode.Uri.file(MCP_CONFIG_FILE);
+          await vscode.window.showTextDocument(configUri);
+          quickPick.hide();
+          resolve();
+        }
+      });
+
+      quickPick.onDidHide(() => {
+        quickPick.dispose();
+        resolve();
+      });
+
+      quickPick.show();
+    });
+
+  } catch (error) {
+    log.error(`Error in selectProfileCommand: ${error instanceof Error ? error.message : String(error)}`);
+    vscode.window.showErrorMessage(`Failed to select profile: ${error instanceof Error ? error.message : 'Unknown error. Check logs.'}`);
+  }
+}
+
+/**
+ * Handles the selection of a profile item
+ */
+async function handleProfileSelection(selectedItem: vscode.QuickPickItem & { profileId: string }, profiles: Profile[]): Promise<void> {
+  if (!selectedItem || selectedItem.profileId === 'No ID') {
+    return;
+  }
+
+  // Skip separator items
+  if (selectedItem.kind === vscode.QuickPickItemKind.Separator) {
+    return;
+  }
+
+  // Handle "Setup MCP Adaptor" selection
+  if (selectedItem.profileId === 'SETUP_MCP_ADAPTOR') {
+    try {
+      await vscode.commands.executeCommand('salesforce-internal-dx.setupMcpAdaptor');
+    } catch (error) {
+      log.error(`Error setting up MCP adaptor: ${error}`);
+      vscode.window.showErrorMessage(`Failed to set up MCP adaptor: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+    return;
+  }
+
+  // Check if MCP adaptor is configured before proceeding with profile selection
+  const [isAdaptorConfigured] = isMcpAdaptorConfigured();
+  
+  if (!isAdaptorConfigured) {
+    const setupAction = await vscode.window.showWarningMessage(
+      'MCP adaptor is not configured. Would you like to set it up before changing the profile?',
+      'Yes, setup adaptor first',
+      'No, continue without adaptor'
+    );
+    
+    if (setupAction === 'Yes, setup adaptor first') {
+      try {
+        await vscode.commands.executeCommand('salesforce-internal-dx.setupMcpAdaptor');
+        vscode.window.showInformationMessage('MCP adaptor setup completed. You can now select a profile.');
+      } catch (error) {
+        log.error(`Error setting up MCP adaptor: ${error}`);
+        vscode.window.showErrorMessage(`Failed to set up MCP adaptor: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        return;
+      }
+    } else if (!setupAction) {
+      // User cancelled the dialog
+      vscode.window.showInformationMessage('Profile selection cancelled.');
+      return;
+    }
+    // If user chose "No, continue without adaptor", we continue with profile selection
+  }
+
+  // Configure profile in global config only
+  const configToUpdate = readMcpConfig();
+  const configPath = MCP_CONFIG_FILE; // Global config file path
+
+  if (!configToUpdate.mcpServers) {
+    configToUpdate.mcpServers = {};
+  }
+
+  // Ensure 'mcp-adaptor' server entry exists
+  if (!configToUpdate.mcpServers['mcp-adaptor']) {
+    configToUpdate.mcpServers['mcp-adaptor'] = {}; // Initialize as an empty object first
+  }
+
+  // Now, ensure the 'env' property exists on 'mcp-adaptor'
+  if (!configToUpdate.mcpServers['mcp-adaptor'].env) {
+    configToUpdate.mcpServers['mcp-adaptor'].env = {};
+  }
+
+  // Use the profile service to update both GW_PROFILE and GW_API_URL
+  const profileService = ProfileService.getInstance();
+  profileService.updateMcpConfigWithProfileAndApiUrl(selectedItem.profileId);
+
+  // Find the profile name for the recent profiles manager
+  const selectedProfile = profiles.find(p => p.id === selectedItem.profileId);
+  const profileName = selectedProfile?.name || selectedItem.label.replace(/^\$\([^)]+\)\s*/, ''); // Remove icons
+
+  // Add to recent profiles
+  if (recentProfilesManager) {
+    recentProfilesManager.addRecentProfile(selectedItem.profileId, profileName);
+  }
+
+  // Use clean profile name for display (remove any icon markup)
+  const displayName = profileName;
+
+  vscode.window.showInformationMessage(`Profile '${displayName}' selected and configured in global mcp.json.`);
+  log.info(`Profile '${displayName}' (ID: ${selectedItem.profileId}) selected and configured in global (${configPath})`);
+  
+  // Check if MCP adaptor is configured and offer to set it up if not
+  await checkAndOfferMcpAdaptorSetup(configPath);
+
+  // Notify other components that the profile has changed
+  notifyProfileChange(selectedItem.profileId);
+  
+  // Also notify through the sync service
+  const profileSyncService = ProfileSyncService.getInstance();
+  profileSyncService.notifyProfileSelected(selectedItem.profileId);
+} 

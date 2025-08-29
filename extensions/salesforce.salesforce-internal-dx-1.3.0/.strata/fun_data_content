@@ -1,0 +1,30 @@
+{
+  "tracingContext": {
+    "timestamp": "2025-06-26T23:21:49.704Z",
+    "traceId": "b5432805a5a51b7a25388fd9d9e70e82",
+    "spanId": "7444451b883b0924",
+    "version": "1.0",
+    "eventType": "sfci.stage.metric.trace",
+    "producer": "sfci",
+    "status": {
+      "state": "START"
+    },
+    "tags": {
+      "git.repo": "codeai/salesforce-internal-dx",
+      "git.commitSha": "8f897ff58db8f21e729f83cd78afb9a71eb0acb8",
+      "git.branch": "main",
+      "git.buildId": "14",
+      "jenkins.instanceUrl": "https://sfcirelease.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/strata-codeai/",
+      "jenkins.buildUrl": "https://sfcirelease.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/strata-codeai/job/codeai/job/salesforce-internal-dx/job/main/14/display/redirect",
+      "jenkins.buildNumber": "14",
+      "jenkins.jobName": "main",
+      "serviceNames": [],
+      "git.isReleaseBranch": "true",
+      "git.commitAuthor": "enrique.acevedo",
+      "git.commitMessage": "fix: Update AI Exchange website URL in command registration - Changed the URL in the command to open the AI Exchange website from the previous MCP Gateway link to the new internal Falcon link, ensuring users access the correct resource.",
+      "git.commitUrl": "https://git.soma.salesforce.com/codeai/salesforce-internal-dx/commit/8f897ff58db8f21e729f83cd78afb9a71eb0acb8",
+      "git.host": "git.soma.salesforce.com",
+      "sfci.stage.name": "Build"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+This configuration controls scanning for hardcoded artifact references and versions in structured configs.
+
+To meet PF compliance requirements, it's restricted to hard code artifact details in structured configs and this will not guarantee testing evidence. Any deployment using artifact details (Docker registry, helm/terraform s3 location, branch, version/tag) is required to update their pipeline to use versions from AMG and delete artifact details from the structured config repo and from the falcon/config/ directories.
+
+Teams can temporarily opt out of scans for artifact versions in structured configs and allow builds to continue when harcoded artifact references are found in the falcon/config/ directory by following the instructions in this doc - [https://salesforce.quip.com/PyvEAHILziag](https://salesforce.quip.com/PyvEAHILziag). 
+
+If any harcdoded artifact references are found, then a SFCI will create a bug against your team. Builds will start failing starting on 01st November 2024 if harcoded artifact references are not removed. After you have an exception approval, please add the repo to the list here: [https://git.soma.salesforce.com/sfci/feature-rollout/blob/master/sc-config-validate-opt-out/feature.yaml](https://git.soma.salesforce.com/sfci/feature-rollout/blob/master/sc-config-validate-opt-out/feature.yaml)

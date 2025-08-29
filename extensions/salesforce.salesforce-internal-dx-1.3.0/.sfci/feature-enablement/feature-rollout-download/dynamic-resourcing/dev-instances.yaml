@@ -1,0 +1,12 @@
+disableGlobally: false
+instanceUrls:
+  - https://devciaawci-new.slb.sfdc.net/
+  - https://devciaawci-mirror.slb.sfdc.net/
+  - https://devciaawci.slb.sfdc.net/
+  - https://devsfcirelease.slb.sfdc.net/
+  - https://devsetici.slb.sfdc.net/
+  - https://livemessage-staging.slb.sfdc.net/
+  - https://devautomatedcheckinci.slb.sfdc.net/
+  - https://dev-sfcimetricsci.slb.sfdc.net/
+  - https://chatbot-staging.slb.sfdc.net/
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/devciaaw/

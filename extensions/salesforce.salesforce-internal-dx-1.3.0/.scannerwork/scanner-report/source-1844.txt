@@ -1,0 +1,87 @@
+import * as vscode from 'vscode';
+import { ProfileService } from './profileService';
+import { createCategoryLogger } from '../helpers/logger';
+import { RecentProfilesManager } from '../helpers/recentProfiles';
+
+const log = createCategoryLogger('profileSyncService');
+
+export class ProfileSyncService {
+  private static instance: ProfileSyncService;
+  private profileService: ProfileService;
+  private profileSelectionEventEmitter = new vscode.EventEmitter<string>();
+  public readonly onProfileSelected = this.profileSelectionEventEmitter.event;
+  
+  private disposables: vscode.Disposable[] = [];
+  private recentProfilesManager: RecentProfilesManager | undefined;
+
+  private constructor() {
+    this.profileService = ProfileService.getInstance();
+  }
+
+  public static getInstance(): ProfileSyncService {
+    if (!ProfileSyncService.instance) {
+      ProfileSyncService.instance = new ProfileSyncService();
+    }
+    return ProfileSyncService.instance;
+  }
+
+  /**
+   * Notify all components that a profile has been selected
+   */
+  public notifyProfileSelected(profileId: string): void {
+    log.info(`Profile selected: ${profileId}`);
+    this.profileSelectionEventEmitter.fire(profileId);
+  }
+
+  /**
+   * Set the recent profiles manager for cleanup operations
+   */
+  public setRecentProfilesManager(manager: RecentProfilesManager): void {
+    this.recentProfilesManager = manager;
+  }
+
+  /**
+   * Refresh all profile data and notify components
+   */
+  public async refreshProfiles(): Promise<void> {
+    try {
+      log.info('Refreshing all profile data');
+      this.profileService.clearCache();
+      await this.profileService.getProfiles(true);
+      
+      // Clean up unavailable recent profiles after refresh
+      if (this.recentProfilesManager) {
+        await this.recentProfilesManager.cleanupUnavailableProfiles();
+      }
+      
+      log.info('Profile refresh completed');
+    } catch (error) {
+      log.error(`Error refreshing profiles: ${error}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Clean up unavailable recent profiles
+   */
+  public async cleanupRecentProfiles(): Promise<void> {
+    if (this.recentProfilesManager) {
+      await this.recentProfilesManager.cleanupUnavailableProfiles();
+    }
+  }
+
+  /**
+   * Get the current profile service instance
+   */
+  public getProfileService(): ProfileService {
+    return this.profileService;
+  }
+
+  /**
+   * Dispose of the service
+   */
+  public dispose(): void {
+    this.disposables.forEach(d => d.dispose());
+    this.profileSelectionEventEmitter.dispose();
+  }
+} 

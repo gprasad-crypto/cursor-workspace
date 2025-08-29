@@ -1,0 +1,5 @@
+{shouldBlock_docker-image-patching: false, description_docker-image-patching: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', metadata_docker-image-patching: null,
+  allowFeatureToRun_docker-image-patching: false, shouldBlockFalcon_docker-image-patching: false,
+  disableFalcon_docker-image-patching: false}

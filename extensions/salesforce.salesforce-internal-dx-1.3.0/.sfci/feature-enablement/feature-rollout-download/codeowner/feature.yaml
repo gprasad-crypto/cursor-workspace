@@ -1,0 +1,20 @@
+disableGlobally: false # If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: false
+blockOnFailureFalcon: true
+list:
+  - dva-strata/grover-scanning-whitelist:
+      GRC-Case: 00660593
+  - sfci/publish-to-falcon:
+      GRC-Case: 00660593
+  - dci/sfci-publish-to-falcon-health:
+      GRC-Case: 00660593
+  - sfci/docker-file-image-updater:
+      GRC-CASE: 00660593
+  - dci/sfci-test:
+      GRC-CASE: 00660593
+  - sfci/dockerfile-image-updater-parent-subcommand:
+      GRC-CASE: 00660593
+  - sfci/dockerfile-image-updater-all-subcommand:
+      GRC-CASE: 00660593
+blockDisableGlobally: true
+blockDisableFalcon: false

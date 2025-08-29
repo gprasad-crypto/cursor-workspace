@@ -1,0 +1,23 @@
+<svg fill="currentColor" fill-rule="evenodd" height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg">
+  <title>ConnectionPlugIcon</title>
+  <!--
+    This SVG icon represents a connection plug.
+    It consists of two main paths: one for the 'socket' part and one for the 'plug' part.
+    Both parts are angled and positioned to suggest a dynamic connection.
+    The 'fill-rule="evenodd"' ensures proper rendering of overlapping shapes and cutouts.
+  -->
+
+  <!--
+    Path for the 'socket' component.
+    It forms an angled rectangular body with two internal rectangular slots.
+    The coordinates are chosen to create a clean, modern look.
+  -->
+  <path d="M18 6L10 14L10 16L18 8L18 6Z M12 14L12 12L13 12L13 14L12 14Z M15 14L15 12L16 12L16 14L15 14Z"/>
+
+  <!--
+    Path for the 'plug' component.
+    It forms an angled rectangular body with two external rectangular prongs.
+    It is positioned to appear as if it's connecting with the 'socket' part.
+  -->
+  <path d="M6 18L14 10L14 8L6 16L6 18Z M10 10L10 12L11 12L11 10L10 10Z M13 10L13 12L14 12L14 10L13 10Z"/>
+</svg>

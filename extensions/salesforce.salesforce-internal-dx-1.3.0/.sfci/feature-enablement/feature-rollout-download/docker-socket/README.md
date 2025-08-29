@@ -1,0 +1,2 @@
+# docker-socket
+This file is used to list repos that need docker-socket on primary for their custom steps and to support cases where they require more time to make changes to point to docker-secondary and meet OPA policies. Declare them as OPT-out 

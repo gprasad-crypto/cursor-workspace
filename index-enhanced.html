@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Creation - Enhanced</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        .transition-width {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Sample topic suggestions
+        const allTopics = [
+          'Product Management Fundamentals',
+          'Advanced Analytics Workshop',
+          'Leadership Development Track',
+          'React Development Basics',
+          'Machine Learning Introduction',
+          'Data Science with Python',
+          'Cloud Computing Essentials',
+          'Digital Marketing Strategy',
+          'UX/UI Design Principles',
+          'Project Management Agile',
+          'Cybersecurity Fundamentals',
+          'Business Intelligence Tools',
+          'Mobile App Development',
+          'DevOps Best Practices',
+          'Artificial Intelligence Ethics',
+          'Blockchain Technology',
+          'Sales Strategy Workshop',
+          'Customer Success Management',
+          'Financial Planning Basics',
+          'Team Leadership Skills'
+        ];
+
+        // Sample product suggestions
+        const allProducts = [
+          'Salesforce CRM',
+          'Marketing Cloud',
+          'Service Cloud',
+          'Commerce Cloud',
+          'Analytics Cloud',
+          'Platform Cloud',
+          'Industry Cloud',
+          'Integration Cloud',
+          'AI Cloud Einstein',
+          'Data Cloud',
+          'Slack Enterprise',
+          'Tableau Analytics',
+          'MuleSoft Integration',
+          'Heroku Platform',
+          'Quip Collaboration',
+          'Pardot Marketing',
+          'Lightning Platform',
+          'AppExchange Solutions',
+          'Field Service Lightning',
+          'Health Cloud'
+        ];
+
+        // Placeholder images
+        const placeholderImages = {
+          logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjEiIGhlaWdodD0iNDIiIHZpZXdCb3g9IjAgMCA2MSA0MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYxIiBoZWlnaHQ9IjQyIiBmaWxsPSIjMDA5NkZGIi8+Cjx0ZXh0IHg9IjMwLjUiIHk9IjIxIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+TE9HTzwvdGV4dD4KPHN2Zz4=',
+          avatar: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiM5Q0E4QjgiLz4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxMiIgcj0iNSIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI2IDI4QzI2IDIyLjQ3NzIgMjEuNTIyOCAxOCAxNiAxOEM4LjQ3NzE1IDE4IDQgMjIuNDc3MiA0IDI4IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=',
+          topicIcon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTYiIGZpbGw9IiNCQTAxRkYiLz4KPHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIGZpbGw9IndoaXRlIiByeD0iMiIvPgo8L3N2Zz4='
+        };
+
+        // Simple Button component
+        const Button = ({ variant = 'primary', children, onClick, className = '', size = 'medium' }) => {
+          const baseClasses = "inline-flex items-center justify-center font-medium rounded-full transition-colors";
+          const variantClasses = {
+            primary: "bg-blue-600 text-white hover:bg-blue-700",
+            outline: "bg-white text-blue-600 border border-gray-500 hover:bg-gray-50",
+            secondary: "bg-gray-100 text-gray-700 hover:bg-gray-200"
+          };
+          const sizeClasses = {
+            small: "px-2 py-1 text-xs h-6",
+            medium: "px-4 py-1 text-sm h-8",
+            large: "px-6 py-2 text-base h-10"
+          };
+          
+          return (
+            <button 
+              className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+              onClick={onClick}
+            >
+              {children}
+            </button>
+          );
+        };
+
+        // Search with suggestions component
+        const SearchWithSuggestions = ({ onItemSelect, searchType = 'topics' }) => {
+          const [searchTerm, setSearchTerm] = useState('');
+          const [suggestions, setSuggestions] = useState([]);
+          const [showSuggestions, setShowSuggestions] = useState(false);
+          const searchRef = useRef(null);
+
+          const searchData = searchType === 'products' ? allProducts : allTopics;
+
+          useEffect(() => {
+            if (searchTerm.trim()) {
+              const filtered = searchData.filter(item => 
+                item.toLowerCase().includes(searchTerm.toLowerCase())
+              ).slice(0, 5);
+              setSuggestions(filtered);
+              setShowSuggestions(true);
+            } else {
+              setSuggestions([]);
+              setShowSuggestions(false);
+            }
+          }, [searchTerm, searchData]);
+
+          const handleSuggestionClick = (item) => {
+            onItemSelect(item);
+            setSearchTerm('');
+            setShowSuggestions(false);
+          };
+
+          const handleKeyPress = (e) => {
+            if (e.key === 'Enter' && searchTerm.trim()) {
+              onItemSelect(searchTerm);
+              setSearchTerm('');
+              setShowSuggestions(false);
+            }
+          };
+
+          return (
+            <div className="relative" ref={searchRef}>
+              <input
+                type="text"
+                placeholder={searchType === 'products' ? "Search for products..." : "Search for topics..."}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyPress={handleKeyPress}
+                className="w-full h-8 px-3 border border-gray-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-lg mt-1 shadow-lg z-50 max-h-40 overflow-y-auto">
+                  {suggestions.map((suggestion, index) => (
+                    <div
+                      key={index}
+                      className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                      onClick={() => handleSuggestionClick(suggestion)}
+                    >
+                      {suggestion}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        // Daily Calendar component
+        const DailyCalendar = ({ selectedDay, onDaySelect, sessions, onAddSession, topic }) => {
+          const [selectedDate, setSelectedDate] = useState(new Date());
+          
+          // Generate 3 consecutive days starting from today
+          const getDays = () => {
+            const today = new Date();
+            const days = [];
+            for (let i = 0; i < 3; i++) {
+              const day = new Date(today);
+              day.setDate(today.getDate() + i);
+              days.push(day);
+            }
+            return days;
+          };
+
+          const days = getDays();
+          
+          const formatDayPill = (date) => {
+            const today = new Date();
+            if (date.toDateString() === today.toDateString()) {
+              return 'Today';
+            } else if (date.toDateString() === new Date(today.getTime() + 24 * 60 * 60 * 1000).toDateString()) {
+              return 'Tomorrow';
+            } else {
+              return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            }
+          };
+
+          const isSameDay = (date1, date2) => {
+            return date1.toDateString() === date2.toDateString();
+          };
+
+          const getSessionsForDate = (date) => {
+            return sessions.filter(session => 
+              isSameDay(session.date, date) && session.topicId === topic.id
+            );
+          };
+
+          const timeSlots = [
+            '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+            '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM'
+          ];
+
+          const handleTimeSlotClick = (time) => {
+            onAddSession(selectedDate, time);
+          };
+
+          return (
+            <div className="p-6">
+              {/* Header */}
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Schedule Sessions for {topic.title}</h3>
+                
+                {/* Day Pills */}
+                <div className="flex gap-2 mb-4">
+                  {days.map((day, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSelectedDate(day)}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                        isSameDay(day, selectedDate)
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                    >
+                      {formatDayPill(day)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Selected Day Info */}
+              <div className="mb-4">
+                <h4 className="font-medium text-gray-800 mb-3">
+                  {selectedDate.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}
+                </h4>
+              </div>
+
+              {/* Time Slots Grid */}
+              <div className="space-y-2 mb-6">
+                <h5 className="text-sm font-medium text-gray-600 mb-3">Available Time Slots</h5>
+                <div className="grid grid-cols-3 gap-2">
+                  {timeSlots.map((time) => {
+                    const hasSession = getSessionsForDate(selectedDate).some(s => s.time === time);
+                    return (
+                      <button
+                        key={time}
+                        onClick={() => handleTimeSlotClick(time)}
+                        disabled={hasSession}
+                        className={`p-2 text-sm rounded-lg border transition-colors ${
+                          hasSession
+                            ? 'bg-blue-100 text-blue-800 border-blue-300 cursor-not-allowed'
+                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                        }`}
+                      >
+                        {time}
+                        {hasSession && <span className="block text-xs">Booked</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Scheduled Sessions */}
+              <div>
+                <h5 className="text-sm font-medium text-gray-600 mb-3">
+                  Scheduled Sessions ({getSessionsForDate(selectedDate).length})
+                </h5>
+                <div className="space-y-2">
+                  {getSessionsForDate(selectedDate).map(session => (
+                    <div key={session.id} className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h6 className="font-medium text-blue-900">{session.title}</h6>
+                          <div className="flex items-center gap-2 text-sm text-blue-700 mt-1">
+                            <span>🕐 {session.time}</span>
+                            <span>• {session.duration}</span>
+                          </div>
+                        </div>
+                        <button className="text-red-600 hover:text-red-700 text-sm">
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {getSessionsForDate(selectedDate).length === 0 && (
+                    <p className="text-gray-500 text-sm text-center py-4">
+                      No sessions scheduled for this day. Click on a time slot to add one.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        // Side Panel component
+        const SidePanel = ({ isOpen, onClose, topic, sessions, onAddSession }) => {
+          if (!isOpen || !topic) return null;
+          
+          return (
+            <>
+              {/* Backdrop */}
+              <div 
+                className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity"
+                onClick={onClose}
+              />
+              
+              {/* Side Panel */}
+              <div className={`
+                fixed top-0 right-0 h-full w-96 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out
+                ${isOpen ? 'translate-x-0' : 'translate-x-full'}
+              `}>
+                {/* Panel Header */}
+                <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-800">{topic.title}</h2>
+                    <p className="text-sm text-gray-600">Schedule your sessions</p>
+                  </div>
+                  <button
+                    onClick={onClose}
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-xl"
+                  >
+                    ×
+                  </button>
+                </div>
+                
+                {/* Panel Content */}
+                <div className="flex-1 overflow-y-auto">
+                  <DailyCalendar
+                    topic={topic}
+                    sessions={sessions}
+                    onAddSession={onAddSession}
+                  />
+                </div>
+              </div>
+            </>
+          );
+        };
+
+        // Product card component (no sessions functionality)
+        const ProductCard = ({ product, onRemove }) => (
+          <div className="bg-white border border-gray-300 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex items-center gap-2 flex-1">
+                <div className="w-8 h-8 rounded-full overflow-hidden bg-blue-100 flex items-center justify-center">
+                  <span className="text-blue-600 text-xs font-bold">🏢</span>
+                </div>
+                <span className="font-bold text-blue-600 text-sm leading-tight">{product.title}</span>
+              </div>
+              
+              {/* Remove button only for products */}
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline"
+                  size="small" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove();
+                  }}
+                  className="flex items-center gap-1 text-red-600 border-red-300 hover:bg-red-50 hover:border-red-400"
+                  title="Remove this product"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-red-600">
+                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Remove
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex gap-4 text-xs">
+              <div className="flex flex-col">
+                <span className="text-gray-600">Type</span>
+                <span className="text-gray-800">Cloud Product</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-gray-600">License</span>
+                <span className="text-gray-800">Enterprise</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-gray-600">Users</span>
+                <span className="text-gray-800">Unlimited</span>
+              </div>
+            </div>
+          </div>
+        );
+
+        // Topic card component
+        const TopicCard = ({ topic, onClick, onAddSessions, onRemove }) => (
+          <div className="bg-white border border-gray-300 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex items-center gap-2 flex-1">
+                <div className="w-8 h-8 rounded-full overflow-hidden">
+                  <img src={placeholderImages.topicIcon} alt="Topic icon" className="w-full h-full" />
+                </div>
+                <span className="font-bold text-blue-600 text-sm leading-tight">{topic.title}</span>
+              </div>
+              
+              {/* Action buttons on top right */}
+              <div className="flex gap-2">
+                <Button 
+                  size="small" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddSessions();
+                  }}
+                  className="flex items-center gap-1"
+                >
+                  <span>+</span>
+                  Add Sessions
+                </Button>
+                <Button 
+                  variant="outline"
+                  size="small" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove();
+                  }}
+                  className="flex items-center gap-1 text-red-600 border-red-300 hover:bg-red-50 hover:border-red-400"
+                  title="Remove this topic"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-red-600">
+                    <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Remove
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex gap-4 text-xs">
+              <div className="flex flex-col">
+                <span className="text-gray-600">Type</span>
+                <span className="text-gray-800">Workshop</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-gray-600">Duration</span>
+                <span className="text-gray-800">2 hours</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-gray-600">Sessions</span>
+                <span className="text-gray-800">0 scheduled</span>
+              </div>
+            </div>
+          </div>
+        );
+
+        // Main component
+        function EventCreationBasicInfo() {
+          const [currentStep, setCurrentStep] = useState(1); // 1: Products, 2: Subjects, 3: Budget
+          const [isPanelOpen, setIsPanelOpen] = useState(false);
+          const [selectedTopic, setSelectedTopic] = useState(null);
+          const [sessions, setSessions] = useState([]);
+          
+          // Step 1: Products data
+          const [addedProducts, setAddedProducts] = useState([]);
+          
+          // Step 2: Topics/Subjects data
+          const [addedTopics, setAddedTopics] = useState([]);
+          
+          // Step navigation
+          const goToNextStep = () => {
+            if (currentStep < 3) {
+              setCurrentStep(currentStep + 1);
+              setIsPanelOpen(false); // Close panel when navigating
+            }
+          };
+
+          const goToPreviousStep = () => {
+            if (currentStep > 1) {
+              setCurrentStep(currentStep - 1);
+              setIsPanelOpen(false); // Close panel when navigating
+            }
+          };
+
+          // Product handlers
+          const handleProductSelect = (productTitle) => {
+            const newProduct = {
+              id: Date.now(),
+              title: productTitle
+            };
+            setAddedProducts(prev => [...prev, newProduct]);
+          };
+
+          const handleRemoveProduct = (productId) => {
+            setAddedProducts(prev => prev.filter(product => product.id !== productId));
+          };
+
+          // Topic handlers
+          const handleTopicSelect = (topicTitle) => {
+            const newTopic = {
+              id: Date.now(),
+              title: topicTitle
+            };
+            setAddedTopics(prev => [...prev, newTopic]);
+          };
+
+          const handleAddSessions = (topic) => {
+            setSelectedTopic(topic);
+            setIsPanelOpen(true);
+          };
+
+          const handleRemoveTopic = (topicId) => {
+            setAddedTopics(prev => prev.filter(topic => topic.id !== topicId));
+            // Also remove all sessions for this topic
+            setSessions(prev => prev.filter(session => session.topicId !== topicId));
+            // Close panel if the removed topic was selected
+            if (selectedTopic && selectedTopic.id === topicId) {
+              setIsPanelOpen(false);
+              setSelectedTopic(null);
+            }
+          };
+          
+          const handleClosePanel = () => {
+            setIsPanelOpen(false);
+            setSelectedTopic(null);
+          };
+          
+          const handleAddSession = (date, time) => {
+            const newSession = {
+              id: Date.now().toString(),
+              topicId: selectedTopic.id,
+              date: date,
+              time: time,
+              duration: '1 hour',
+              title: selectedTopic.title + ' Session'
+            };
+            setSessions(prev => [...prev, newSession]);
+          };
+
+          // Calculate grid columns based on panel state
+          const gridCols = isPanelOpen ? 'grid-cols-2' : 'grid-cols-3';
+          const containerWidth = isPanelOpen ? 'mr-96' : '';
+
+          // Step configuration
+          const steps = [
+            { id: 1, title: 'Add Products', description: 'Select products for your event' },
+            { id: 2, title: 'Add Subjects', description: 'Choose topics and schedule sessions' },
+            { id: 3, title: 'Add Budget', description: 'Set budget and financial details' }
+          ];
+
+          const currentStepData = steps[currentStep - 1];
+          const currentItems = currentStep === 1 ? addedProducts : currentStep === 2 ? addedTopics : [];
+          const currentItemType = currentStep === 1 ? 'products' : currentStep === 2 ? 'subjects' : 'budget items';
+          
+          return (
+            <div className="bg-gray-100 min-h-screen flex flex-col">
+              {/* Global Header */}
+              <header className="bg-white h-16 flex items-center justify-between px-3 shadow-sm">
+                <div className="w-48 px-1">
+                  <img src={placeholderImages.logo} alt="Logo" className="h-10" />
+                </div>
+                
+                <div className="flex-1 max-w-md mx-4">
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    className="w-full h-8 px-3 border border-gray-500 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                
+                <div className="flex items-center gap-4">
+                  <div className="w-8 h-8 rounded-full overflow-hidden">
+                    <img src={placeholderImages.avatar} alt="User avatar" className="w-full h-full" />
+                  </div>
+                </div>
+              </header>
+              
+              {/* Global Navigation */}
+              <nav className="bg-white border-b border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between pr-6">
+                  <div className="flex items-center">
+                    <div className="px-4 py-2">
+                      <span className="text-xl font-medium text-blue-900">Home</span>
+                    </div>
+                    
+                    <div className="flex">
+                      <div className="px-3 py-2 border-b-2 border-transparent">
+                        <span className="text-sm font-semibold text-blue-900">Home</span>
+                      </div>
+                      <div className="px-3 py-2 border-b-2 border-transparent">
+                        <span className="text-sm font-semibold text-blue-900">Event</span>
+                      </div>
+                      <div className="px-3 py-2 border-b-2 border-blue-600">
+                        <span className="text-sm font-semibold text-blue-600">Create Event</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button className="p-2 rounded-full hover:bg-gray-100">
+                    ⚙️
+                  </button>
+                </div>
+              </nav>
+              
+              {/* Page Content */}
+              <main className={`flex-1 p-4 transition-width ${containerWidth} flex flex-col`}>
+                <div className="bg-white rounded-3xl shadow-lg max-w-full flex-1 flex flex-col">
+                  {/* Modal Header */}
+                  <div className="p-4 border-b border-gray-200 rounded-t-3xl">
+                    <h1 className="text-xl font-medium text-blue-900 text-center">New Event - {currentStepData.title}</h1>
+                  </div>
+                  
+                  {/* Modal Body */}
+                  <div className="p-6 flex-1">
+                    {/* Search Section */}
+                    {(currentStep === 1 || currentStep === 2) && (
+                      <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden mb-6">
+                        <div className="flex">
+                          {/* Left side - Content */}
+                          <div className="flex-1 p-6">
+                            <h2 className="text-2xl font-medium text-blue-900 mb-2">{currentStepData.title}</h2>
+                            <p className="text-sm text-blue-900 mb-4">{currentStepData.description}</p>
+                            
+                            <div className="flex gap-3 items-center">
+                              <div className="flex-1 max-w-md">
+                                <SearchWithSuggestions 
+                                  onItemSelect={currentStep === 1 ? handleProductSelect : handleTopicSelect}
+                                  searchType={currentStep === 1 ? 'products' : 'topics'}
+                                />
+                              </div>
+                              
+                              <Button variant="outline">
+                                🔍 Advanced Search
+                              </Button>
+                            </div>
+                          </div>
+                          
+                          {/* Right side - Yellow Illustration */}
+                          <div className="w-80 bg-gradient-to-br from-yellow-200 via-yellow-300 to-orange-200 relative overflow-hidden">
+                            {/* Mountain/landscape illustration */}
+                            <div className="absolute inset-0 opacity-30">
+                              <svg width="100%" height="100%" viewBox="0 0 320 134" fill="none" className="h-full w-full">
+                                {/* Background mountains */}
+                                <path d="M0 134L60 80L120 100L180 60L240 90L320 40V134H0Z" fill="#FED7AA" opacity="0.6"/>
+                                <path d="M0 134L80 90L140 110L200 70L260 100L320 50V134H0Z" fill="#FDBA74" opacity="0.8"/>
+                                
+                                {/* Foreground elements */}
+                                <circle cx="250" cy="30" r="15" fill="#FEF3C7" opacity="0.8"/>
+                                <path d="M40 120L60 100L80 110L100 90L120 100L140 85L160 95V134H40Z" fill="#F59E0B" opacity="0.4"/>
+                                
+                                {/* Trees/vegetation */}
+                                <circle cx="100" cy="100" r="8" fill="#65A30D" opacity="0.6"/>
+                                <circle cx="200" cy="80" r="6" fill="#65A30D" opacity="0.5"/>
+                                <circle cx="280" cy="90" r="10" fill="#65A30D" opacity="0.4"/>
+                              </svg>
+                            </div>
+                            
+                            {/* Decorative elements */}
+                            <div className="absolute top-4 right-4 w-12 h-12 bg-white bg-opacity-20 rounded-full"></div>
+                            <div className="absolute bottom-6 right-8 w-8 h-8 bg-white bg-opacity-15 rounded-full"></div>
+                            <div className="absolute top-12 right-16 w-6 h-6 bg-white bg-opacity-25 rounded-full"></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Budget Step Content */}
+                    {currentStep === 3 && (
+                      <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden mb-6">
+                        <div className="flex">
+                          {/* Left side - Budget Form */}
+                          <div className="flex-1 p-6">
+                            <h2 className="text-2xl font-medium text-blue-900 mb-2">Add Budget</h2>
+                            <p className="text-sm text-blue-900 mb-6">Set your event budget and financial details</p>
+                            
+                            <div className="space-y-6">
+                              {/* Total Budget */}
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Total Event Budget</label>
+                                <div className="relative">
+                                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                  <input
+                                    type="number"
+                                    placeholder="0.00"
+                                    className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Budget Categories */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Venue & Facilities</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Catering & Meals</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Speaker Fees</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Marketing & Promotion</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Technology & Equipment</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-2">Miscellaneous</label>
+                                  <div className="relative">
+                                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                                    <input
+                                      type="number"
+                                      placeholder="0.00"
+                                      className="w-full h-10 pl-8 pr-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Currency Selection */}
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Currency</label>
+                                <select className="w-full h-10 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                  <option value="USD">USD - US Dollar</option>
+                                  <option value="EUR">EUR - Euro</option>
+                                  <option value="GBP">GBP - British Pound</option>
+                                  <option value="CAD">CAD - Canadian Dollar</option>
+                                  <option value="AUD">AUD - Australian Dollar</option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Right side - Budget Summary */}
+                          <div className="w-80 bg-gradient-to-br from-green-100 via-green-200 to-emerald-200 p-6">
+                            <h3 className="text-lg font-semibold text-green-900 mb-4">Budget Summary</h3>
+                            
+                            <div className="space-y-3">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Venue & Facilities</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Catering & Meals</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Speaker Fees</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Marketing</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Technology</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-green-800">Miscellaneous</span>
+                                <span className="font-medium text-green-900">$0.00</span>
+                              </div>
+                              
+                              <div className="border-t border-green-300 pt-3 mt-4">
+                                <div className="flex justify-between">
+                                  <span className="font-semibold text-green-900">Total Budget</span>
+                                  <span className="font-bold text-green-900 text-lg">$0.00</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Budget Tips */}
+                            <div className="mt-6 p-3 bg-white bg-opacity-50 rounded-lg">
+                              <h4 className="font-medium text-green-900 mb-2">💡 Budget Tips</h4>
+                              <ul className="text-xs text-green-800 space-y-1">
+                                <li>• Reserve 10-15% for unexpected costs</li>
+                                <li>• Consider seasonal pricing variations</li>
+                                <li>• Get multiple vendor quotes</li>
+                                <li>• Track expenses throughout planning</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Added Items Section */}
+                    {(currentStep === 1 || currentStep === 2) && (
+                      <div>
+                        <p className="text-sm text-gray-600 mb-4">Added {currentItemType} ({currentItems.length}):</p>
+                        
+                        {currentItems.length === 0 ? (
+                          // Empty State
+                          <div className="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                            <div className="flex flex-col items-center">
+                              <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                                {currentStep === 1 ? (
+                                  <span className="text-2xl text-gray-400">🏢</span>
+                                ) : (
+                                  <span className="text-2xl text-gray-400">📚</span>
+                                )}
+                              </div>
+                              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                                No {currentStep === 1 ? 'products' : 'subjects'} added yet
+                              </h3>
+                              <p className="text-gray-500 text-sm mb-4 max-w-md">
+                                {currentStep === 1 
+                                  ? 'Start by searching for Salesforce products you want to include in your event. Use the search bar above to find and add products.'
+                                  : 'Start by searching for topics and subjects for your event. Use the search bar above to find and add subjects, then schedule sessions for each.'
+                                }
+                              </p>
+                              <div className="flex items-center gap-2 text-blue-600 text-sm">
+                                <span>👆</span>
+                                <span>Use the search bar above to get started</span>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          // Items Grid
+                          <div className={`grid ${gridCols} gap-4 transition-all duration-300`}>
+                            {currentStep === 1 && addedProducts.map(product => (
+                              <ProductCard 
+                                key={product.id}
+                                product={product}
+                                onRemove={() => handleRemoveProduct(product.id)}
+                              />
+                            ))}
+                            {currentStep === 2 && addedTopics.map(topic => (
+                              <TopicCard 
+                                key={topic.id}
+                                topic={topic}
+                                onAddSessions={() => handleAddSessions(topic)}
+                                onRemove={() => handleRemoveTopic(topic.id)}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Modal Footer - Now at bottom */}
+                  <div className="h-16 border-t border-gray-200 rounded-b-3xl px-6 py-4 mt-auto">
+                    <div className="flex items-center justify-between h-full">
+                      <Button 
+                        variant="outline" 
+                        onClick={goToPreviousStep}
+                        disabled={currentStep === 1}
+                        className={currentStep === 1 ? 'opacity-50 cursor-not-allowed' : ''}
+                      >
+                        Previous
+                      </Button>
+                      
+                      <div className="flex-1 px-8">
+                        <div className="flex items-center justify-center gap-2">
+                          {steps.map((step, index) => (
+                            <React.Fragment key={step.id}>
+                              <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                                step.id <= currentStep ? 'bg-blue-600' : 'bg-gray-300'
+                              }`}>
+                                {step.id < currentStep && (
+                                  <svg width="12" height="12" viewBox="0 0 16 16" fill="white">
+                                    <path d="M3 8L6 11L13 4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                  </svg>
+                                )}
+                              </div>
+                              {index < steps.length - 1 && (
+                                <div className={`h-0.5 w-12 ${
+                                  step.id < currentStep ? 'bg-blue-600' : 'bg-gray-300'
+                                }`}></div>
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button variant="outline">Cancel</Button>
+                        <Button 
+                          variant="primary" 
+                          onClick={goToNextStep}
+                          disabled={currentStep === 3}
+                        >
+                          {currentStep === 3 ? 'Finish' : 'Save and Next'}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </main>
+              
+              {/* Side Panel */}
+              <SidePanel
+                isOpen={isPanelOpen}
+                onClose={handleClosePanel}
+                topic={selectedTopic}
+                sessions={sessions}
+                onAddSession={handleAddSession}
+              />
+            </div>
+          );
+        }
+
+        // Render the component
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<EventCreationBasicInfo />);
+    </script>
+</body>
+</html>

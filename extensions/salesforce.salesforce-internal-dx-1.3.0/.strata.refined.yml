@@ -1,0 +1,38 @@
+global:
+  email-reply-to: codegenie@salesforce.com
+  log-level: debug
+  production-branches:
+    - main
+    - beta
+  scheduled-build-compliance-required: false
+stages:
+  precheck:
+    - work-item-and-reviewer:
+        required: false
+  build:
+    - npm-setup: {}
+    - step:
+        name: build-package
+        image: docker.repo.local.sfdc.net/sfci/docker-images/sfdc_rhel9_nodejs18/sfdc_rhel9_nodejs18_build
+        environment:
+          - name: NPM_CONFIG_LOGS_DIR
+            value: /cix/tmp/dx-plugin/npm/logs
+          - name: NPM_CONFIG_CACHE
+            value: /cix/tmp/dx-plugin/npm/cache
+        commands:
+          - NEXUS_BASE_URL=https://nexus-proxy.repo.local.sfdc.net/nexus/content sfdc_npm_setup
+          - npm config set logs-dir=.
+          - cp -rf .npmrc /root/.npmrc
+          - npm install
+          - npm ci
+          - npm run package
+          - npm run test
+  publish:
+    - npm-semantic-release
+    - blob-publish:
+        artifactory:
+          version: plugin
+          directories:
+            - path: ./dist
+          extensions:
+            - zip

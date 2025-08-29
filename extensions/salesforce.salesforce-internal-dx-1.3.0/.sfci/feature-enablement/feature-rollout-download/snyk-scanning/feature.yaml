@@ -1,0 +1,39 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: false
+list:
+  - horizon/ial-orca-pipelines:
+       purpose: 'Unit-test-only pipeline. Does not produce any artifacts.'
+  - horizon-uip-dev/ial-orca-pipelines:
+       purpose: 'Unit-test-only pipeline. Does not produce any artifacts.'
+  - services/sfdc-bazel:
+       purpose: 'multi-team monorepo for Java. We have migrated to Renovate.'
+  - services/go-sfdc-bazel:
+       purpose: 'multi-team monorepo for Golang. We have migrated to Renovate.'
+  - sfci/dockerfile-image-updater-parent-subcommand:
+       purpose: 'SFCI DFIU job not requires snyk scan'
+  - sfci/dockerfile-image-updater-all-subcommand:
+       purpose: 'SFCI DFIU job not requires snyk scan'
+  - phi/makana-platform:
+       purpose: 'This repo is a clone of https://github.com/SalesforceFoundation/makana-platform which already has Snyk PRs applied to it'
+  - email-infrastructure/mta-proxy-fedx:
+       purpose: 'SNYK scans fail on Spinnaker json files, disabling this for our FEDX repository'
+  - embeddedService/FieldService-Android:
+       purpose: 'Snyk is not helpful for our Android Builds, disabling it will reduce our CI build times as discussed in https://salesforce-internal.slack.com/archives/CG2A365BK/p1684258204345509'
+  - amg/artifact-metadata-governance:
+       purpose: 'Snyk Update Status is getting stuck blocking builds: https://gus.lightning.force.com/lightning/r/ADM_Work__c/a07EE00001MPzpvYAD/view'
+  - hyper-db-emu/hyper-db:
+       purpose: 'We run our own CI job for Snyk using their CLI which has support for C++, our primary programming language. The Github plugin does not support C++ dependencies'
+  - LCT/(.*):
+      purpose: "Onboarded to Renovate Enterprise"
+  - es-platform-ai/lwc-agent:
+      purpose: "Onboarded to Renovate Enterprise"
+  - dci/sfci-p2p:
+      purpose: "To be replaced by Security Compliance check"
+  - embeddedService/FieldService-Core:
+      purpose: 'Snyk is not helpful for our C++ Builds, disabling it will reduce our CI build times as discussed in https://salesforce-internal.slack.com/archives/CG2A365BK/p1684258204345509'
+  - fkp/eks-integrations-argo-workflows:
+      purpose: 'multi-team helm charts repo, does not require snyk scan'
+  - services/shared-repo-base-image:
+      purpose: 'This check emits error: Could not detect supported target files in /cix/src. Please see our documentation for supported languages and target files: https://snyk.co/udVgQ and make sure you are in the right directory.'
+  - searchdev/lucene-solr:
+      purpose: "We disable the code checks of the repo since we are transitioning to another one"

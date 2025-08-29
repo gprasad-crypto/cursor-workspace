@@ -1,0 +1,44 @@
+{
+    "description": "Schema for Strata Falcon migration feature",
+    "type": "object",
+    "properties": {
+        "disableGlobally": {
+            "type": "boolean"
+        },
+        "list": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "description": "Individual entry for each org/repo with allowed environments to run build in.",
+                "type": "object",
+                "additionalProperties": false,
+                "patternProperties": {
+                    "^(.*)/(.*)$": {
+                        "anyOf": [
+                            { 
+                                "type": "null" 
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "buildEnvName": {
+                                        "enum": [
+                                            "ANY",
+                                            "PRD-CANARY",
+                                            "PRD-PROD",
+                                            "FALCON-AST",
+                                            "FALCON-BND-S",
+                                            "GEC-FALCON-AST",
+                                            "GEC-FALCON-BND-S"
+                                        ]
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "additionalProperties": false
+    }
+}

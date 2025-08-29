@@ -1,0 +1,1 @@
+This feature is used to enable the stampy-p3 public signing through managed step.

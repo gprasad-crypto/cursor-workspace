@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+
+/**
+ * Script to check VSIX size and report potential issues
+ * Can be run after building a VSIX to analyze what's inside
+ */
+
+// Configuration
+const MAX_ACCEPTABLE_SIZE_MB = 10; // Max acceptable size in MB
+const VERBOSE = process.argv.includes('--verbose');
+const VSIX_DIR = path.join(__dirname, '..', 'dist');
+
+// Utility functions
+function formatBytes(bytes, decimals = 2) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+}
+
+function findVsixFiles() {
+  return fs.readdirSync(VSIX_DIR)
+    .filter(file => file.endsWith('.vsix'))
+    .map(file => path.join(VSIX_DIR, file));
+}
+
+function getVsixSize(filePath) {
+  const stats = fs.statSync(filePath);
+  return stats.size;
+}
+
+function analyzeVsixContents(filePath) {
+  const tempDir = path.join(__dirname, '..', 'temp_vsix_analysis');
+  
+  // Create temp directory if it doesn't exist
+  if (!fs.existsSync(tempDir)) {
+    fs.mkdirSync(tempDir, { recursive: true });
+  }
+  
+  // Extract VSIX (which is a zip file)
+  console.log(`\nExtracting ${path.basename(filePath)} for analysis...`);
+  execSync(`unzip -q "${filePath}" -d "${tempDir}"`);
+  
+  // Analyze extension directory
+  console.log(`\nAnalyzing contents:`);
+  
+  // Check if extension directory exists in the extracted content
+  const extensionDir = path.join(tempDir, 'extension');
+  if (fs.existsSync(extensionDir)) {
+    // Get size of main components
+    const dirStats = {};
+    let totalSize = 0;
+    
+    try {
+      // Use du command to get directory sizes
+      const duOutput = execSync(`du -sk ${extensionDir}/*`, { encoding: 'utf8' });
+      
+      duOutput.split('\n').filter(Boolean).forEach(line => {
+        const [size, dirPath] = line.split('\t');
+        const dirName = path.basename(dirPath);
+        const sizeInBytes = parseInt(size) * 1024; // Convert KB to bytes
+        dirStats[dirName] = sizeInBytes;
+        totalSize += sizeInBytes;
+      });
+      
+      // Sort by size (largest first) and display
+      const sortedDirs = Object.entries(dirStats)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, size]) => ({ 
+          name, 
+          size,
+          percentage: ((size / totalSize) * 100).toFixed(1) + '%'
+        }));
+      
+      console.log('\nLargest directories/files:');
+      sortedDirs.forEach(({ name, size, percentage }) => {
+        console.log(`- ${name}: ${formatBytes(size)} (${percentage})`);
+      });
+      
+      // If node_modules is included, this is a big problem
+      if (dirStats['node_modules']) {
+        console.log('\n⚠️ WARNING: node_modules directory found in the VSIX package!');
+        console.log('This is likely the cause of the large file size.');
+        console.log('Make sure your .vscodeignore file is correctly configured.');
+      }
+    } catch (error) {
+      console.error(`Error analyzing directory sizes: ${error.message}`);
+    }
+  } else {
+    console.log('Could not find extension directory in the VSIX package');
+  }
+  
+  // Cleanup
+  try {
+    execSync(`rm -rf "${tempDir}"`);
+  } catch (error) {
+    console.error(`Error cleaning up temp directory: ${error.message}`);
+  }
+}
+
+// Main function
+function main() {
+  console.log('VSIX Size Checker');
+  console.log('----------------');
+  
+  const vsixFiles = findVsixFiles();
+  
+  if (vsixFiles.length === 0) {
+    console.log('No VSIX files found in the dist directory.');
+    return;
+  }
+  
+  vsixFiles.forEach(file => {
+    const fileName = path.basename(file);
+    const sizeInBytes = getVsixSize(file);
+    const sizeInMB = sizeInBytes / (1024 * 1024);
+    
+    console.log(`\nFile: ${fileName}`);
+    console.log(`Size: ${formatBytes(sizeInBytes)} (${sizeInMB.toFixed(2)} MB)`);
+    
+    if (sizeInMB > MAX_ACCEPTABLE_SIZE_MB) {
+      console.log(`⚠️ WARNING: VSIX size exceeds ${MAX_ACCEPTABLE_SIZE_MB} MB`);
+      
+      if (VERBOSE) {
+        analyzeVsixContents(file);
+      } else {
+        console.log('Run with --verbose to analyze package contents');
+      }
+    } else {
+      console.log('✓ Size is within acceptable limits');
+    }
+  });
+}
+
+main(); 

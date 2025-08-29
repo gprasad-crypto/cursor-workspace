@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Compliance Rules - Self-Service Configuration</title>
+    <link rel="stylesheet" href="https://unpkg.com/@salesforce-ux/design-system@2.24.2/assets/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        .slds-scope {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+        }
+        
+        .welcome-section {
+            background: linear-gradient(135deg, #1589ee 0%, #0176d3 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .quick-start-card {
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .quick-start-card:hover {
+            border-color: #1589ee;
+            box-shadow: 0 4px 12px rgba(21, 137, 238, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .quick-start-card.selected {
+            border-color: #1589ee;
+            background: #f3f9ff;
+        }
+        
+        .template-showcase {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .rule-preview {
+            background: #e8f4fd;
+            border-left: 4px solid #1589ee;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .step-by-step {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .step-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .step-content {
+            padding: 1.5rem;
+            display: none;
+            background: #fafafa;
+        }
+        
+        .step-content.active {
+            display: block !important;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 500px;
+                padding-top: 1.5rem;
+                padding-bottom: 1.5rem;
+            }
+        }
+        
+        .step-number {
+            background: #1589ee;
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+        
+        .field-builder {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            background: #fafafa;
+        }
+        
+        .sentence-builder {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+        
+        .sentence-part {
+            display: inline-block;
+            margin: 0 0.25rem;
+            vertical-align: top;
+        }
+        
+        .sentence-input {
+            display: inline-block;
+            min-width: 120px;
+            border: none;
+            border-bottom: 2px solid #1589ee;
+            background: transparent;
+            font-size: inherit;
+            font-weight: 600;
+            color: #1589ee;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .sentence-select {
+            display: inline-block;
+            min-width: 100px;
+            border: none;
+            border-bottom: 2px solid #1589ee;
+            background: transparent;
+            font-size: inherit;
+            font-weight: 600;
+            color: #1589ee;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .help-bubble {
+            background: #f3f9ff;
+            border: 1px solid #1589ee;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+        }
+        
+        .example-rules {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .progress-tracker {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .entity-icon {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        
+        .success-checkmark {
+            color: #04844b;
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+        
+        .warning-icon {
+            color: #fe9339;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="slds-scope">
+        <!-- Header -->
+        <div class="slds-page-header slds-page-header_record-home">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <span class="slds-icon_container" style="background-color: #1589ee; width: 3rem; height: 3rem; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                <span style="color: white; font-size: 1.5rem; font-weight: bold;">✓</span>
+                            </span>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span class="slds-page-header__title slds-truncate">Business Compliance Rules</span>
+                                    </h1>
+                                </div>
+                                <p class="slds-page-header__name-meta">Create and manage business policies without IT help</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-container_fluid slds-p-around_medium">
+            
+            <!-- Welcome Section -->
+            <div id="welcomeSection" class="welcome-section fade-in">
+                <h2 class="slds-text-heading_large slds-m-bottom_medium">Welcome to Self-Service Compliance</h2>
+                <p class="slds-text-body_regular slds-m-bottom_large" style="font-size: 1.1rem; opacity: 0.9;">
+                    Set up business rules quickly and easily. No technical knowledge required - just tell us what should happen in plain English.
+                </p>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚡</div>
+                            <h3 style="color: white; margin-bottom: 0.5rem;">Quick Setup</h3>
+                            <p style="opacity: 0.8;">Most rules take under 2 minutes</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎯</div>
+                            <h3 style="color: white; margin-bottom: 0.5rem;">No IT Required</h3>
+                            <p style="opacity: 0.8;">Business admins can do it themselves</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div style="text-align: center; padding: 1rem;">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
+                            <h3 style="color: white; margin-bottom: 0.5rem;">Ready Templates</h3>
+                            <p style="opacity: 0.8;">Common rules pre-built for you</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="slds-button slds-button_neutral" id="getStartedBtn" style="background: white; color: #1589ee; font-weight: bold; margin-top: 1.5rem; padding: 0.75rem 2rem;">
+                    Get Started Now →
+                </button>
+            </div>
+
+            <!-- Quick Start Options -->
+            <div id="quickStartSection" class="hidden fade-in">
+                <div class="progress-tracker">
+                    <div class="slds-text-heading_small slds-m-bottom_small">Step 1 of 3: Choose What You Want to Set Rules For</div>
+                    <div class="slds-progress-bar slds-progress-bar_small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33">
+                        <span class="slds-progress-bar__value" style="width: 33%"></span>
+                    </div>
+                </div>
+
+                <h2 class="slds-text-heading_medium slds-m-bottom_medium">What do you want to create rules for?</h2>
+                <p class="slds-text-color_weak slds-m-bottom_large">Choose the business area where you want to ensure compliance and data quality.</p>
+                
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="quick-start-card" data-entity="events">
+                            <div class="entity-icon" style="background-color: #1589ee;">📅</div>
+                            <h3 class="slds-text-heading_small slds-text-align_center slds-m-bottom_small">Events & Speaking</h3>
+                            <p class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_medium">
+                                Conferences, webinars, expert sessions, and speaking engagements
+                            </p>
+                            <div class="example-rules">
+                                <div class="slds-text-body_small" style="font-weight: 600; margin-bottom: 0.5rem;">Example rules:</div>
+                                <ul class="slds-text-body_small" style="list-style: none; padding: 0;">
+                                    <li>• Expert subject must match event topic</li>
+                                    <li>• Event date must be in the future</li>
+                                    <li>• Budget approval required over $5,000</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="quick-start-card" data-entity="budgets">
+                            <div class="entity-icon" style="background-color: #04844b;">💰</div>
+                            <h3 class="slds-text-heading_small slds-text-align_center slds-m-bottom_small">Budget & Finance</h3>
+                            <p class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_medium">
+                                Budget planning, expense management, and financial approvals
+                            </p>
+                            <div class="example-rules">
+                                <div class="slds-text-body_small" style="font-weight: 600; margin-bottom: 0.5rem;">Example rules:</div>
+                                <ul class="slds-text-body_small" style="list-style: none; padding: 0;">
+                                    <li>• Actual cost cannot exceed planned budget</li>
+                                    <li>• Manager approval needed over threshold</li>
+                                    <li>• Budget owner must be assigned</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <div class="quick-start-card" data-entity="plans">
+                            <div class="entity-icon" style="background-color: #e07934;">📊</div>
+                            <h3 class="slds-text-heading_small slds-text-align_center slds-m-bottom_small">Strategic Planning</h3>
+                            <p class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_medium">
+                                Strategic plans, operational planning, and goal tracking
+                            </p>
+                            <div class="example-rules">
+                                <div class="slds-text-body_small" style="font-weight: 600; margin-bottom: 0.5rem;">Example rules:</div>
+                                <ul class="slds-text-body_small" style="list-style: none; padding: 0;">
+                                    <li>• End date must be after start date</li>
+                                    <li>• Priority level must be set</li>
+                                    <li>• Owner assignment is required</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Selection -->
+            <div id="templateSection" class="hidden fade-in">
+                <div class="progress-tracker">
+                    <div class="slds-text-heading_small slds-m-bottom_small">Step 2 of 3: Choose Your Starting Point</div>
+                    <div class="slds-progress-bar slds-progress-bar_small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66">
+                        <span class="slds-progress-bar__value" style="width: 66%"></span>
+                    </div>
+                </div>
+
+                <h2 class="slds-text-heading_medium slds-m-bottom_small">How would you like to create rules for <span id="selectedEntityName" style="color: #1589ee;"></span>?</h2>
+                <p class="slds-text-color_weak slds-m-bottom_large">We recommend starting with our pre-built templates - they cover 90% of common business needs.</p>
+                
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="template-showcase">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium" style="color: #04844b;">
+                                <span class="success-checkmark">✓</span>
+                                Recommended: Use Pre-Built Templates
+                            </h3>
+                            <p class="slds-text-body_small slds-m-bottom_medium">Start with proven rules that most businesses need. You can customize them later.</p>
+                            
+                            <div id="templatePreview" class="slds-m-bottom_medium">
+                                <!-- Dynamic template content -->
+                            </div>
+                            
+                            <button class="slds-button slds-button_brand slds-size_1-of-1" id="useTemplateBtn">
+                                Use These Templates →
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="template-showcase" style="border: 1px dashed #e5e5e5;">
+                            <h3 class="slds-text-heading_small slds-m-bottom_medium" style="color: #706e6b;">
+                                <span class="warning-icon">⚠</span>
+                                Advanced: Build From Scratch
+                            </h3>
+                            <p class="slds-text-body_small slds-m-bottom_medium">Create completely custom rules. This takes longer but gives you full control.</p>
+                            
+                            <div class="help-bubble">
+                                <div class="slds-text-body_small">
+                                    <strong>When to choose this:</strong>
+                                    <ul style="margin: 0.5rem 0; padding-left: 1rem;">
+                                        <li>You have very specific business requirements</li>
+                                        <li>Your processes are unique to your industry</li>
+                                        <li>You want to start completely fresh</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <button class="slds-button slds-button_neutral slds-size_1-of-1" id="buildFromScratchBtn">
+                                Build From Scratch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rule Builder -->
+            <div id="ruleBuilderSection" class="hidden fade-in">
+                <div class="progress-tracker">
+                    <div class="slds-text-heading_small slds-m-bottom_small">Step 3 of 3: Create Your Rules</div>
+                    <div class="slds-progress-bar slds-progress-bar_small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <span class="slds-progress-bar__value" style="width: 100%"></span>
+                    </div>
+                </div>
+
+                <h2 class="slds-text-heading_medium slds-m-bottom_small">Let's create your business rules</h2>
+                <p class="slds-text-color_weak slds-m-bottom_large">Fill in the blanks to create rules in plain English. We'll handle the technical details.</p>
+
+                <!-- Step-by-step rule creation -->
+                <div class="step-by-step">
+                    <div class="step-header" data-step="1">
+                        <div class="step-number">1</div>
+                        <div>
+                            <h3 class="slds-text-heading_small">Choose what type of rule you want</h3>
+                            <p class="slds-text-body_small slds-text-color_weak">Select the kind of business logic you need</p>
+                        </div>
+                        <div style="margin-left: auto;">
+                            <span class="slds-icon_container" style="transform: rotate(0deg); transition: transform 0.3s;">
+                                ▼
+                            </span>
+                        </div>
+                    </div>
+                    <div class="step-content" id="step1Content">
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <div class="quick-start-card" data-rule-type="validation" style="margin: 0.5rem 0;">
+                                    <h4 class="slds-text-heading_small slds-m-bottom_small">Check a Single Field</h4>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                                        Make sure one piece of information meets your requirements
+                                    </p>
+                                    <div class="rule-preview">
+                                        <div class="slds-text-body_small">Example: "The <strong>Event Date</strong> must be <strong>in the future</strong>"</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <div class="quick-start-card" data-rule-type="comparison" style="margin: 0.5rem 0;">
+                                    <h4 class="slds-text-heading_small slds-m-bottom_small">Compare Two Fields</h4>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                                        Ensure two pieces of information are consistent with each other
+                                    </p>
+                                    <div class="rule-preview">
+                                        <div class="slds-text-body_small">Example: "The <strong>Expert Subject</strong> must <strong>match</strong> the <strong>Event Subject</strong>"</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-by-step">
+                    <div class="step-header" data-step="2">
+                        <div class="step-number">2</div>
+                        <div>
+                            <h3 class="slds-text-heading_small">Build your rule in plain English</h3>
+                            <p class="slds-text-body_small slds-text-color_weak">Just fill in the blanks - no technical knowledge needed</p>
+                        </div>
+                        <div style="margin-left: auto;">
+                            <span class="slds-icon_container" style="transform: rotate(0deg); transition: transform 0.3s;">
+                                ▼
+                            </span>
+                        </div>
+                    </div>
+                    <div class="step-content" id="step2Content">
+                        <div class="field-builder">
+                            <div id="validationBuilder" class="hidden">
+                                <h4 class="slds-text-heading_small slds-m-bottom_medium">Create a Field Validation Rule</h4>
+                                <div class="sentence-builder" style="background: white; padding: 1rem; border-radius: 4px; margin: 1rem 0;">
+                                    <div class="sentence-part">The</div>
+                                    <select class="sentence-select" id="fieldSelect" style="border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                        <option value="">choose field...</option>
+                                    </select>
+                                    <div class="sentence-part">must be</div>
+                                    <select class="sentence-select" id="operatorSelect" style="border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                        <option value="">choose condition...</option>
+                                    </select>
+                                    <input type="text" class="sentence-input" id="valueInput" placeholder="enter value..." style="display: none; border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                    <div class="sentence-part">.</div>
+                                </div>
+                                <div class="help-bubble">
+                                    <div class="slds-text-body_small">
+                                        <strong>💡 Tip:</strong> Choose the field you want to check, then select what condition it should meet.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="comparisonBuilder" class="hidden">
+                                <h4 class="slds-text-heading_small slds-m-bottom_medium">Create a Field Comparison Rule</h4>
+                                <div class="sentence-builder" style="background: white; padding: 1rem; border-radius: 4px; margin: 1rem 0;">
+                                    <div class="sentence-part">The</div>
+                                    <select class="sentence-select" id="field1Select" style="border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                        <option value="">first field...</option>
+                                    </select>
+                                    <div class="sentence-part">must</div>
+                                    <select class="sentence-select" id="comparisonOperatorSelect" style="border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                        <option value="">choose relationship...</option>
+                                        <option value="equal">be the same as</option>
+                                        <option value="not_equal">be different from</option>
+                                        <option value="greater">be greater than</option>
+                                        <option value="less">be less than</option>
+                                        <option value="after">be after</option>
+                                        <option value="before">be before</option>
+                                    </select>
+                                    <div class="sentence-part">the</div>
+                                    <select class="sentence-select" id="field2Select" style="border: 1px solid #ddd; padding: 0.5rem; margin: 0 0.25rem;">
+                                        <option value="">second field...</option>
+                                    </select>
+                                    <div class="sentence-part">.</div>
+                                </div>
+                                <div class="help-bubble">
+                                    <div class="slds-text-body_small">
+                                        <strong>💡 Tip:</strong> This ensures two pieces of information are consistent with each other.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-by-step">
+                    <div class="step-header" data-step="3">
+                        <div class="step-number">3</div>
+                        <div>
+                            <h3 class="slds-text-heading_small">Write the error message</h3>
+                            <p class="slds-text-body_small slds-text-color_weak">What should users see when this rule is broken?</p>
+                        </div>
+                        <div style="margin-left: auto;">
+                            <span class="slds-icon_container" style="transform: rotate(0deg); transition: transform 0.3s;">
+                                ▼
+                            </span>
+                        </div>
+                    </div>
+                    <div class="step-content" id="step3Content">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="errorMessage">
+                                Error Message <span style="color: #e07934;">*</span>
+                            </label>
+                            <div class="slds-form-element__control">
+                                <textarea class="slds-textarea" id="errorMessage" rows="3" 
+                                    placeholder="Write a helpful message that explains what went wrong and how to fix it..."></textarea>
+                            </div>
+                            <div class="slds-form-element__help">
+                                Make this message clear and actionable. Users should understand exactly what they need to change.
+                            </div>
+                        </div>
+                        
+                        <div class="help-bubble slds-m-top_medium">
+                            <div class="slds-text-body_small">
+                                <strong>Good example:</strong> "The expert's area of expertise must match the event topic to ensure we have the right speaker for our audience."
+                                <br><br>
+                                <strong>Poor example:</strong> "Validation failed."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rule Preview and Actions -->
+                <div class="rule-preview" id="rulePreview" style="display: none;">
+                    <h4 class="slds-text-heading_small slds-m-bottom_small">Your Rule Preview</h4>
+                    <div id="rulePreviewText" class="slds-text-body_regular" style="font-weight: 600; margin-bottom: 1rem;"></div>
+                    <div id="errorPreviewText" class="slds-text-body_small" style="color: #706e6b;"></div>
+                </div>
+
+                <div class="slds-grid slds-gutters slds-m-top_large">
+                    <div class="slds-col slds-size_1-of-2">
+                        <button class="slds-button slds-button_neutral slds-size_1-of-1" id="backBtn">
+                            ← Back to Choose Type
+                        </button>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <button class="slds-button slds-button_brand slds-size_1-of-1" id="saveRuleBtn" disabled>
+                            Save This Rule
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Page -->
+            <div id="successSection" class="hidden fade-in">
+                <div class="welcome-section" style="background: linear-gradient(135deg, #04844b 0%, #027e46 100%);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                    <h2 class="slds-text-heading_large slds-m-bottom_medium">Your rule has been created!</h2>
+                    <p class="slds-text-body_regular slds-m-bottom_large" style="font-size: 1.1rem; opacity: 0.9;">
+                        It's now active and will help ensure data quality and compliance.
+                    </p>
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <button class="slds-button slds-button_neutral" id="createAnotherBtn" style="background: white; color: #04844b; font-weight: bold; margin: 0.5rem;">
+                                Create Another Rule
+                            </button>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <button class="slds-button slds-button_neutral" id="viewAllRulesBtn" style="background: white; color: #04844b; font-weight: bold; margin: 0.5rem;">
+                                View All My Rules
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="createdRulesDisplay" class="slds-m-top_large">
+                    <!-- Display created rules here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        const appState = {
+            selectedEntity: null,
+            selectedEntityName: null,
+            selectedRuleType: null,
+            createdRules: [],
+            currentStep: 'welcome'
+        };
+
+        // Entity configurations with business-friendly field names
+        const entityConfig = {
+            events: {
+                name: 'Events & Speaking',
+                fields: [
+                    { id: 'event_name', name: 'Event Name', type: 'text' },
+                    { id: 'event_date', name: 'Event Date', type: 'date' },
+                    { id: 'event_subject', name: 'Event Subject', type: 'text' },
+                    { id: 'event_budget', name: 'Event Budget', type: 'currency' },
+                    { id: 'attendee_count', name: 'Expected Attendees', type: 'number' },
+                    { id: 'expert_subject', name: 'Expert Subject', type: 'text' },
+                    { id: 'expert_rate', name: 'Expert Rate', type: 'currency' },
+                    { id: 'approval_status', name: 'Approval Status', type: 'picklist' }
+                ],
+                templates: [
+                    "Event Date must be in the future",
+                    "Expert Subject must match Event Subject", 
+                    "Event Budget must be approved if over $5,000",
+                    "Event Name cannot be empty"
+                ]
+            },
+            budgets: {
+                name: 'Budget & Finance',
+                fields: [
+                    { id: 'budget_amount', name: 'Budget Amount', type: 'currency' },
+                    { id: 'actual_cost', name: 'Actual Cost', type: 'currency' },
+                    { id: 'planned_amount', name: 'Planned Amount', type: 'currency' },
+                    { id: 'approval_threshold', name: 'Approval Threshold', type: 'currency' },
+                    { id: 'budget_owner', name: 'Budget Owner', type: 'text' },
+                    { id: 'department', name: 'Department', type: 'text' },
+                    { id: 'fiscal_year', name: 'Fiscal Year', type: 'number' }
+                ],
+                templates: [
+                    "Actual Cost must not exceed Planned Amount",
+                    "Budget Owner must be assigned",
+                    "Approval required when over threshold",
+                    "Department must be specified"
+                ]
+            },
+            plans: {
+                name: 'Strategic Planning',
+                fields: [
+                    { id: 'plan_name', name: 'Plan Name', type: 'text' },
+                    { id: 'start_date', name: 'Start Date', type: 'date' },
+                    { id: 'end_date', name: 'End Date', type: 'date' },
+                    { id: 'target_value', name: 'Target Value', type: 'number' },
+                    { id: 'actual_value', name: 'Actual Value', type: 'number' },
+                    { id: 'plan_owner', name: 'Plan Owner', type: 'text' },
+                    { id: 'priority_level', name: 'Priority Level', type: 'picklist' }
+                ],
+                templates: [
+                    "End Date must be after Start Date",
+                    "Plan Owner must be assigned",
+                    "Priority Level must be set",
+                    "Plan Name cannot be empty"
+                ]
+            }
+        };
+
+        // Field type validation options
+        const validationOptions = {
+            text: [
+                { value: 'not_empty', label: 'not be empty' },
+                { value: 'contains', label: 'contain', needsValue: true },
+                { value: 'equals', label: 'be exactly', needsValue: true }
+            ],
+            number: [
+                { value: 'greater_than', label: 'be greater than', needsValue: true },
+                { value: 'less_than', label: 'be less than', needsValue: true },
+                { value: 'equals', label: 'be exactly', needsValue: true }
+            ],
+            currency: [
+                { value: 'greater_than', label: 'be greater than', needsValue: true },
+                { value: 'less_than', label: 'be less than', needsValue: true },
+                { value: 'not_zero', label: 'not be zero' }
+            ],
+            date: [
+                { value: 'future', label: 'in the future' },
+                { value: 'past', label: 'in the past' },
+                { value: 'before', label: 'be before', needsValue: true },
+                { value: 'after', label: 'be after', needsValue: true }
+            ],
+            picklist: [
+                { value: 'not_empty', label: 'be selected' },
+                { value: 'equals', label: 'be exactly', needsValue: true }
+            ]
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Business Compliance Rules - Self-Service loaded');
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Get started button
+            document.getElementById('getStartedBtn').addEventListener('click', showQuickStart);
+            
+            // Entity selection
+            document.querySelectorAll('[data-entity]').forEach(card => {
+                card.addEventListener('click', (e) => selectEntity(e.currentTarget.dataset.entity));
+            });
+            
+            // Template vs custom
+            document.getElementById('useTemplateBtn').addEventListener('click', useTemplates);
+            document.getElementById('buildFromScratchBtn').addEventListener('click', buildFromScratch);
+            
+            // Rule type selection
+            document.querySelectorAll('[data-rule-type]').forEach(card => {
+                card.addEventListener('click', (e) => selectRuleType(e.currentTarget.dataset.ruleType));
+            });
+            
+            // Step toggles
+            document.querySelectorAll('.step-header').forEach(header => {
+                header.addEventListener('click', (e) => toggleStep(e.currentTarget.dataset.step));
+            });
+            
+            // Form inputs
+            document.getElementById('fieldSelect').addEventListener('change', updateOperatorOptions);
+            document.getElementById('operatorSelect').addEventListener('change', updateValueInput);
+            
+            // Form validation
+            ['fieldSelect', 'operatorSelect', 'valueInput', 'field1Select', 'comparisonOperatorSelect', 'field2Select', 'errorMessage'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', updateRulePreview);
+                    element.addEventListener('input', updateRulePreview);
+                }
+            });
+            
+            // Action buttons
+            document.getElementById('saveRuleBtn').addEventListener('click', saveRule);
+            document.getElementById('backBtn').addEventListener('click', () => showSection('templateSection'));
+            document.getElementById('createAnotherBtn').addEventListener('click', () => showSection('quickStartSection'));
+            document.getElementById('viewAllRulesBtn').addEventListener('click', showAllRules);
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            ['welcomeSection', 'quickStartSection', 'templateSection', 'ruleBuilderSection', 'successSection'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('fade-in');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function showQuickStart() {
+            showSection('quickStartSection');
+        }
+
+        function selectEntity(entityType) {
+            appState.selectedEntity = entityType;
+            appState.selectedEntityName = entityConfig[entityType].name;
+            
+            // Update UI selection
+            document.querySelectorAll('[data-entity]').forEach(card => card.classList.remove('selected'));
+            document.querySelector(`[data-entity="${entityType}"]`).classList.add('selected');
+            
+            // Update template section
+            document.getElementById('selectedEntityName').textContent = appState.selectedEntityName;
+            
+            // Show template preview
+            updateTemplatePreview();
+            
+            // Show template section after brief delay
+            setTimeout(() => showSection('templateSection'), 500);
+        }
+
+        function updateTemplatePreview() {
+            const entity = entityConfig[appState.selectedEntity];
+            const preview = document.getElementById('templatePreview');
+            
+            preview.innerHTML = `
+                <div class="slds-text-body_small" style="font-weight: 600; margin-bottom: 0.5rem;">
+                    Pre-built rules for ${entity.name}:
+                </div>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    ${entity.templates.map(template => 
+                        `<li style="margin: 0.5rem 0; padding: 0.5rem; background: white; border-radius: 4px; border-left: 3px solid #04844b;">
+                            <div class="slds-text-body_small">✓ ${template}</div>
+                        </li>`
+                    ).join('')}
+                </ul>
+            `;
+        }
+
+        function useTemplates() {
+            // Create rules from templates
+            const entity = entityConfig[appState.selectedEntity];
+            entity.templates.forEach(template => {
+                appState.createdRules.push({
+                    id: Date.now() + Math.random(),
+                    entity: appState.selectedEntity,
+                    entityName: appState.selectedEntityName,
+                    type: 'template',
+                    description: template,
+                    errorMessage: `This ${template.toLowerCase()}.`,
+                    active: true,
+                    createdAt: new Date()
+                });
+            });
+            
+            showToast(`${entity.templates.length} template rules added for ${entity.name}!`, 'success');
+            showSection('successSection');
+            updateCreatedRulesDisplay();
+        }
+
+        function buildFromScratch() {
+            showSection('ruleBuilderSection');
+            populateFieldOptions();
+            
+            // Auto-expand step 1 when entering rule builder
+            setTimeout(() => {
+                toggleStep('1');
+            }, 100);
+        }
+
+        function populateFieldOptions() {
+            const entity = entityConfig[appState.selectedEntity];
+            const selects = ['fieldSelect', 'field1Select', 'field2Select'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">choose field...</option>';
+                entity.fields.forEach(field => {
+                    select.innerHTML += `<option value="${field.id}" data-type="${field.type}">${field.name}</option>`;
+                });
+            });
+        }
+
+        function selectRuleType(ruleType) {
+            appState.selectedRuleType = ruleType;
+            
+            // Update UI selection
+            document.querySelectorAll('[data-rule-type]').forEach(card => card.classList.remove('selected'));
+            document.querySelector(`[data-rule-type="${ruleType}"]`).classList.add('selected');
+            
+            // Show appropriate builder
+            document.getElementById('validationBuilder').classList.toggle('hidden', ruleType !== 'validation');
+            document.getElementById('comparisonBuilder').classList.toggle('hidden', ruleType !== 'comparison');
+            
+            // Auto-expand step 2
+            setTimeout(() => {
+                toggleStep('2');
+                // Auto-expand step 3 as well
+                setTimeout(() => toggleStep('3'), 100);
+            }, 300);
+        }
+
+        function toggleStep(stepNumber) {
+            const content = document.getElementById(`step${stepNumber}Content`);
+            if (!content) {
+                console.error(`Step content not found for step ${stepNumber}`);
+                return;
+            }
+            
+            const isCurrentlyVisible = content.classList.contains('active');
+            const shouldShow = !isCurrentlyVisible;
+            
+            if (shouldShow) {
+                content.classList.add('active');
+                content.style.display = 'block';
+            } else {
+                content.classList.remove('active');
+                content.style.display = 'none';
+            }
+            
+            // Update arrow rotation
+            const arrow = document.querySelector(`[data-step="${stepNumber}"] .slds-icon_container`);
+            if (arrow) {
+                arrow.style.transform = shouldShow ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+            
+            console.log(`Step ${stepNumber} ${shouldShow ? 'opened' : 'closed'}`);
+        }
+
+        function updateOperatorOptions() {
+            const fieldSelect = document.getElementById('fieldSelect');
+            const operatorSelect = document.getElementById('operatorSelect');
+            const selectedOption = fieldSelect.options[fieldSelect.selectedIndex];
+            
+            if (!selectedOption.value) {
+                operatorSelect.innerHTML = '<option value="">choose condition...</option>';
+                return;
+            }
+            
+            const fieldType = selectedOption.dataset.type;
+            const options = validationOptions[fieldType] || validationOptions.text;
+            
+            operatorSelect.innerHTML = '<option value="">choose condition...</option>';
+            options.forEach(option => {
+                operatorSelect.innerHTML += `<option value="${option.value}" data-needs-value="${option.needsValue || false}">${option.label}</option>`;
+            });
+            
+            updateValueInput();
+        }
+
+        function updateValueInput() {
+            const operatorSelect = document.getElementById('operatorSelect');
+            const valueInput = document.getElementById('valueInput');
+            const selectedOption = operatorSelect.options[operatorSelect.selectedIndex];
+            
+            const needsValue = selectedOption && selectedOption.dataset.needsValue === 'true';
+            valueInput.style.display = needsValue ? 'inline-block' : 'none';
+            valueInput.required = needsValue;
+            
+            updateRulePreview();
+        }
+
+        function updateRulePreview() {
+            const preview = document.getElementById('rulePreview');
+            const previewText = document.getElementById('rulePreviewText');
+            const errorPreview = document.getElementById('errorPreviewText');
+            
+            let ruleText = '';
+            let isValid = false;
+            
+            if (appState.selectedRuleType === 'validation') {
+                const field = document.getElementById('fieldSelect');
+                const operator = document.getElementById('operatorSelect');
+                const value = document.getElementById('valueInput');
+                const error = document.getElementById('errorMessage');
+                
+                if (field.value && operator.value) {
+                    const fieldName = field.options[field.selectedIndex].text;
+                    const operatorText = operator.options[operator.selectedIndex].text;
+                    const needsValue = operator.options[operator.selectedIndex].dataset.needsValue === 'true';
+                    
+                    ruleText = `The ${fieldName} must ${operatorText}`;
+                    if (needsValue && value.value) {
+                        ruleText += ` "${value.value}"`;
+                    }
+                    ruleText += '.';
+                    
+                    isValid = (!needsValue || value.value) && error.value.trim();
+                }
+            } else if (appState.selectedRuleType === 'comparison') {
+                const field1 = document.getElementById('field1Select');
+                const operator = document.getElementById('comparisonOperatorSelect');
+                const field2 = document.getElementById('field2Select');
+                const error = document.getElementById('errorMessage');
+                
+                if (field1.value && operator.value && field2.value) {
+                    const field1Name = field1.options[field1.selectedIndex].text;
+                    const operatorText = operator.options[operator.selectedIndex].text;
+                    const field2Name = field2.options[field2.selectedIndex].text;
+                    
+                    ruleText = `The ${field1Name} must ${operatorText} the ${field2Name}.`;
+                    isValid = error.value.trim();
+                }
+            }
+            
+            if (ruleText) {
+                previewText.textContent = ruleText;
+                errorPreview.textContent = `Error message: "${document.getElementById('errorMessage').value}"`;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+            
+            document.getElementById('saveRuleBtn').disabled = !isValid;
+        }
+
+        function saveRule() {
+            const rule = {
+                id: Date.now() + Math.random(),
+                entity: appState.selectedEntity,
+                entityName: appState.selectedEntityName,
+                type: appState.selectedRuleType,
+                description: document.getElementById('rulePreviewText').textContent,
+                errorMessage: document.getElementById('errorMessage').value,
+                active: true,
+                createdAt: new Date()
+            };
+            
+            appState.createdRules.push(rule);
+            showToast('Rule saved successfully!', 'success');
+            showSection('successSection');
+            updateCreatedRulesDisplay();
+        }
+
+        function updateCreatedRulesDisplay() {
+            const container = document.getElementById('createdRulesDisplay');
+            
+            if (appState.createdRules.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <span>Your Active Rules (${appState.createdRules.length})</span>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        ${appState.createdRules.map(rule => `
+                            <div style="border: 1px solid #e5e5e5; border-radius: 4px; padding: 1rem; margin: 0.5rem 0;">
+                                <div class="slds-grid">
+                                    <div class="slds-col slds-size_1-of-1">
+                                        <div class="slds-text-body_small slds-text-color_weak">${rule.entityName}</div>
+                                        <div class="slds-text-body_regular" style="font-weight: 600; margin: 0.25rem 0;">${rule.description}</div>
+                                        <div class="slds-text-body_small" style="color: #706e6b;">Error message: "${rule.errorMessage}"</div>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                            Created ${rule.createdAt.toLocaleDateString()} at ${rule.createdAt.toLocaleTimeString()}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showAllRules() {
+            // This would navigate to a rules management page
+            showToast('Rules management page would open here', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `slds-notify slds-notify_toast slds-theme_${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                border-radius: 4px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            const colors = {
+                success: '#04844b',
+                error: '#ea001e',
+                warning: '#fe9339',
+                info: '#1589ee'
+            };
+            
+            toast.style.backgroundColor = colors[type] || colors.info;
+            toast.style.color = 'white';
+            toast.style.padding = '1rem';
+            
+            toast.innerHTML = `
+                <div class="slds-notify__content">
+                    <h2 class="slds-text-heading_small" style="color: white; margin: 0;">${message}</h2>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

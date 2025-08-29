@@ -1,0 +1,20 @@
+disableGlobally: true
+list:
+  - afiniti-sfci-team/sfdc_centos7_python3.9_cag:
+  - afiniti-sfci-v2/test-docker-secret:
+  - falcon-ali/bootstrap-service-base:
+  - falcon-ali/clouddriver:
+  - falcon-ali/sfdc_centos7_python3.6_cag:
+  - falcon-ali/sfdc_centos7_python3.7_cag:
+  - falcon-ali/sfdc_centos7_python3.9_cag:
+  - falcon-ali/sfdc_rhel9_golang_cag:
+  - falcon-ali/sfdc_rhel9_python3.9_cag:
+  - falcon-ali/sfdc_rhel9_python3.11_cag:
+  - falcon-ali/python-3.11-builder:
+  - falcon-ali/vmf-parser:
+  - falcon-ali/spinnaker-account-manager:
+  - gridforce/k8s-spinnaker-containers:
+  - hbase/k8s-spinnaker-containers:
+  - infrasec-cag/k2k-key-ceremony-cag:
+  - infrasec-cag/pki_ali_bootstrap-cag:
+  - infrasec-cag/smszk-backup:

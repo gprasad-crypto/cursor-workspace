@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Approver System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            background-color: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            color: var(--slds-g-color-neutral-base-10, #181818);
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+            min-height: 100vh;
+            box-shadow: var(--slds-g-shadow-outset-focus, 0 0 3px #0176d3);
+        }
+
+        .header {
+            background: var(--slds-g-color-brand-base-20, #032d60);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            padding: var(--slds-spacing-medium, 1rem) var(--slds-spacing-large, 1.5rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification {
+            background: #ff6b6b;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+
+        .nav-breadcrumb {
+            background: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            padding: var(--slds-spacing-small, 0.75rem) var(--slds-spacing-large, 1.5rem);
+            font-size: var(--slds-font-size-3, 0.875rem);
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+
+        .nav-breadcrumb a {
+            color: var(--slds-g-color-brand-base-10, #0176d3);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .content {
+            padding: var(--slds-spacing-large, 1.5rem);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: #2c5aa0;
+            color: white;
+            border-color: #2c5aa0;
+        }
+
+        .search-input {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            min-width: 200px;
+        }
+
+        .event-card {
+            border: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            padding: 0;
+            margin-bottom: var(--slds-spacing-medium, 1rem);
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+            box-shadow: var(--slds-shadow-2, 0 2px 2px 0 rgba(0, 0, 0, 0.1));
+        }
+
+        .event-card.urgent {
+            border-left: 4px solid var(--slds-g-color-error-base-40, #ea001e);
+        }
+
+        .event-card.warning {
+            border-left: 4px solid var(--slds-g-color-warning-base-60, #fe9339);
+        }
+
+        .event-card.normal {
+            border-left: 4px solid var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .event-card-header {
+            padding: var(--slds-spacing-medium, 1rem) var(--slds-spacing-medium, 1rem) 0;
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+        
+        .event-card-body {
+            padding: var(--slds-spacing-medium, 1rem);
+        }
+        
+        .event-card-footer {
+            padding: 0 var(--slds-spacing-medium, 1rem) var(--slds-spacing-medium, 1rem);
+            border-top: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-title {
+            font-size: var(--slds-font-size-5, 1.125rem);
+            font-weight: var(--slds-font-weight-bold, 700);
+            margin-bottom: var(--slds-spacing-small, 0.75rem);
+            color: var(--slds-g-color-neutral-base-10, #181818);
+        }
+
+        .event-meta {
+            color: var(--slds-g-color-neutral-base-30, #706e6b);
+            font-size: var(--slds-font-size-3, 0.875rem);
+            margin-bottom: var(--slds-spacing-small, 0.75rem);
+        }
+
+        .event-reason {
+            background: var(--slds-g-color-brand-base-95, #f3f3fe);
+            padding: var(--slds-spacing-small, 0.75rem);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            font-size: var(--slds-font-size-3, 0.875rem);
+            margin-bottom: var(--slds-spacing-medium, 1rem);
+            border: 1px solid var(--slds-g-color-brand-base-80, #a8b7f1);
+        }
+
+        .btn {
+            padding: var(--slds-spacing-small, 0.75rem) var(--slds-spacing-medium, 1rem);
+            border: 1px solid transparent;
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            cursor: pointer;
+            font-size: var(--slds-font-size-3, 0.875rem);
+            font-weight: var(--slds-font-weight-regular, 400);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: all 0.15s;
+            min-height: 2.25rem;
+            line-height: 1.25;
+        }
+
+        .btn-primary {
+            background: var(--slds-g-color-brand-base-10, #0176d3);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-brand-base-10, #0176d3);
+        }
+
+        .btn-primary:hover {
+            background: var(--slds-g-color-brand-base-20, #032d60);
+            border-color: var(--slds-g-color-brand-base-20, #032d60);
+        }
+
+        .btn-secondary {
+            background: var(--slds-g-color-neutral-base-10, #181818);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-neutral-base-10, #181818);
+        }
+
+        .btn-success {
+            background: var(--slds-g-color-success-base-50, #45c65a);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .btn-warning {
+            background: var(--slds-g-color-warning-base-60, #fe9339);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-warning-base-60, #fe9339);
+        }
+
+        .btn-danger {
+            background: var(--slds-g-color-error-base-40, #ea001e);
+            color: var(--slds-g-color-neutral-base-100, #ffffff);
+            border-color: var(--slds-g-color-error-base-40, #ea001e);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-section {
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+            border: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            margin-bottom: var(--slds-spacing-large, 1.5rem);
+        }
+        
+        .info-section-header {
+            padding: var(--slds-spacing-medium, 1rem) var(--slds-spacing-medium, 1rem) 0;
+            border-bottom: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+        
+        .info-section-body {
+            padding: var(--slds-spacing-medium, 1rem);
+        }
+
+        .info-section h3 {
+            margin-bottom: var(--slds-spacing-medium, 1rem);
+            color: var(--slds-g-color-brand-base-10, #0176d3);
+            font-size: var(--slds-font-size-5, 1.125rem);
+            font-weight: var(--slds-font-weight-bold, 700);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .status-badge {
+            padding: var(--slds-spacing-xx-small, 0.25rem) var(--slds-spacing-small, 0.75rem);
+            border-radius: var(--slds-border-radius-pill, 15rem);
+            font-size: var(--slds-font-size-1, 0.75rem);
+            font-weight: var(--slds-font-weight-bold, 700);
+            text-transform: uppercase;
+            letter-spacing: 0.0625rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .status-passed {
+            background: var(--slds-g-color-success-base-95, #f8fcf8);
+            color: var(--slds-g-color-success-base-40, #1b6625);
+            border: 1px solid var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .status-warning {
+            background: var(--slds-g-color-warning-base-95, #fefaf6);
+            color: var(--slds-g-color-warning-base-30, #b85d0f);
+            border: 1px solid var(--slds-g-color-warning-base-60, #fe9339);
+        }
+
+        .status-error {
+            background: var(--slds-g-color-error-base-95, #fef7f7);
+            color: var(--slds-g-color-error-base-40, #ea001e);
+            border: 1px solid var(--slds-g-color-error-base-40, #ea001e);
+        }
+
+        .rule-item {
+            border: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            padding: var(--slds-spacing-medium, 1rem);
+            margin-bottom: var(--slds-spacing-small, 0.75rem);
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+        }
+
+        .rule-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .rule-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .decision-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .decision-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .decision-option:hover {
+            border-color: #2c5aa0;
+        }
+
+        .decision-option.selected {
+            border-color: #2c5aa0;
+            background: #f8f9fa;
+        }
+
+        .decision-option input[type="radio"] {
+            margin-right: 0.5rem;
+        }
+
+        .decision-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .decision-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .comment-box {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .audit-trail {
+            background: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            border-radius: var(--slds-border-radius-medium, 0.25rem);
+            padding: var(--slds-spacing-large, 1.5rem);
+            border: 1px solid var(--slds-g-color-border-base-4, #c9c7c5);
+        }
+
+        .audit-item {
+            border-left: 3px solid var(--slds-g-color-brand-base-10, #0176d3);
+            padding-left: var(--slds-spacing-medium, 1rem);
+            margin-bottom: var(--slds-spacing-large, 1.5rem);
+        }
+
+        .audit-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .audit-header {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .audit-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .audit-comment {
+            font-style: italic;
+            color: #555;
+        }
+
+        .summary-stats {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .sla-indicator {
+            font-size: var(--slds-font-size-1, 0.75rem);
+            padding: var(--slds-spacing-xx-small, 0.25rem) var(--slds-spacing-small, 0.75rem);
+            border-radius: var(--slds-border-radius-pill, 15rem);
+            font-weight: var(--slds-font-weight-bold, 700);
+            margin-left: var(--slds-spacing-small, 0.75rem);
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.0625rem;
+        }
+
+        .sla-critical {
+            background: var(--slds-g-color-error-base-95, #fef7f7);
+            color: var(--slds-g-color-error-base-40, #ea001e);
+            border: 1px solid var(--slds-g-color-error-base-40, #ea001e);
+        }
+
+        .sla-warning {
+            background: var(--slds-g-color-warning-base-95, #fefaf6);
+            color: var(--slds-g-color-warning-base-30, #b85d0f);
+            border: 1px solid var(--slds-g-color-warning-base-60, #fe9339);
+        }
+
+        .sla-safe {
+            background: var(--slds-g-color-success-base-95, #f8fcf8);
+            color: var(--slds-g-color-success-base-40, #1b6625);
+            border: 1px solid var(--slds-g-color-success-base-50, #45c65a);
+        }
+
+        .sla-summary {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .sla-stat {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ccc;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sla-stat.critical {
+            border-left-color: #f44336;
+        }
+
+        .sla-stat.warning {
+            border-left-color: #ff9800;
+        }
+
+        .sla-stat.safe {
+            border-left-color: #4caf50;
+        }
+
+        .sla-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .sla-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .float-right {
+            float: right;
+        }
+
+        .char-counter {
+            text-align: right;
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .sla-summary {
+                flex-direction: column;
+            }
+            
+            .sla-stat {
+                min-width: auto;
+            }
+            
+            .sla-indicator {
+                display: block;
+                margin: 0.5rem 0 0 0;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header" role="banner">
+            <h1>Event Approval System</h1>
+            <div class="user-info">
+                <span aria-label="Current user">User: Jane Smith</span>
+                <div class="notification" aria-label="Notifications" role="button" tabindex="0">🔔</div>
+            </div>
+        </header>
+
+        <!-- Navigation Breadcrumb -->
+        <nav class="nav-breadcrumb" id="breadcrumb" aria-label="Breadcrumb">
+            <span id="breadcrumb-content">My Approval Queue</span>
+        </nav>
+
+        <!-- Screen 1: Approval Queue Dashboard -->
+        <div class="screen active" id="screen-queue">
+            <div class="content">
+                <h2>My Approval Queue</h2>
+                
+                <div class="sla-summary">
+                    <div class="sla-stat critical">
+                        <div class="sla-number">2</div>
+                        <div class="sla-label">SLA Critical</div>
+                        <div style="font-size: 0.8rem; color: #666;">&lt; 4 hours left</div>
+                    </div>
+                    <div class="sla-stat warning">
+                        <div class="sla-number">3</div>
+                        <div class="sla-label">SLA Warning</div>
+                        <div style="font-size: 0.8rem; color: #666;">&lt; 12 hours left</div>
+                    </div>
+                    <div class="sla-stat safe">
+                        <div class="sla-number">7</div>
+                        <div class="sla-label">Within SLA</div>
+                        <div style="font-size: 0.8rem; color: #666;">&gt; 12 hours left</div>
+                    </div>
+                </div>
+
+                <div class="filters" role="toolbar" aria-label="Filter and search controls">
+                    <div class="filter-group" role="group" aria-label="Filter options">
+                        <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                        <button class="filter-btn" data-filter="urgent" aria-pressed="false">High Priority</button>
+                        <button class="filter-btn" data-filter="overdue" aria-pressed="false">Overdue</button>
+                        <button class="filter-btn" data-filter="sla-critical" aria-pressed="false">SLA Critical</button>
+                        <button class="filter-btn" data-filter="finance" aria-pressed="false">My Role</button>
+                    </div>
+                    <input type="text" class="search-input" placeholder="Search events..." aria-label="Search events">
+                    <select class="filter-btn" aria-label="Sort options">
+                        <option>Sort: Date ▼</option>
+                        <option>Sort: Priority</option>
+                        <option>Sort: Budget</option>
+                        <option>Sort: SLA Deadline</option>
+                    </select>
+                </div>
+
+                <article class="event-card urgent" role="article" aria-labelledby="event-1-title">
+                    <div class="event-card-header">
+                        <div class="event-title" id="event-1-title">
+                            🔴 URGENT | Annual Sales Conference
+                            <span class="sla-indicator sla-critical" aria-label="SLA Critical: 2 hours left">⏰ SLA: 2h left</span>
+                        </div>
+                    </div>
+                    <div class="event-card-body">
+                        <div class="event-meta">Budget: $45,000 | Submitted: 2 days ago</div>
+                        <div class="event-reason">Reason: Finance approval required (>$20K)</div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span class="event-meta">Due: Dec 15, 2024 | Organizer: Mike Chen</span>
+                        <button class="btn btn-primary" onclick="showScreen('screen-details', 'Annual Sales Conference | Event Details')" aria-label="Review Annual Sales Conference event details">Review Event →</button>
+                    </div>
+                </article>
+
+                <div class="event-card warning">
+                    <div class="event-card-header">
+                        <div class="event-title">
+                            🟡 Product Launch Event
+                            <span class="sla-indicator sla-warning">⏳ SLA: 8h left</span>
+                        </div>
+                    </div>
+                    <div class="event-card-body">
+                        <div class="event-meta">Budget: $8,500 | Submitted: 1 day ago</div>
+                        <div class="event-reason">Reason: Legal compliance review required</div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span class="event-meta">Due: Dec 20, 2024 | Organizer: Sarah Lee</span>
+                        <button class="btn btn-primary">Review Event →</button>
+                    </div>
+                </div>
+
+                <div class="event-card normal">
+                    <div class="event-card-header">
+                        <div class="event-title">
+                            🟢 Team Building Workshop
+                            <span class="sla-indicator sla-safe">✓ SLA: 1d 14h left</span>
+                        </div>
+                    </div>
+                    <div class="event-card-body">
+                        <div class="event-meta">Budget: $2,200 | Submitted: 3 hours ago</div>
+                        <div class="event-reason">Reason: Standard manager approval</div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span class="event-meta">Due: Dec 18, 2024 | Organizer: Tom Wilson</span>
+                        <button class="btn btn-primary">Review Event →</button>
+                    </div>
+                </div>
+
+                <div class="summary-stats">
+                    Total Pending: 12 events | Overdue: 2 events | SLA at Risk: 5 events
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Event Details Overview -->
+        <div class="screen" id="screen-details">
+            <div class="content">
+                <div class="alert alert-warning">
+                    ⚠️ APPROVAL REQUIRED: Finance approval for budget >$20,000
+                </div>
+
+                <h2>Event Details (Read-Only View)</h2>
+
+                <div class="info-section">
+                    <div class="info-section-header">
+                        <h3>Basic Information</h3>
+                    </div>
+                    <div class="info-section-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Event Name:</span>
+                                Annual Sales Conference
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Date:</span>
+                                March 15-17, 2025
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Location:</span>
+                                San Francisco Convention Center
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Expected Attendees:</span>
+                                500
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Organizer:</span>
+                                Mike Chen (mike.chen@company.com)
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Department:</span>
+                                Sales
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-section-header">
+                        <h3>Budget Breakdown</h3>
+                    </div>
+                    <div class="info-section-body">
+                        <div class="info-item"><span class="info-label">Total Budget:</span> $45,000</div>
+                        <div class="info-item"><span class="info-label">- Venue:</span> $25,000</div>
+                        <div class="info-item"><span class="info-label">- Catering:</span> $15,000</div>
+                        <div class="info-item"><span class="info-label">- A/V Equipment:</span> $3,000</div>
+                        <div class="info-item"><span class="info-label">- Marketing:</span> $2,000</div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-section-header">
+                        <h3>Approval History</h3>
+                    </div>
+                    <div class="info-section-body">
+                        <div class="audit-trail">
+                            <div class="audit-item">
+                                <div class="audit-header">✅ Manager Approval - Sarah Johnson</div>
+                                <div class="audit-meta">Dec 10, 2024 2:30 PM</div>
+                                <div class="audit-comment">"Great initiative for Q1 goals"</div>
+                            </div>
+                            <div class="audit-item">
+                                <div class="audit-header">🔄 Pending: Finance Approval - You (Jane Smith)</div>
+                                <div class="audit-meta">Assigned: Dec 10, 2024 3:15 PM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="showScreen('screen-compliance', 'Annual Sales Conference | Compliance Check')">Continue to Compliance Check →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 3: Dynamic Compliance Checklist -->
+        <div class="screen" id="screen-compliance">
+            <div class="content">
+                <h2>Compliance & Validation Checklist</h2>
+                <p style="color: #666; margin-bottom: 1.5rem;">Last Updated: Dec 12, 2024 10:30 AM (Re-running checks...)</p>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <button class="filter-btn active">My Role: Finance</button>
+                    </div>
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="errors">Errors</button>
+                        <button class="filter-btn" data-filter="warnings">Warnings</button>
+                        <button class="filter-btn" data-filter="passed">Passed</button>
+                    </div>
+                    <input type="text" class="search-input" placeholder="Search rules...">
+                </div>
+
+                <h3>Finance & Budget Rules (Priority View)</h3>
+                
+                <div class="rule-item">
+                    <div class="rule-header">
+                        <span class="status-badge status-passed">✅ PASSED</span>
+                        <strong>Budget within department limits</strong>
+                    </div>
+                    <div class="rule-description">
+                        Sales dept annual budget: $45K used of $150K available
+                    </div>
+                </div>
+
+                <div class="rule-item">
+                    <div class="rule-header">
+                        <span class="status-badge status-warning">⚠️ WARNING</span>
+                        <strong>Vendor payment terms</strong>
+                    </div>
+                    <div class="rule-description">
+                        Convention center requires 50% deposit 60 days prior<br>
+                        Current timeline may be tight for payment processing
+                    </div>
+                </div>
+
+                <h3>General Compliance Rules</h3>
+                
+                <div class="rule-item">
+                    <div class="rule-header">
+                        <span class="status-badge status-passed">✅ PASSED</span>
+                        <strong>Event date compliance</strong>
+                    </div>
+                    <div class="rule-description">
+                        90+ days advance notice provided
+                    </div>
+                </div>
+
+                <div class="rule-item">
+                    <div class="rule-header">
+                        <span class="status-badge status-passed">✅ PASSED</span>
+                        <strong>Venue capacity validation</strong>
+                    </div>
+                    <div class="rule-description">
+                        Venue capacity (750) > Expected attendees (500)
+                    </div>
+                </div>
+
+                <h3>Legal & Policy Rules</h3>
+                
+                <div class="rule-item">
+                    <div class="rule-header">
+                        <span class="status-badge status-passed">✅ PASSED</span>
+                        <strong>Insurance requirements</strong>
+                    </div>
+                    <div class="rule-description">
+                        Event insurance coverage confirmed
+                    </div>
+                </div>
+
+                <div class="summary-stats">
+                    Summary: 4 Passed, 1 Warning, 0 Errors
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="showScreen('screen-decision', 'Annual Sales Conference | Make Decision')">Proceed to Decision →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Approval Decision -->
+        <div class="screen" id="screen-decision">
+            <div class="content">
+                <h2>Make Your Approval Decision</h2>
+
+                <div class="info-section">
+                    <h3>Event Summary</h3>
+                    <div>Annual Sales Conference | $45,000 | March 15-17, 2025</div>
+                    <div>Compliance Status: ✅ 4 Passed, ⚠️ 1 Warning, ❌ 0 Errors</div>
+                </div>
+
+                <h3>Your Decision</h3>
+                <fieldset class="decision-options" aria-labelledby="decision-legend">
+                    <legend id="decision-legend">Choose your approval decision</legend>
+                    <div class="decision-option" onclick="selectDecision('approve')">
+                        <input type="radio" name="decision" value="approve" id="approve" aria-describedby="approve-desc">
+                        <div class="decision-title">🟢 APPROVE</div>
+                        <div class="decision-desc" id="approve-desc">Approve this event and advance to next workflow step</div>
+                    </div>
+
+                    <div class="decision-option" onclick="selectDecision('sendback')">
+                        <input type="radio" name="decision" value="sendback" id="sendback" aria-describedby="sendback-desc">
+                        <div class="decision-title">🟡 SEND BACK FOR CHANGES</div>
+                        <div class="decision-desc" id="sendback-desc">Request modifications without rejecting the event<br>⚠️ Requires comment explaining requested changes</div>
+                    </div>
+
+                    <div class="decision-option" onclick="selectDecision('reject')">
+                        <input type="radio" name="decision" value="reject" id="reject" aria-describedby="reject-desc">
+                        <div class="decision-title">🔴 REJECT</div>
+                        <div class="decision-desc" id="reject-desc">Reject this event and terminate the approval workflow<br>⚠️ Requires comment explaining rejection reason</div>
+                    </div>
+                </fieldset>
+
+                <h3>Comments</h3>
+                <textarea class="comment-box" id="decision-comment" placeholder="Please note the payment timeline warning. Ensure the deposit is processed within the next 10 days to avoid venue booking issues." oninput="updateCharCount()">Please note the payment timeline warning. Ensure the deposit is processed within the next 10 days to avoid venue booking issues.</textarea>
+                <div class="char-counter" id="char-counter">(Characters: 128)</div>
+
+                <div class="alert alert-info">
+                    📋 This action will be logged in the audit trail and visible to the organizer and other stakeholders
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="showScreen('screen-compliance', 'Annual Sales Conference | Compliance Check')">Cancel</button>
+                    <button class="btn btn-primary" id="submit-decision" onclick="submitDecision()">Submit Decision</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 5: Decision Confirmation -->
+        <div class="screen" id="screen-confirmation">
+            <div class="content">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <h2>Decision Submitted Successfully</h2>
+                </div>
+
+                <h2>Annual Sales Conference - APPROVED</h2>
+                <p>Your approval has been recorded and the event has been advanced to the next step in the workflow.</p>
+
+                <div class="info-section">
+                    <h3>What Happens Next</h3>
+                    <ul>
+                        <li>Organizer (Mike Chen) will be notified of your approval</li>
+                        <li>Event proceeds to final review stage</li>
+                        <li>Payment authorization will be initiated</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>Complete Audit Trail</h3>
+                    <div class="audit-trail">
+                        <div class="audit-item">
+                            <div class="audit-header">📝 Event Created</div>
+                            <div class="audit-meta">Mike Chen | Dec 8, 2024 9:15 AM</div>
+                            <div class="audit-comment">Initial event details and budget submitted</div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-header">✅ Manager Approval</div>
+                            <div class="audit-meta">Sarah Johnson | Dec 10, 2024 2:30 PM</div>
+                            <div class="audit-comment">"Great initiative for Q1 goals"</div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-header">🔄 Finance Review Started</div>
+                            <div class="audit-meta">System | Dec 10, 2024 3:15 PM</div>
+                            <div class="audit-comment">Routed to Jane Smith for budget approval</div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-header">✅ Finance Approved</div>
+                            <div class="audit-meta">Jane Smith (You) | Dec 12, 2024 10:35 AM</div>
+                            <div class="audit-comment">"Please note the payment timeline warning..."</div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-header">🔄 Next: Final Review</div>
+                            <div class="audit-meta">System | Dec 12, 2024 10:35 AM</div>
+                            <div class="audit-comment">Routed to Legal team for final compliance check</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="showScreen('screen-queue', 'My Approval Queue')">Return to Queue</button>
+                    <button class="btn btn-primary" onclick="showScreen('screen-details', 'Annual Sales Conference | Event Details')">View Event Details</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 6: Send Back Form -->
+        <div class="screen" id="screen-sendback">
+            <div class="content">
+                <h2>Send Event Back for Changes</h2>
+
+                <div class="info-section">
+                    <h3>Event Details</h3>
+                    <div>Annual Sales Conference | $45,000 | March 15-17, 2025</div>
+                </div>
+
+                <h3>Reason for Sending Back (Required)</h3>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="budget-concern" checked>
+                        <label for="budget-concern">Budget concerns</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="timeline-issue" checked>
+                        <label for="timeline-issue">Timeline issues</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="venue-problem">
+                        <label for="venue-problem">Venue problems</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="compliance-violation">
+                        <label for="compliance-violation">Compliance violations</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="missing-info">
+                        <label for="missing-info">Missing information</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="other-reason">
+                        <label for="other-reason">Other</label>
+                    </div>
+                </div>
+
+                <h3>Detailed Comments (Required)</h3>
+                <textarea class="comment-box" placeholder="Please address the following issues..." oninput="updateSendBackCharCount()">Please address the following issues:
+
+1. The payment timeline for the venue deposit is too tight. Please negotiate a shorter deposit timeframe or find an alternative venue with more flexible terms.
+
+2. Consider reducing the catering budget by exploring multiple vendor options to get better pricing.
+
+Please resubmit once these concerns are addressed.</textarea>
+                <div class="char-counter">(Characters: 398)</div>
+
+                <div class="alert alert-warning">
+                    <h4>Impact</h4>
+                    <p>⚠️ This action will:</p>
+                    <ul>
+                        <li>Send the event back to Mike Chen for modifications</li>
+                        <li>Pause the approval workflow until resubmission</li>
+                        <li>Add this feedback to the audit trail</li>
+                        <li>Send notification with your feedback to the organizer</li>
+                    </ul>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="showScreen('screen-decision', 'Annual Sales Conference | Make Decision')">Cancel</button>
+                    <button class="btn btn-warning" onclick="submitSendBack()">Send Back for Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDecision = '';
+
+        function showScreen(screenId, breadcrumbText) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update breadcrumb
+            const breadcrumbContent = document.getElementById('breadcrumb-content');
+            if (screenId === 'screen-queue') {
+                breadcrumbContent.innerHTML = 'My Approval Queue';
+            } else {
+                breadcrumbContent.innerHTML = `<a onclick="showScreen('screen-queue', 'My Approval Queue')">← Back to Queue</a> | ${breadcrumbText}`;
+            }
+        }
+
+        function selectDecision(decision) {
+            currentDecision = decision;
+            
+            // Update radio button
+            document.getElementById(decision).checked = true;
+            
+            // Update visual selection
+            document.querySelectorAll('.decision-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Update comment requirement
+            const commentBox = document.getElementById('decision-comment');
+            const submitBtn = document.getElementById('submit-decision');
+            
+            if (decision === 'approve') {
+                commentBox.placeholder = 'Optional comments about your approval...';
+                commentBox.style.borderColor = '#ccc';
+                submitBtn.disabled = false;
+            } else {
+                commentBox.placeholder = 'Required: Please explain your reasoning...';
+                commentBox.style.borderColor = '#ffc107';
+                submitBtn.disabled = commentBox.value.trim().length === 0;
+            }
+        }
+
+        function updateCharCount() {
+            const commentBox = document.getElementById('decision-comment');
+            const charCounter = document.getElementById('char-counter');
+            const length = commentBox.value.length;
+            charCounter.textContent = `(Characters: ${length})`;
+            
+            // Enable/disable submit button based on decision type and comment requirement
+            const submitBtn = document.getElementById('submit-decision');
+            if (currentDecision === 'sendback' || currentDecision === 'reject') {
+                submitBtn.disabled = length === 0;
+            }
+        }
+
+        function updateSendBackCharCount() {
+            const commentBox = event.target;
+            const charCounter = commentBox.nextElementSibling;
+            const length = commentBox.value.length;
+            charCounter.textContent = `(Characters: ${length})`;
+        }
+
+        function submitDecision() {
+            if (currentDecision === 'sendback') {
+                showScreen('screen-sendback', 'Annual Sales Conference | Send Back');
+            } else if (currentDecision === 'approve') {
+                showScreen('screen-confirmation', 'Annual Sales Conference | Confirmation');
+            } else if (currentDecision === 'reject') {
+                // For demo purposes, show confirmation screen
+                showScreen('screen-confirmation', 'Annual Sales Conference | Confirmation');
+            }
+        }
+
+        function submitSendBack() {
+            // For demo purposes, show confirmation screen
+            showScreen('screen-confirmation', 'Annual Sales Conference | Confirmation');
+        }
+
+        // Initialize filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Only apply to filter groups, not dropdowns
+                if (this.parentNode.classList.contains('filter-group')) {
+                    // Remove active class from siblings
+                    this.parentNode.querySelectorAll('.filter-btn').forEach(sibling => {
+                        sibling.classList.remove('active');
+                    });
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Handle SLA filtering logic (demo purposes)
+                    const filterType = this.getAttribute('data-filter');
+                    if (filterType === 'sla-critical') {
+                        // In a real app, this would filter events with critical SLA status
+                        console.log('Filtering for SLA Critical events');
+                    }
+                }
+            });
+        });
+
+        // Initialize decision option clicks
+        document.querySelectorAll('.decision-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                    selectDecision(radio.value);
+                }
+            });
+        });
+
+        // Initialize comment box for decision validation
+        document.getElementById('decision-comment').addEventListener('input', updateCharCount);
+        
+        // Set initial character count
+        updateCharCount();
+    </script>
+</body>
+</html>

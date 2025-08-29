@@ -1,0 +1,15 @@
+disableGlobally: true  #If disableGlobally=false, then list will act as exception list
+list:
+  # shared repos
+  - services/go-sfdc-bazel: #shared repo 
+  - services/sfdc-bazel: #shared repo
+  - sdb/sdb: #shared repo
+  - Kuleana/quantumk-fedx: # shared repo
+  # Ali shared testing repos
+  - afiniti-sfci-test2/(.*): # testing purpose
+  - afiniti-sfci-team/sfdc-bazel:
+  - afiniti-sfci-team/go-sfdc-bazel:
+  - afiniti-sfci-team/managed-bazel-test: # testing purpose
+  - afiniti-sfci-team/rpm-pipeline-ali-test: # testing purpose
+  - afiniti-sfci-team/jar-jenkinsfile-test: # testing purpose
+  - afiniti-sfci-team/ali-managed-mvn-publish-jar-test: # testing purpose

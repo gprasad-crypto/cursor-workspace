@@ -1,0 +1,22 @@
+# disableGlobally: false -> Turn on/off brownout completely
+# features:
+#   - name: 'sq-coverage-reader' -> feature file name
+#     startDateTime: '2024/10/03 12:50:10' -> UTC start date-time formatted in yyyy/MM/dd HH:mm:ss (+7 hr of PST/ + 4 hr of EST)
+#     endDateTime: '2024/11/01 01:00:00' -> UTC end date-time formatted in yyyy/MM/dd HH:mm:ss (+7 hr of PST/ + 4 hr of EST)
+#     active: true -> Turn on/off individual feature brownout
+#     timeOffset: '1500' -> Number of minutes to keep brownout active after it starts
+#     cadence: 'weekly'  -> Cadence value, only(daily, weekly, monthly and biweekly values are supported for now)
+disableGlobally: false
+features:
+  - name: 'sq-coverage-reader'
+    startDateTime: '2024/10/22 18:00:00'
+    endDateTime: '2024/11/15 20:00:00'
+    active: true
+    timeOffset: '120'
+    cadence: 'daily'
+  - name: 'sq-coverage-reader-unmanaged'
+    startDateTime: '2024/10/22 00:00:00'
+    endDateTime: '2024/11/15 04:00:00'
+    active: true
+    timeOffset: '120'
+    cadence: 'daily'

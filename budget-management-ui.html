@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget B1 - Salesforce</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@salesforce-ux/design-system@2.21.2/assets/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        .custom-header {
+            background: linear-gradient(45deg, #0176d3, #1589ee);
+            color: white;
+            padding: 1rem 0;
+        }
+        
+        .budget-card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .pool-table {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .allocation-input {
+            width: 100px;
+        }
+        
+        .territory-tag {
+            background: #e8f4fd;
+            color: #0176d3;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .amount-display {
+            font-weight: 600;
+            color: #080707;
+        }
+        
+        .child-pool {
+            background: #f8f9fa;
+            border-left: 3px solid #0176d3;
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9998;
+            display: none;
+        }
+        
+        .allocation-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 1200px;
+            height: 80%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            z-index: 9999;
+            display: none;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            height: calc(100% - 140px);
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .expanded-row {
+            background: #f8f9fa;
+            border-left: 4px solid #0176d3;
+        }
+        
+        .child-allocation-row {
+            border-left: 2px solid #62b543;
+            background: #f0f8f0;
+        }
+        
+        .budget-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f4fd 100%);
+            border: 1px solid #d8dde6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .allocation-warning {
+            background: #fef7e0;
+            border: 1px solid #fe9339;
+            color: #fe9339;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        
+        .success-message {
+            background: #d9f2e6;
+            border: 1px solid #4bca81;
+            color: #2e844a;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Salesforce Header -->
+    <div class="custom-header">
+        <div class="slds-container_large slds-container_center">
+            <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                <div class="slds-col">
+                    <div class="slds-media slds-media_center">
+                        <div class="slds-media__figure">
+                            <span class="slds-icon_container slds-icon-standard-budget">
+                                <svg class="slds-icon slds-icon_medium" aria-hidden="true">
+                                    <use xlink:href="/assets/icons/standard-sprite/svg/symbols.svg#budget"></use>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="slds-media__body">
+                            <h1 class="slds-text-heading_large slds-m-bottom_none">Budget B1</h1>
+                            <p class="slds-text-body_regular">2024 Annual Marketing Budget</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-col slds-no-flex">
+                    <div class="slds-button-group" role="group">
+                        <button class="slds-button slds-button_neutral">Edit</button>
+                        <button class="slds-button slds-button_neutral">Follow</button>
+                        <button class="slds-button slds-button_neutral">More Actions</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="slds-container_large slds-container_center slds-p-around_large">
+        <!-- Budget Details Card -->
+        <div class="budget-card slds-card">
+            <div class="slds-card__header">
+                <div class="slds-media slds-media_center">
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title slds-text-heading_small">Budget Details</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <div class="slds-grid slds-wrap slds-grid_pull-padded">
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Budget Name</label>
+                            <div class="slds-form-element__control">
+                                <div class="slds-text-body_regular">Budget B1</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Total Budget</label>
+                            <div class="slds-form-element__control">
+                                <div class="slds-text-body_regular amount-display">₹50,00,000</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small slds-m-top_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Budget Period</label>
+                            <div class="slds-form-element__control">
+                                <div class="slds-text-body_regular">Jan 2024 - Dec 2024</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small slds-m-top_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Status</label>
+                            <div class="slds-form-element__control">
+                                <span class="slds-badge slds-badge_success">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small slds-m-top_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Allocated Amount</label>
+                            <div class="slds-form-element__control">
+                                <div class="slds-text-body_regular amount-display">₹42,50,000</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small slds-m-top_medium">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label slds-text-color_weak">Remaining Amount</label>
+                            <div class="slds-form-element__control">
+                                <div class="slds-text-body_regular amount-display" style="color: #fe9339;">₹7,50,000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Budget Allocation Progress -->
+                <div class="slds-m-top_large">
+                    <label class="slds-form-element__label slds-text-color_weak">Budget Utilization</label>
+                    <div class="progress-bar slds-progress-bar slds-progress-bar_circular" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85">
+                        <span class="slds-progress-bar__value" style="width: 85%; background: #4bca81;"></span>
+                    </div>
+                    <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">85% allocated</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Pools Related List -->
+        <div class="slds-card pool-table">
+            <div class="slds-card__header">
+                <div class="slds-media slds-media_center">
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title slds-text-heading_small">Budget Pools (4)</h2>
+                    </div>
+                    <div class="slds-no-flex">
+                        <button class="slds-button slds-button_brand" onclick="openAllocationModal()">
+                            <svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
+                                <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#settings"></use>
+                            </svg>
+                            Manage Allocation
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-card__body slds-card__body_inner slds-p-around_none">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th class="slds-text-title_caps" scope="col">Pool Name</th>
+                            <th class="slds-text-title_caps" scope="col">Territory</th>
+                            <th class="slds-text-title_caps" scope="col">Allocated Amount</th>
+                            <th class="slds-text-title_caps" scope="col">Utilization</th>
+                            <th class="slds-text-title_caps" scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Pool Name">
+                                <div class="slds-truncate">Bangalore North Pool</div>
+                            </td>
+                            <td data-label="Territory">
+                                <span class="territory-tag">North Bangalore</span>
+                            </td>
+                            <td data-label="Allocated Amount">
+                                <div class="amount-display">₹12,50,000</div>
+                            </td>
+                            <td data-label="Utilization">
+                                <div class="slds-progress-bar slds-progress-bar_circular" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78">
+                                    <span class="slds-progress-bar__value" style="width: 78%; background: #4bca81;"></span>
+                                </div>
+                                <span class="slds-text-body_small">78%</span>
+                            </td>
+                            <td data-label="Status">
+                                <span class="slds-badge slds-badge_success">Active</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Pool Name">
+                                <div class="slds-truncate">Bangalore South Pool</div>
+                            </td>
+                            <td data-label="Territory">
+                                <span class="territory-tag">South Bangalore</span>
+                            </td>
+                            <td data-label="Allocated Amount">
+                                <div class="amount-display">₹10,00,000</div>
+                            </td>
+                            <td data-label="Utilization">
+                                <div class="slds-progress-bar slds-progress-bar_circular" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92">
+                                    <span class="slds-progress-bar__value" style="width: 92%; background: #fe9339;"></span>
+                                </div>
+                                <span class="slds-text-body_small">92%</span>
+                            </td>
+                            <td data-label="Status">
+                                <span class="slds-badge slds-badge_warning">High Usage</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Pool Name">
+                                <div class="slds-truncate">Bangalore East Pool</div>
+                            </td>
+                            <td data-label="Territory">
+                                <span class="territory-tag">East Bangalore</span>
+                            </td>
+                            <td data-label="Allocated Amount">
+                                <div class="amount-display">₹11,00,000</div>
+                            </td>
+                            <td data-label="Utilization">
+                                <div class="slds-progress-bar slds-progress-bar_circular" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65">
+                                    <span class="slds-progress-bar__value" style="width: 65%; background: #4bca81;"></span>
+                                </div>
+                                <span class="slds-text-body_small">65%</span>
+                            </td>
+                            <td data-label="Status">
+                                <span class="slds-badge slds-badge_success">Active</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Pool Name">
+                                <div class="slds-truncate">Bangalore West Pool</div>
+                            </td>
+                            <td data-label="Territory">
+                                <span class="territory-tag">West Bangalore</span>
+                            </td>
+                            <td data-label="Allocated Amount">
+                                <div class="amount-display">₹9,00,000</div>
+                            </td>
+                            <td data-label="Utilization">
+                                <div class="slds-progress-bar slds-progress-bar_circular" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="43">
+                                    <span class="slds-progress-bar__value" style="width: 43%; background: #4bca81;"></span>
+                                </div>
+                                <span class="slds-text-body_small">43%</span>
+                            </td>
+                            <td data-label="Status">
+                                <span class="slds-badge slds-badge_success">Active</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Allocation Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="closeAllocationModal()"></div>
+    <div class="allocation-modal" id="allocationModal">
+        <div class="modal-header">
+            <div>
+                <h2 class="slds-text-heading_medium">Manage Budget Allocation</h2>
+                <p class="slds-text-body_small slds-text-color_weak">Budget B1 - Total: ₹50,00,000</p>
+            </div>
+            <button class="slds-button slds-button_icon slds-button_icon-small" onclick="closeAllocationModal()">
+                <svg class="slds-button__icon" aria-hidden="true">
+                    <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <!-- Budget Summary -->
+            <div class="budget-summary">
+                <div class="slds-grid slds-wrap">
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-text-body_small slds-text-color_weak">Total Budget</div>
+                        <div class="slds-text-heading_small amount-display">₹50,00,000</div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-text-body_small slds-text-color_weak">Total Allocated</div>
+                        <div class="slds-text-heading_small amount-display" id="totalAllocated">₹42,50,000</div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-text-body_small slds-text-color_weak">Remaining</div>
+                        <div class="slds-text-heading_small amount-display" id="remainingBudget" style="color: #fe9339;">₹7,50,000</div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-text-body_small slds-text-color_weak">Allocation %</div>
+                        <div class="slds-text-heading_small amount-display" id="allocationPercent">85%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
+                <div class="slds-col">
+                    <button class="slds-button slds-button_neutral" onclick="allocateEvenly()">
+                        <svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
+                            <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#balance"></use>
+                        </svg>
+                        Allocate Evenly
+                    </button>
+                </div>
+                <div class="slds-col slds-no-flex">
+                    <div id="allocationMessage"></div>
+                </div>
+            </div>
+
+            <!-- Pool Allocation Table -->
+            <div class="slds-card">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th class="slds-text-title_caps" scope="col">Pool Name</th>
+                            <th class="slds-text-title_caps" scope="col">Territory</th>
+                            <th class="slds-text-title_caps" scope="col">Children</th>
+                            <th class="slds-text-title_caps" scope="col">Current Amount</th>
+                            <th class="slds-text-title_caps" scope="col">New Amount</th>
+                            <th class="slds-text-title_caps" scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poolAllocationTable">
+                        <!-- Pool 1: Bangalore North -->
+                        <tr class="pool-row" data-pool="north">
+                            <td>
+                                <div class="slds-media slds-media_small">
+                                    <div class="slds-media__figure">
+                                        <button class="slds-button slds-button_icon slds-button_icon-small" onclick="toggleChildren('north')">
+                                            <svg class="slds-button__icon" aria-hidden="true" id="chevron-north">
+                                                <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevronright"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-truncate">Bangalore North Pool</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="territory-tag">North Bangalore</span></td>
+                            <td>3 sub-pools</td>
+                            <td><div class="amount-display">₹12,50,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="1250000" onchange="updateAllocation()" />
+                            </td>
+                            <td>
+                                <button class="slds-button slds-button_neutral slds-button_small" onclick="toggleChildren('north')">
+                                    Manage Children
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- North Pool Children (initially hidden) -->
+                        <tr class="child-allocation-row slds-hide" data-parent="north">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">North Zone A</div>
+                            </td>
+                            <td>Hebbal, Yelahanka</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹4,50,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="450000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="north">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">North Zone B</div>
+                            </td>
+                            <td>RT Nagar, Sahakar Nagar</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹4,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="400000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="north">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">North Zone C</div>
+                            </td>
+                            <td>Mathikere, Malleshwaram</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹4,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="400000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+
+                        <!-- Pool 2: Bangalore South -->
+                        <tr class="pool-row" data-pool="south">
+                            <td>
+                                <div class="slds-media slds-media_small">
+                                    <div class="slds-media__figure">
+                                        <button class="slds-button slds-button_icon slds-button_icon-small" onclick="toggleChildren('south')">
+                                            <svg class="slds-button__icon" aria-hidden="true" id="chevron-south">
+                                                <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevronright"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-truncate">Bangalore South Pool</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="territory-tag">South Bangalore</span></td>
+                            <td>4 sub-pools</td>
+                            <td><div class="amount-display">₹10,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="1000000" onchange="updateAllocation()" />
+                            </td>
+                            <td>
+                                <button class="slds-button slds-button_neutral slds-button_small" onclick="toggleChildren('south')">
+                                    Manage Children
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- South Pool Children (initially hidden) -->
+                        <tr class="child-allocation-row slds-hide" data-parent="south">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">South Zone A</div>
+                            </td>
+                            <td>Koramangala, Indiranagar</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹3,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="300000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="south">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">South Zone B</div>
+                            </td>
+                            <td>BTM Layout, Jayanagar</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹2,50,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="250000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="south">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">South Zone C</div>
+                            </td>
+                            <td>Banashankari, Basavanagudi</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹2,50,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="250000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="south">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">South Zone D</div>
+                            </td>
+                            <td>JP Nagar, Electronic City</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹2,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="200000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+
+                        <!-- Pool 3: Bangalore East -->
+                        <tr class="pool-row" data-pool="east">
+                            <td>
+                                <div class="slds-media slds-media_small">
+                                    <div class="slds-media__figure">
+                                        <button class="slds-button slds-button_icon slds-button_icon-small" onclick="toggleChildren('east')">
+                                            <svg class="slds-button__icon" aria-hidden="true" id="chevron-east">
+                                                <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevronright"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-truncate">Bangalore East Pool</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="territory-tag">East Bangalore</span></td>
+                            <td>2 sub-pools</td>
+                            <td><div class="amount-display">₹11,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="1100000" onchange="updateAllocation()" />
+                            </td>
+                            <td>
+                                <button class="slds-button slds-button_neutral slds-button_small" onclick="toggleChildren('east')">
+                                    Manage Children
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- East Pool Children (initially hidden) -->
+                        <tr class="child-allocation-row slds-hide" data-parent="east">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">East Zone A</div>
+                            </td>
+                            <td>Whitefield, Marathahalli</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹6,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="600000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="east">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">East Zone B</div>
+                            </td>
+                            <td>HSR Layout, Sarjapur</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹5,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="500000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+
+                        <!-- Pool 4: Bangalore West -->
+                        <tr class="pool-row" data-pool="west">
+                            <td>
+                                <div class="slds-media slds-media_small">
+                                    <div class="slds-media__figure">
+                                        <button class="slds-button slds-button_icon slds-button_icon-small" onclick="toggleChildren('west')">
+                                            <svg class="slds-button__icon" aria-hidden="true" id="chevron-west">
+                                                <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevronright"></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-truncate">Bangalore West Pool</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="territory-tag">West Bangalore</span></td>
+                            <td>3 sub-pools</td>
+                            <td><div class="amount-display">₹9,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="900000" onchange="updateAllocation()" />
+                            </td>
+                            <td>
+                                <button class="slds-button slds-button_neutral slds-button_small" onclick="toggleChildren('west')">
+                                    Manage Children
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- West Pool Children (initially hidden) -->
+                        <tr class="child-allocation-row slds-hide" data-parent="west">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">West Zone A</div>
+                            </td>
+                            <td>Rajajinagar, Vijayanagar</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹3,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="300000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="west">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">West Zone B</div>
+                            </td>
+                            <td>Kengeri, Magadi Road</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹3,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="300000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="child-allocation-row slds-hide" data-parent="west">
+                            <td class="slds-p-left_large">
+                                <div class="slds-truncate">West Zone C</div>
+                            </td>
+                            <td>Peenya, Tumkur Road</td>
+                            <td>-</td>
+                            <td><div class="amount-display">₹3,00,000</div></td>
+                            <td>
+                                <input type="number" class="slds-input allocation-input" value="300000" onchange="updateAllocation()" />
+                            </td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <div class="slds-col">
+                <button class="slds-button slds-button_neutral" onclick="createNewBudgetPool()">
+                    <svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
+                        <use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#add"></use>
+                    </svg>
+                    Create New Budget Pool
+                </button>
+            </div>
+            <div class="slds-col slds-no-flex">
+                <div class="slds-button-group" role="group">
+                    <button class="slds-button slds-button_neutral" onclick="closeAllocationModal()">Cancel</button>
+                    <button class="slds-button slds-button_brand" onclick="saveAllocations()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal management
+        function openAllocationModal() {
+            document.getElementById('modalBackdrop').style.display = 'block';
+            document.getElementById('allocationModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAllocationModal() {
+            document.getElementById('modalBackdrop').style.display = 'none';
+            document.getElementById('allocationModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Toggle child pool visibility
+        function toggleChildren(poolId) {
+            const childRows = document.querySelectorAll(`[data-parent="${poolId}"]`);
+            const chevron = document.getElementById(`chevron-${poolId}`);
+            const isVisible = !childRows[0].classList.contains('slds-hide');
+            
+            childRows.forEach(row => {
+                if (isVisible) {
+                    row.classList.add('slds-hide');
+                    chevron.innerHTML = '<use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevronright"></use>';
+                } else {
+                    row.classList.remove('slds-hide');
+                    chevron.innerHTML = '<use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#chevrondown"></use>';
+                }
+            });
+        }
+
+        // Update allocation calculations
+        function updateAllocation() {
+            const inputs = document.querySelectorAll('.allocation-input');
+            let total = 0;
+            
+            inputs.forEach(input => {
+                total += parseInt(input.value) || 0;
+            });
+            
+            const totalBudget = 5000000; // ₹50,00,000
+            const remaining = totalBudget - total;
+            const percentage = Math.round((total / totalBudget) * 100);
+            
+            document.getElementById('totalAllocated').textContent = `₹${(total / 100000).toFixed(2)} L`;
+            document.getElementById('remainingBudget').textContent = `₹${(remaining / 100000).toFixed(2)} L`;
+            document.getElementById('allocationPercent').textContent = `${percentage}%`;
+            
+            // Show warning or success message
+            const messageDiv = document.getElementById('allocationMessage');
+            if (remaining < 0) {
+                messageDiv.innerHTML = '<div class="allocation-warning">⚠️ Budget exceeded by ₹' + (Math.abs(remaining) / 100000).toFixed(2) + ' L</div>';
+            } else if (remaining === 0) {
+                messageDiv.innerHTML = '<div class="success-message">✓ Budget fully allocated</div>';
+            } else {
+                messageDiv.innerHTML = '';
+            }
+        }
+
+        // Allocate evenly across pools
+        function allocateEvenly() {
+            const poolInputs = document.querySelectorAll('.pool-row input.allocation-input');
+            const totalBudget = 5000000; // ₹50,00,000
+            const amountPerPool = Math.floor(totalBudget / poolInputs.length);
+            
+            poolInputs.forEach(input => {
+                input.value = amountPerPool;
+            });
+            
+            updateAllocation();
+        }
+
+        // Create new budget pool
+        function createNewBudgetPool() {
+            alert('Create New Budget Pool functionality would open a form to add a new pool.');
+        }
+
+        // Save allocations
+        function saveAllocations() {
+            const totalAllocated = document.getElementById('totalAllocated').textContent;
+            alert(`Budget allocations saved successfully!\nTotal Allocated: ${totalAllocated}`);
+            closeAllocationModal();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAllocation();
+        });
+    </script>
+</body>
+</html>

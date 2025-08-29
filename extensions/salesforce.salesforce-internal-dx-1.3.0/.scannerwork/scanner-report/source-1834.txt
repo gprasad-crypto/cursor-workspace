@@ -1,0 +1,375 @@
+/**
+ * Download and extraction utility functions
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import * as https from 'https';
+import * as os from 'os';
+import * as unzipper from 'unzipper';
+import { createCategoryLogger } from './logger';
+import { ensureDirectoryExists, cleanupTempDir } from './fs-utils';
+
+const log = createCategoryLogger('mcp:download-utils');
+
+/**
+ * Downloads a file from the given URL to the specified destination path
+ */
+export function downloadFile(url: string, destinationPath: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    // Ensure the directory exists
+    const destinationDir = path.dirname(destinationPath);
+    ensureDirectoryExists(destinationDir);
+    
+    // Create write stream for the file
+    const file = fs.createWriteStream(destinationPath);
+    let isResolved = false;
+    
+    // Download the file with SSL verification disabled and timeout
+    const options = {
+      rejectUnauthorized: false, // Ignore SSL certificate verification
+      timeout: 30000 // 30 second timeout
+    };
+    
+    log.info(`Downloading file from ${url}...`);
+    
+    const request = https.get(url, options, (response) => {
+      if (response.statusCode !== 200) {
+        file.destroy();
+        fs.unlink(destinationPath, () => {});
+        const error = new Error(`Failed to download file, status code: ${response.statusCode}`);
+        if (!isResolved) {
+          isResolved = true;
+          reject(error);
+        }
+        return;
+      }
+      
+      // Handle response errors
+      response.on('error', (err: Error) => {
+        file.destroy();
+        fs.unlink(destinationPath, () => {});
+        log.error(`Response error: ${err.message}`);
+        if (!isResolved) {
+          isResolved = true;
+          reject(err);
+        }
+      });
+      
+      response.pipe(file);
+      
+      file.on('finish', () => {
+        file.close((err) => {
+          if (err) {
+            fs.unlink(destinationPath, () => {});
+            log.error(`File close error: ${err.message}`);
+            if (!isResolved) {
+              isResolved = true;
+              reject(err);
+            }
+          } else {
+            log.info('Download completed successfully');
+            if (!isResolved) {
+              isResolved = true;
+              resolve();
+            }
+          }
+        });
+      });
+      
+      file.on('error', (err: Error) => {
+        file.destroy();
+        fs.unlink(destinationPath, () => {});
+        log.error(`File write error: ${err.message}`);
+        if (!isResolved) {
+          isResolved = true;
+          reject(err);
+        }
+      });
+    });
+    
+    // Handle request errors
+    request.on('error', (err: Error) => {
+      file.destroy();
+      fs.unlink(destinationPath, () => {});
+      log.error(`Download failed: ${err.message}`);
+      if (!isResolved) {
+        isResolved = true;
+        reject(err);
+      }
+    });
+    
+    // Handle timeout
+    request.on('timeout', () => {
+      request.destroy();
+      file.destroy();
+      fs.unlink(destinationPath, () => {});
+      const timeoutError = new Error('Download timeout after 30 seconds');
+      log.error(`Download timeout: ${timeoutError.message}`);
+      if (!isResolved) {
+        isResolved = true;
+        reject(timeoutError);
+      }
+    });
+    
+    // Set timeout
+    request.setTimeout(30000);
+  });
+}
+
+/**
+ * Validates if a file is a valid ZIP file by checking its signature
+ * @param filePath Path to the file to validate
+ * @returns true if file appears to be a valid ZIP file
+ */
+export function isValidZipFile(filePath: string): boolean {
+  try {
+    if (!fs.existsSync(filePath)) {
+      return false;
+    }
+    
+    const buffer = fs.readFileSync(filePath, { encoding: null });
+    if (buffer.length < 4) {
+      return false;
+    }
+    
+    // Check for ZIP file signatures
+    // Standard ZIP: PK (0x504B)
+    // Empty ZIP: PK (0x504B) followed by 0x0506 or 0x0708
+    const signature = buffer.readUInt32LE(0);
+    const pkSignature = 0x04034b50; // "PK\x03\x04" - local file header
+    const pkEmptySignature = 0x06054b50; // "PK\x05\x06" - end of central directory
+    const pkSpannedSignature = 0x08074b50; // "PK\x07\x08" - data descriptor
+    
+    return signature === pkSignature || signature === pkEmptySignature || signature === pkSpannedSignature;
+  } catch (error) {
+    log.error(`Error validating ZIP file: ${error instanceof Error ? error.message : error}`);
+    return false;
+  }
+}
+
+/**
+ * Gets debug information about a downloaded file
+ * @param filePath Path to the file to inspect
+ * @returns Debug information string
+ */
+export function getFileDebugInfo(filePath: string): string {
+  try {
+    if (!fs.existsSync(filePath)) {
+      return 'File does not exist';
+    }
+    
+    const stats = fs.statSync(filePath);
+    const buffer = fs.readFileSync(filePath, { encoding: null });
+    const firstBytes = buffer.slice(0, Math.min(16, buffer.length));
+    const firstBytesHex = Array.from(firstBytes).map(b => b.toString(16).padStart(2, '0')).join(' ');
+    const firstBytesText = Array.from(firstBytes).map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.').join('');
+    
+    return `Size: ${stats.size} bytes, First 16 bytes (hex): ${firstBytesHex}, First 16 bytes (text): ${firstBytesText}`;
+  } catch (error) {
+    return `Error reading file: ${error instanceof Error ? error.message : error}`;
+  }
+}
+
+/**
+ * Downloads a file with fallback URLs. Tries each URL in order until one succeeds.
+ * @param urls Array of URLs to try in order of preference
+ * @param destinationPath Where to save the downloaded file
+ * @param maxRetriesPerUrl Number of retries per URL (default: 3)
+ * @returns Promise that resolves when download succeeds
+ */
+export function downloadFileWithFallback(
+  urls: string[], 
+  destinationPath: string, 
+  maxRetriesPerUrl: number = 3
+): Promise<void> {
+  return new Promise<void>(async (resolve, reject) => {
+    let lastError: Error | unknown;
+    
+    for (let urlIndex = 0; urlIndex < urls.length; urlIndex++) {
+      const url = urls[urlIndex];
+      const isLastUrl = urlIndex === urls.length - 1;
+      
+      log.info(`Attempting download from ${urlIndex === 0 ? 'primary' : 'fallback'} repository: ${url}`);
+      
+      // Try the current URL with retries
+      for (let retryCount = 0; retryCount < maxRetriesPerUrl; retryCount++) {
+        try {
+          if (retryCount > 0) {
+            const backoffTime = Math.pow(2, retryCount - 1) * 1000; // 1s, 2s, 4s
+            log.info(`Retry attempt ${retryCount}/${maxRetriesPerUrl} for URL ${urlIndex + 1} after ${backoffTime}ms delay`);
+            await new Promise(resolve => setTimeout(resolve, backoffTime));
+          }
+          
+          await downloadFile(url, destinationPath);
+          
+          // Validate that we actually got a ZIP file
+          if (!isValidZipFile(destinationPath)) {
+            const debugInfo = getFileDebugInfo(destinationPath);
+            const error = new Error(`Downloaded file is not a valid ZIP file. ${debugInfo}`);
+            
+            // Log detailed debug info only at debug level for troubleshooting
+            log.debug(`Invalid ZIP file from URL ${urlIndex + 1}: ${debugInfo}`);
+            
+            // Clean up invalid file
+            try {
+              fs.unlinkSync(destinationPath);
+            } catch (unlinkErr) {
+              log.warn(`Failed to delete invalid file: ${unlinkErr instanceof Error ? unlinkErr.message : unlinkErr}`);
+            }
+            
+            throw error;
+          }
+          
+          log.info(`Download and validation successful from ${urlIndex === 0 ? 'primary' : 'fallback'} repository`);
+          resolve();
+          return; // Success! Exit all loops
+          
+        } catch (downloadErr) {
+          lastError = downloadErr;
+          const isNotFound = downloadErr instanceof Error && 
+            (downloadErr.message.includes('status code: 404') || 
+             downloadErr.message.includes('status code: 403') ||
+             downloadErr.message.includes('Downloaded file is not a valid ZIP file')); // HTML error pages disguised as 200 OK
+          
+          // If it's a 404/403 (not found/forbidden) or invalid ZIP (likely HTML error page), don't retry the same URL
+          if (isNotFound) {
+            log.info(`File not available in ${urlIndex === 0 ? 'primary' : 'fallback'} repository, switching to ${urlIndex === 0 ? 'fallback' : 'next'} repository...`);
+            break; // Move to next URL
+          }
+          
+          // For other errors (network issues, timeouts), retry the same URL
+          if (retryCount < maxRetriesPerUrl - 1) {
+            log.warn(`Download attempt ${retryCount + 1} failed for URL ${urlIndex + 1}: ${downloadErr instanceof Error ? downloadErr.message : downloadErr}. Retrying...`);
+          } else {
+            log.error(`All ${maxRetriesPerUrl} retry attempts failed for URL ${urlIndex + 1}: ${downloadErr instanceof Error ? downloadErr.message : downloadErr}`);
+          }
+        }
+      }
+      
+      // If we reach here, all retries for the current URL failed
+      if (!isLastUrl) {
+        log.info(`Switching to ${urlIndex === 0 ? 'fallback' : 'next'} repository...`);
+      }
+    }
+    
+    // If we reach here, all URLs and retries failed
+    log.error(`Download failed from all ${urls.length} repositories after ${maxRetriesPerUrl} retries each`);
+    reject(lastError || new Error('Download failed from all available repositories'));
+  });
+}
+
+/**
+ * Codesigns a file on macOS
+ */
+export function codesignFile(filePath: string): Promise<void> {
+  return new Promise<void>((resolve) => {
+    if (process.platform !== 'darwin') {
+      resolve();
+      return;
+    }
+    
+    const { exec } = require('child_process');
+    const { promisify } = require('util');
+    
+    // Check if codesign is available
+    promisify(exec)('which codesign')
+      .then((result: {stdout: string; stderr: string}) => {
+        const codesignPath = result.stdout.trim();
+        return promisify(exec)(`codesign --sign - ${filePath}`);
+      })
+      .then((result: {stdout: string; stderr: string}) => {
+        resolve();
+      })
+      .catch((err: Error) => {
+        log.error(`Failed to codesign file: ${err.message}`);
+        log.error(`Codesign error details: ${JSON.stringify(err)}`);
+        log.info(`Continuing without codesign. This may affect functionality on macOS.`);
+        resolve(); // Continue anyway as codesigning is not critical
+      });
+  });
+}
+
+/**
+ * Unzips a file to the specified destination directory
+ */
+export function unzipFile(zipPath: string, destDir: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    ensureDirectoryExists(destDir);
+    
+    fs.createReadStream(zipPath)
+      .pipe(unzipper.Extract({ path: destDir }))
+      .on('close', async () => {
+        // Make the binary executable (Linux/macOS)
+        if (process.platform !== 'win32') {
+          try {
+            resolve();
+          } catch (err: unknown) {
+            log.error(`Extraction error: ${err}`);
+            reject(err);
+          }
+        } else {
+          resolve();
+        }
+      })
+      .on('error', (err: Error) => {
+        // Check if error is because file is busy (ETXTBSY)
+        if (err.message.includes('ETXTBSY')) {
+          log.warn(`File is busy during extraction. Using alternative extraction method...`);
+          extractWithFallback(zipPath, destDir)
+            .then(() => resolve())
+            .catch((fallbackErr) => {
+              log.error(`Alternative extraction also failed: ${fallbackErr.message}`);
+              reject(fallbackErr);
+            });
+        } else {
+          log.error(`Unzip failed: ${err.message}`);
+          reject(err);
+        }
+      });
+  });
+}
+
+/**
+ * Alternative extraction method for when the file is busy
+ */
+export function extractWithFallback(zipPath: string, destDir: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const { exec } = require('child_process');
+    const { promisify } = require('util');
+    
+    const execAsync = promisify(exec);
+    
+    // Get a temporary directory for extraction
+    const tempExtractDir = path.join(os.tmpdir(), `extraction-temp-${Date.now()}`);
+    
+    // Create temp directory if it doesn't exist
+    ensureDirectoryExists(tempExtractDir);
+    
+    // Try to use system unzip command instead
+    log.info(`Extracting to temporary directory: ${tempExtractDir}`);
+    
+    let extractCmd = '';
+    if (process.platform === 'win32') {
+      // Windows - use powershell to extract
+      extractCmd = `powershell -command "Expand-Archive -Path '${zipPath}' -DestinationPath '${tempExtractDir}' -Force"`;
+    } else {
+      // Linux/macOS - use unzip command
+      extractCmd = `unzip -o "${zipPath}" -d "${tempExtractDir}"`;
+    }
+    
+    execAsync(extractCmd)
+      .then(() => {
+        // After extraction, you'll need to provide the source file and destination file
+        // This function should be customized by the caller with specific file paths
+        resolve();
+      })
+      .catch((err: unknown) => {
+        log.error(`Alternative extraction failed: ${(err as Error).message}`);
+        
+        // Clean up temp directory
+        cleanupTempDir(tempExtractDir);
+        
+        reject(err);
+      });
+  });
+} 

@@ -1,0 +1,105 @@
+/**
+ * MCP Path utility functions
+ */
+import * as path from 'path';
+import * as os from 'os';
+
+// Constants for MCP adaptor configuration
+export const MCP_ADAPTOR_DIR = path.join(os.homedir(), '.mcp-adaptor');
+export const MCP_CONFIG_FILE = path.join(os.homedir(), '.cursor', 'mcp.json');
+export const MCP_ADAPTOR_NAME = 'mcp-adaptor';
+export const MCP_ADAPTOR_VERSION = 'v1.5.0';
+
+// Base download URLs for MCP adaptor (in order of preference)
+export const MCP_ADAPTOR_PRIMARY_URL = 'https://rpm.repo.local.sfdc.net/artifactory/generic-prod-gitsoma-codeai/codegenie/dist/';
+export const MCP_ADAPTOR_FALLBACK_URL = 'https://rpm.repo.local.sfdc.net/artifactory/generic-prod-gitsoma-codeai/mcp-adaptor/dist/';
+
+// Backwards compatibility
+export const MCP_ADAPTOR_BASE_URL = MCP_ADAPTOR_PRIMARY_URL;
+
+/**
+ * Utility functions for file path generation
+ */
+export const McpPathUtils = {
+  /**
+   * Gets the filename for the MCP adaptor binary
+   */
+  getBinaryFilename(platformStr: string, archStr: string): string {
+    return `${MCP_ADAPTOR_NAME}-${platformStr}-${archStr}`;
+  },
+
+  /**
+   * Gets the versioned filename for the MCP adaptor binary
+   */
+  getVersionedBinaryFilename(platformStr: string, archStr: string): string {
+    return `${MCP_ADAPTOR_NAME}-${MCP_ADAPTOR_VERSION}-${platformStr}-${archStr}`;
+  },
+
+  /**
+   * Gets the versioned filename for the MCP adaptor ZIP package
+   */
+  getZipFilename(platformStr: string, archStr: string): string {
+    return `${MCP_ADAPTOR_NAME}-${MCP_ADAPTOR_VERSION}-${platformStr}-${archStr}.zip`;
+  },
+  
+  /**
+   * Gets the full path to the MCP adaptor binary
+   */
+  getBinaryPath(platformStr: string, archStr: string): string {
+    return path.join(MCP_ADAPTOR_DIR, 'bin', this.getBinaryFilename(platformStr, archStr));
+  },
+  
+  /**
+   * Gets the full path to the versioned MCP adaptor binary
+   */
+  getVersionedBinaryPath(platformStr: string, archStr: string): string {
+    return path.join(MCP_ADAPTOR_DIR, 'bin', this.getVersionedBinaryFilename(platformStr, archStr));
+  },
+  
+  /**
+   * Gets the primary URL for downloading the MCP adaptor
+   */
+  getDownloadUrl(platformStr: string, archStr: string): string {
+    return `${MCP_ADAPTOR_PRIMARY_URL}${this.getZipFilename(platformStr, archStr)}`;
+  },
+
+  /**
+   * Gets the fallback URL for downloading the MCP adaptor
+   */
+  getFallbackDownloadUrl(platformStr: string, archStr: string): string {
+    return `${MCP_ADAPTOR_FALLBACK_URL}${this.getZipFilename(platformStr, archStr)}`;
+  },
+
+  /**
+   * Gets all available download URLs in order of preference
+   */
+  getAllDownloadUrls(platformStr: string, archStr: string): string[] {
+    return [
+      this.getDownloadUrl(platformStr, archStr),
+      this.getFallbackDownloadUrl(platformStr, archStr)
+    ];
+  }
+};
+
+/**
+ * Gets platform-specific strings for the MCP adaptor
+ * @returns An object containing platform and architecture strings
+ */
+export function getPlatformSpecificStrings(): { platformStr: string; archStr: string } {
+  const platform = process.platform;
+  const arch = process.arch;
+  
+  let platformStr = 'linux';
+  if (platform === 'darwin') {
+    platformStr = 'macos';
+  } else if (platform === 'win32') {
+    platformStr = 'win';
+  }
+  
+  let archStr = 'x64';
+  if (arch === 'arm64') {
+    archStr = 'arm64';
+  }
+  
+  return { platformStr, archStr };
+} 

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+    <servers>
+        <server>
+            <id>nexus</id>
+            <username>${env.NEXUS_USERNAME}</username>
+            <password>${env.NEXUS_PASSWORD}</password>
+        </server>
+        <server>
+            <id>project</id>
+            <username>${env.NEXUS_USERNAME}</username>
+            <password>${env.NEXUS_PASSWORD}</password>
+        </server>
+        <server>
+            <id>mule-releases</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mule-ee-releases</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mule-ee-dependencies</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mule-ee-thirdparty</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mule-ci-releases</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mule-public</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+        <server>
+            <id>mulesoft-private</id>
+            <username>${env.MULESOFT_PUBLIC_NEXUS_USERNAME_RW}</username>
+            <password>${env.MULESOFT_PUBLIC_NEXUS_PASSWORD_RW}</password>
+        </server>
+    </servers>
+    <mirrors>
+        <mirror>
+            <!-- This sends everything else to /public -->
+            <id>nexus</id>
+            <mirrorOf>*,!project,!repo.jenkins-ci.org</mirrorOf>
+            <url>${env.NEXUS_BASE_URL}/groups/public</url>
+        </mirror>
+    </mirrors>
+</settings>

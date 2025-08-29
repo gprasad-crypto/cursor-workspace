@@ -1,0 +1,34 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - https://devciaawci-new.slb.sfdc.net/:
+  - https://devciaawci-mirror.slb.sfdc.net/:
+  - https://devciaawci.slb.sfdc.net/:
+  - https://devsfcirelease.slb.sfdc.net/:
+  - https://devsetici.slb.sfdc.net/:
+  - https://livemessage-staging.slb.sfdc.net/:
+  - https://devautomatedcheckinci.slb.sfdc.net/:
+  - https://dev-sfcimetricsci.slb.sfdc.net/:
+  - https://chatbot-staging.slb.sfdc.net/:
+  - https://sfcirelease.dop.sfdc.net/:
+  - https://chatbotci.dop.sfdc.net/:
+  - https://dm-cici.dop.sfdc.net/:
+  - https://griddable-ci-cdci.dop.sfdc.net/:
+  - https://lightningdataci.dop.sfdc.net/:
+  - https://lightningperfci.dop.sfdc.net/:
+  - https://livemessageci.dop.sfdc.net/:
+  - https://metadataci.dop.sfdc.net/:
+  - https://raptorci.dop.sfdc.net/:
+  - https://sconelibci.dop.sfdc.net/:
+  - https://sfdc-commonsci.dop.sfdc.net/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/devciaaw/:
+  - https://sfcirelease.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/sfcirelease/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/chatbot/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/dm-ci/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/griddable-ci-cd/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/lightningdata/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/lightningperf/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/livemessage/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/metadata/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/raptor/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/sconelib/:
+  - https://sfciteam.sfci.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/sfdc-commons/:

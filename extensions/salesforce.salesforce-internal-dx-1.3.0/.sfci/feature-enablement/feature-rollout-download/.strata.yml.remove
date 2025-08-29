@@ -1,0 +1,11 @@
+---
+global:
+  email-reply-to: sfci-team+feature-rollout@salesforce.com
+stages:
+  build:
+    - step:
+        name: unit-test
+        image: dva-registry.internal.salesforce.com/sfci/docker-images/sfdc_centos7_python3.9
+        commands:
+          - pip3 install -r requirements.txt
+          - python3 validate_features.py validate_yaml_schema

@@ -1,0 +1,3 @@
+disableGlobally: false #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - dummy_org/(.*):

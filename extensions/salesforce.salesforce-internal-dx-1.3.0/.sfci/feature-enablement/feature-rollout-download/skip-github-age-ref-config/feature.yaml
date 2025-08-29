@@ -1,0 +1,15 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - CPT/(.*):
+  - Tableau/(.*):
+  - ma-neteng/(.*):
+  - ffx/(.*):
+  - netsec/(.*):
+  - netsec-private/(.*):  
+  - GovCloud-NetSec/(.*):  
+  - SystemsSecurity/(.*):
+  - salesforce-experience-platform-emu/(.*):
+      gitScmUrl: [github.com]
+  - edge-ad-ali/(.*):
+  - sf-industries/(.*):
+      gitScmUrl: [github.com]

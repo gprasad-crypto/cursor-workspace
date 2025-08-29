@@ -1,0 +1,7 @@
+projectKey=codeai.salesforce-internal-dx
+serverUrl=https://sonarqube.sfcq.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl
+serverVersion=9.9.7.96285
+branch=main
+dashboardUrl=https://sonarqube.sfcq.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/dashboard?id=codeai.salesforce-internal-dx&branch=main
+ceTaskId=AZeujhCTtMP1GixmNs-W
+ceTaskUrl=https://sonarqube.sfcq.buildndeliver-s.aws-esvc1-useast2.aws.sfdc.cl/api/ce/task?id=AZeujhCTtMP1GixmNs-W

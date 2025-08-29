@@ -1,0 +1,177 @@
+import * as vscode from 'vscode';
+import { readMcpConfig, writeMcpConfig } from '../helpers/config-utils';
+import { MCP_CONFIG_FILE } from '../helpers/mcp-path-utils';
+import { createCategoryLogger } from '../helpers/logger';
+import { onProfileChanged } from '../commands/selectProfileCommand';
+import { ProfileService, Profile } from '../services/profileService';
+import { ProfileSyncService } from '../services/profileSyncService';
+
+const log = createCategoryLogger('profileTreeProvider');
+
+export class ProfileTreeItem extends vscode.TreeItem {
+  constructor(
+    public readonly label: string,
+    public readonly collapsibleState: vscode.TreeItemCollapsibleState,
+    public readonly profileId?: string,
+    public readonly isManagement: boolean = false,
+    public readonly isCurrent: boolean = false
+  ) {
+    super(label, collapsibleState);
+    
+    if (!isManagement && profileId) {
+      this.tooltip = `Profile: ${this.label}\nID: ${profileId}${isCurrent ? ' (current)' : ''}`;
+      this.description = isCurrent ? '(current)' : '';
+      this.contextValue = isCurrent ? 'currentProfile' : 'profile';
+      this.iconPath = isCurrent ? 
+        new vscode.ThemeIcon('check', new vscode.ThemeColor('charts.green')) :
+        new vscode.ThemeIcon('plug');
+      
+      // Make profiles clickable to directly select them
+      this.command = {
+        command: 'salesforce-internal-dx.selectProfileDirectly',
+        title: 'Select Profile',
+        arguments: [this]
+      };
+    } else if (isManagement) {
+      this.contextValue = 'management';
+      if (profileId === 'REFRESH') {
+        this.iconPath = new vscode.ThemeIcon('refresh');
+        this.command = {
+          command: 'salesforce-internal-dx.refreshProfiles',
+          title: 'Refresh Profiles'
+        };
+      } else if (profileId === 'SETUP_MCP_ADAPTOR') {
+        this.iconPath = new vscode.ThemeIcon('tools');
+        this.command = {
+          command: 'salesforce-internal-dx.setupMcpAdaptor',
+          title: 'Setup MCP Adaptor'
+        };
+      } else if (profileId === 'AI_EXCHANGE_WEBSITE') {
+        this.iconPath = new vscode.ThemeIcon('globe');
+        this.command = {
+          command: 'salesforce-internal-dx.openAiExchangeWebsite',
+          title: 'Open AI Exchange Portal'
+        };
+      }
+    }
+  }
+}
+
+export class ProfileTreeProvider implements vscode.TreeDataProvider<ProfileTreeItem> {
+  private _onDidChangeTreeData: vscode.EventEmitter<ProfileTreeItem | undefined | null | void> = new vscode.EventEmitter<ProfileTreeItem | undefined | null | void>();
+  readonly onDidChangeTreeData: vscode.Event<ProfileTreeItem | undefined | null | void> = this._onDidChangeTreeData.event;
+
+  private profiles: Profile[] = [];
+  private currentProfileId: string | null = null;
+  private disposables: vscode.Disposable[] = [];
+  private profileService: ProfileService;
+  private profileSyncService: ProfileSyncService;
+
+  constructor(skipInitialLoad: boolean = false) {
+    this.profileService = ProfileService.getInstance();
+    this.profileSyncService = ProfileSyncService.getInstance();
+    
+    if (!skipInitialLoad) {
+      this.loadProfiles();
+    }
+    
+    // Listen for profile changes from other components
+    this.disposables.push(onProfileChanged((profileId) => {
+      this.currentProfileId = profileId;
+      this._onDidChangeTreeData.fire();
+    }));
+
+    // Listen for profile selection from the sync service
+    this.disposables.push(this.profileSyncService.onProfileSelected((profileId) => {
+      this.currentProfileId = profileId;
+      this._onDidChangeTreeData.fire();
+    }));
+
+    // Listen for profile data changes from the service
+    this.disposables.push(this.profileService.onProfilesChanged((profiles) => {
+      this.profiles = profiles;
+      this._onDidChangeTreeData.fire();
+    }));
+  }
+
+  refresh(): void {
+    this.loadProfiles();
+    this._onDidChangeTreeData.fire();
+  }
+
+  dispose(): void {
+    this.disposables.forEach(d => d.dispose());
+  }
+
+  getTreeItem(element: ProfileTreeItem): vscode.TreeItem {
+    return element;
+  }
+
+  getChildren(element?: ProfileTreeItem): Thenable<ProfileTreeItem[]> {
+    if (!element) {
+      // Root level - show all profiles in a flat list
+      return Promise.resolve(this.getAllItems());
+    } else {
+      // No children for any items
+      return Promise.resolve([]);
+    }
+  }
+
+  private getAllItems(): ProfileTreeItem[] {
+    const items: ProfileTreeItem[] = [];
+    
+ 
+    // Add all profiles in a flat list
+    this.profiles.forEach(profile => {
+      const isCurrentProfile = profile.id === this.currentProfileId;
+      items.push(new ProfileTreeItem(
+        profile.name || 'Unnamed Profile',
+        vscode.TreeItemCollapsibleState.None,
+        profile.id,
+        false,
+        isCurrentProfile
+      ));
+    });
+    
+    // Add management options at the end
+    items.push(new ProfileTreeItem(
+      'Refresh Profiles',
+      vscode.TreeItemCollapsibleState.None,
+      'REFRESH',
+      true,
+      false
+    ));
+    
+    items.push(new ProfileTreeItem(
+      'Setup MCP Adaptor',
+      vscode.TreeItemCollapsibleState.None,
+      'SETUP_MCP_ADAPTOR',
+      true,
+      false
+    ));
+    items.push(new ProfileTreeItem(
+      'AI Exchange Portal',
+      vscode.TreeItemCollapsibleState.None,
+      'AI_EXCHANGE_WEBSITE',
+      true,
+      false
+    ));
+    
+    
+    return items;
+  }
+
+  private async loadProfiles(): Promise<void> {
+    try {
+      // Load current profile
+      const currentProfile = this.profileService.getCurrentProfile();
+      this.currentProfileId = currentProfile.profileId;
+      
+      // Load profiles from service
+      this.profiles = await this.profileService.getProfiles();
+    } catch (error) {
+      log.error(`Error loading profiles: ${error}`);
+      this.profiles = [];
+    }
+  }
+} 

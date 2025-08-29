@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dreamforce 2025 - Event Record Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', Arial, sans-serif;
+            background-color: var(--slds-g-color-neutral-base-95, #f3f2f2);
+            color: var(--slds-g-color-neutral-base-10, #181818);
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: var(--slds-g-color-neutral-base-100, #ffffff);
+            min-height: 100vh;
+        }
+
+        /* Salesforce Header */
+        .salesforce-header {
+            background: #032d60;
+            color: white;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+
+        .salesforce-header .left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .salesforce-header .right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sf-logo {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            background: white;
+            border-bottom: 1px solid #c9c7c5;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item {
+            color: #0176d3;
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.25rem;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #f3f2f2;
+        }
+
+        .nav-item.active {
+            background: #e8f4f9;
+            font-weight: 600;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            background: #f3f2f2;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #c9c7c5;
+        }
+
+        .breadcrumb a {
+            color: #0176d3;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Record Header */
+        .record-header {
+            background: white;
+            padding: 1.5rem;
+            border-bottom: 1px solid #c9c7c5;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .record-header-top {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .record-icon {
+            width: 40px;
+            height: 40px;
+            background: #0176d3;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .record-title {
+            flex: 1;
+        }
+
+        .record-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 0.25rem;
+        }
+
+        .record-type {
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #c9c7c5;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            background: white;
+            color: #032d60;
+        }
+
+        .btn:hover {
+            background: #f8f9fa;
+            border-color: #0176d3;
+        }
+
+        .btn-primary {
+            background: #0176d3;
+            color: white;
+            border-color: #0176d3;
+        }
+
+        .btn-primary:hover {
+            background: #032d60;
+            border-color: #032d60;
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-item strong {
+            color: #666;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Tab Navigation */
+        .tab-container {
+            background: white;
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid #c9c7c5;
+            overflow-x: auto;
+        }
+
+        .tab-item {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #666;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-item:hover {
+            color: #0176d3;
+            background: #f8f9fa;
+        }
+
+        .tab-item.active {
+            color: #0176d3;
+            border-bottom-color: #0176d3;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Related List Container */
+        .related-list-container {
+            padding: 1.5rem;
+        }
+
+        .related-list {
+            background: white;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #c9c7c5;
+            margin-bottom: 2rem;
+        }
+
+        .related-list-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #c9c7c5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 0.375rem 0.375rem 0 0;
+        }
+
+        .related-list-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #032d60;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .related-list-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #032d60;
+            border-bottom: 1px solid #c9c7c5;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e5e5;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-badge.draft {
+            background: #f3f2f2;
+            color: #666;
+            border: 1px solid #c9c7c5;
+        }
+
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-badge.scheduled {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-badge.sent {
+            background: #cce5ff;
+            color: #004085;
+            border: 1px solid #99d3ff;
+        }
+
+        .status-badge.paused {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #c9c7c5;
+            border-radius: 0.25rem;
+            background: white;
+            color: #032d60;
+            text-decoration: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f8f9fa;
+            border-color: #0176d3;
+            color: #0176d3;
+        }
+
+        .action-btn.primary {
+            background: #0176d3;
+            color: white;
+            border-color: #0176d3;
+        }
+
+        .action-btn.primary:hover {
+            background: #032d60;
+            border-color: #032d60;
+        }
+
+        /* Record Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 0.375rem;
+            padding: 1.5rem;
+            border: 1px solid #c9c7c5;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .summary-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #032d60;
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #032d60;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+            }
+
+            .record-header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .record-details {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .tab-nav {
+                overflow-x: auto;
+            }
+
+            .related-list-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .data-table {
+                font-size: 0.8125rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .action-btn {
+                font-size: 0.7rem;
+                padding: 0.25rem 0.5rem;
+            }
+        }
+
+        /* Hide scrollbar for tab navigation */
+        .tab-nav::-webkit-scrollbar {
+            height: 2px;
+        }
+
+        .tab-nav::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .tab-nav::-webkit-scrollbar-thumb {
+            background: #c9c7c5;
+            border-radius: 2px;
+        }
+
+        .tab-nav::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #032d60;
+        }
+
+        .empty-state p {
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Salesforce Header -->
+        <div class="salesforce-header">
+            <div class="left">
+                <div class="sf-logo">⚡ Salesforce</div>
+                <div>Sales Cloud</div>
+            </div>
+            <div class="right">
+                <div>🔔</div>
+                <div>⚙️</div>
+                <div>John Smith</div>
+            </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <div class="nav-bar">
+            <a href="#" class="nav-item">Home</a>
+            <a href="#" class="nav-item">Opportunities</a>
+            <a href="#" class="nav-item">Accounts</a>
+            <a href="#" class="nav-item">Contacts</a>
+            <a href="#" class="nav-item active">Events</a>
+            <a href="#" class="nav-item">Campaigns</a>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="#">Events</a> / <a href="#">All Events</a> / Dreamforce 2025
+        </div>
+
+        <!-- Record Header -->
+        <div class="record-header">
+            <div class="record-header-top">
+                <div class="record-icon">🎯</div>
+                <div class="record-title">
+                    <h1>Dreamforce 2025</h1>
+                    <div class="record-type">Event • Created by John Smith • Last modified 2 days ago</div>
+                </div>
+                <div class="record-actions">
+                    <button class="btn">✏️ Edit</button>
+                    <button class="btn">📤 Share</button>
+                    <button class="btn">⭐ Follow</button>
+                    <button class="btn btn-primary">🎯 Clone Event</button>
+                </div>
+            </div>
+            
+            <div class="record-details">
+                <div class="detail-item">
+                    <strong>Event Status</strong>
+                    <span class="status-badge active">Active</span>
+                </div>
+                <div class="detail-item">
+                    <strong>Start Date</strong>
+                    September 17, 2025
+                </div>
+                <div class="detail-item">
+                    <strong>End Date</strong>
+                    September 19, 2025
+                </div>
+                <div class="detail-item">
+                    <strong>Location</strong>
+                    Moscone Center, San Francisco
+                </div>
+                <div class="detail-item">
+                    <strong>Expected Attendees</strong>
+                    150,000
+                </div>
+                <div class="detail-item">
+                    <strong>Event Owner</strong>
+                    Sarah Johnson
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Container -->
+        <div class="tab-container">
+            <div class="tab-nav">
+                <button class="tab-item" onclick="showTab('details')">Details</button>
+                <button class="tab-item" onclick="showTab('activity')">Activity</button>
+                <button class="tab-item" onclick="showTab('sessions')">Sessions</button>
+                <button class="tab-item" onclick="showTab('attendees')">Attendees</button>
+                <button class="tab-item" onclick="showTab('speakers')">Speakers</button>
+                <button class="tab-item active" onclick="showTab('more-related')">More Related</button>
+                <button class="tab-item" onclick="showTab('notes')">Notes & Attachments</button>
+            </div>
+
+            <!-- Details Tab -->
+            <div id="details" class="tab-content">
+                <div class="related-list-container">
+                    <div class="summary-cards">
+                        <div class="summary-card">
+                            <h3>Event Overview</h3>
+                            <div class="summary-item">
+                                <span class="summary-label">Total Sessions</span>
+                                <span class="summary-value">450</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Keynote Speakers</span>
+                                <span class="summary-value">12</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Sponsor Partners</span>
+                                <span class="summary-value">85</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Venues</span>
+                                <span class="summary-value">4</span>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-card">
+                            <h3>Registration Metrics</h3>
+                            <div class="summary-item">
+                                <span class="summary-label">Registered</span>
+                                <span class="summary-value">142,750</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Confirmed</span>
+                                <span class="summary-value">138,900</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">VIP Attendees</span>
+                                <span class="summary-value">2,100</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Press & Media</span>
+                                <span class="summary-value">450</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Tab -->
+            <div id="activity" class="tab-content">
+                <div class="related-list-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <h3>No Activity History</h3>
+                        <p>Activity and timeline information will appear here as the event progresses.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Tab -->
+            <div id="sessions" class="tab-content">
+                <div class="related-list-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎤</div>
+                        <h3>Sessions Management</h3>
+                        <p>Session scheduling and management tools will be available here.</p>
+                        <button class="btn btn-primary">Manage Sessions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendees Tab -->
+            <div id="attendees" class="tab-content">
+                <div class="related-list-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <h3>Attendee Management</h3>
+                        <p>Attendee registration and check-in management tools.</p>
+                        <button class="btn btn-primary">View Attendees</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speakers Tab -->
+            <div id="speakers" class="tab-content">
+                <div class="related-list-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎙️</div>
+                        <h3>Speaker Coordination</h3>
+                        <p>Speaker management and coordination portal.</p>
+                        <button class="btn btn-primary">Manage Speakers</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- More Related Tab -->
+            <div id="more-related" class="tab-content active">
+                <div class="related-list-container">
+                    <!-- Distribution Related List -->
+                    <div class="related-list">
+                        <div class="related-list-header">
+                            <div class="related-list-title">
+                                📧 Distribution
+                                <span style="color: #666; font-weight: normal; font-size: 0.875rem;">(8)</span>
+                            </div>
+                            <div class="related-list-actions">
+                                <button class="btn btn-sm">🔍 View All</button>
+                                <button class="btn btn-sm btn-primary">➕ New Distribution</button>
+                            </div>
+                        </div>
+                        
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Distribution Type</th>
+                                    <th>Status</th>
+                                    <th>Audience</th>
+                                    <th>Last Modified</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>Welcome Email Campaign</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Pre-event communication</span>
+                                    </td>
+                                    <td><span class="status-badge sent">Sent</span></td>
+                                    <td>
+                                        <strong>All Attendees</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">142,750 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 15, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Sarah Johnson</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn">📊 View Report</button>
+                                            <button class="action-btn">📄 Clone</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Session Reminder</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Daily agenda notifications</span>
+                                    </td>
+                                    <td><span class="status-badge scheduled">Scheduled</span></td>
+                                    <td>
+                                        <strong>Registered Attendees</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">138,900 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 18, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Mike Chen</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn primary">📤 Send Now</button>
+                                            <button class="action-btn">⏸️ Pause</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>VIP Invitation</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Exclusive access invite</span>
+                                    </td>
+                                    <td><span class="status-badge active">Active</span></td>
+                                    <td>
+                                        <strong>VIP List</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">2,100 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 20, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Jennifer Liu</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn primary">📤 Send Now</button>
+                                            <button class="action-btn">📊 View Report</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Sponsor Showcase</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Partner promotion campaign</span>
+                                    </td>
+                                    <td><span class="status-badge draft">Draft</span></td>
+                                    <td>
+                                        <strong>All Attendees</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">142,750 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 22, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Alex Thompson</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn primary">📝 Edit</button>
+                                            <button class="action-btn">👁️ Preview</button>
+                                            <button class="action-btn">📤 Send</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Post-Event Survey</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Feedback collection</span>
+                                    </td>
+                                    <td><span class="status-badge paused">Paused</span></td>
+                                    <td>
+                                        <strong>Event Attendees</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">0 recipients (TBD)</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 10, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Sarah Johnson</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn">▶️ Resume</button>
+                                            <button class="action-btn">📊 View Report</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Thank You Message</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Post-event appreciation</span>
+                                    </td>
+                                    <td><span class="status-badge scheduled">Scheduled</span></td>
+                                    <td>
+                                        <strong>All Attendees</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">142,750 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 23, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Sarah Johnson</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn">📊 View Report</button>
+                                            <button class="action-btn">⏸️ Pause</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Mobile App Push</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Real-time notifications</span>
+                                    </td>
+                                    <td><span class="status-badge active">Active</span></td>
+                                    <td>
+                                        <strong>App Users</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">89,450 recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 25, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by David Park</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn primary">📤 Send Now</button>
+                                            <button class="action-btn">📊 View Report</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Emergency Alert System</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Critical announcements</span>
+                                    </td>
+                                    <td><span class="status-badge draft">Draft</span></td>
+                                    <td>
+                                        <strong>All Stakeholders</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">150,000+ recipients</span>
+                                    </td>
+                                    <td>
+                                        <strong>Dec 26, 2024</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">by Emergency Team</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-btn">📝 Edit</button>
+                                            <button class="action-btn primary">📤 Send Now</button>
+                                            <button class="action-btn">👁️ Preview</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Additional Related Lists -->
+                    <div class="related-list">
+                        <div class="related-list-header">
+                            <div class="related-list-title">
+                                📋 Event Tasks
+                                <span style="color: #666; font-weight: normal; font-size: 0.875rem;">(12)</span>
+                            </div>
+                            <div class="related-list-actions">
+                                <button class="btn btn-sm">🔍 View All</button>
+                                <button class="btn btn-sm btn-primary">➕ New Task</button>
+                            </div>
+                        </div>
+                        
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Task Name</th>
+                                    <th>Priority</th>
+                                    <th>Assigned To</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>Finalize Keynote Setup</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Main stage configuration</span>
+                                    </td>
+                                    <td><span class="status-badge" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">High</span></td>
+                                    <td>
+                                        <strong>Tech Team</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Mark Stevens</span>
+                                    </td>
+                                    <td>
+                                        <strong>Jan 5, 2025</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">3 days remaining</span>
+                                    </td>
+                                    <td><span class="status-badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">In Progress</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Security Briefing</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Staff safety protocols</span>
+                                    </td>
+                                    <td><span class="status-badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">Medium</span></td>
+                                    <td>
+                                        <strong>Security Team</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Lisa Chang</span>
+                                    </td>
+                                    <td>
+                                        <strong>Jan 8, 2025</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">6 days remaining</span>
+                                    </td>
+                                    <td><span class="status-badge draft">Not Started</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="related-list">
+                        <div class="related-list-header">
+                            <div class="related-list-title">
+                                💰 Budget Items
+                                <span style="color: #666; font-weight: normal; font-size: 0.875rem;">(25)</span>
+                            </div>
+                            <div class="related-list-actions">
+                                <button class="btn btn-sm">🔍 View All</button>
+                                <button class="btn btn-sm btn-primary">➕ New Budget Item</button>
+                            </div>
+                        </div>
+                        
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Budgeted Amount</th>
+                                    <th>Actual Amount</th>
+                                    <th>Variance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <strong>Venue Rental</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">Moscone Center</span>
+                                    </td>
+                                    <td><strong>$2,500,000</strong></td>
+                                    <td><strong>$2,450,000</strong></td>
+                                    <td style="color: #155724;"><strong>-$50,000</strong></td>
+                                    <td><span class="status-badge" style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb;">Paid</span></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Catering Services</strong><br>
+                                        <span style="color: #666; font-size: 0.8125rem;">All meal services</span>
+                                    </td>
+                                    <td><strong>$1,200,000</strong></td>
+                                    <td><strong>$1,185,500</strong></td>
+                                    <td style="color: #155724;"><strong>-$14,500</strong></td>
+                                    <td><span class="status-badge" style="background: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">Approved</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Tab -->
+            <div id="notes" class="tab-content">
+                <div class="related-list-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <h3>Notes & Attachments</h3>
+                        <p>Event documentation and file attachments.</p>
+                        <button class="btn btn-primary">Add Note</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tab items
+            const tabItems = document.querySelectorAll('.tab-item');
+            tabItems.forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedTab = document.getElementById(tabName);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            // Add active class to clicked tab item
+            event.target.classList.add('active');
+        }
+
+        // Initialize with "More Related" tab active
+        document.addEventListener('DOMContentLoaded', function() {
+            showTab('more-related');
+        });
+
+        // Simulate dynamic updates
+        function simulateUpdates() {
+            // This would connect to real Salesforce data in production
+            console.log('Connected to Salesforce platform for real-time updates');
+        }
+
+        // Action handlers
+        function editDistribution(id) {
+            alert(`Edit distribution: ${id}`);
+        }
+
+        function sendDistribution(id) {
+            alert(`Send distribution: ${id}`);
+        }
+
+        function viewReport(id) {
+            alert(`View report for distribution: ${id}`);
+        }
+
+        function pauseDistribution(id) {
+            alert(`Pause distribution: ${id}`);
+        }
+
+        function resumeDistribution(id) {
+            alert(`Resume distribution: ${id}`);
+        }
+
+        function previewDistribution(id) {
+            alert(`Preview distribution: ${id}`);
+        }
+
+        function cloneDistribution(id) {
+            alert(`Clone distribution: ${id}`);
+        }
+
+        // Initialize
+        simulateUpdates();
+    </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+import * as https from 'https';
+import * as vscode from 'vscode';
+import { minimatch } from 'minimatch'
+import * as path from 'path';
+import * as semver from 'semver'
+import { createCategoryLogger } from '../helpers/logger';
+import { ExtensionUpdater } from './absrtract-extension-updater';
+import { 
+    ExtensionChanel, 
+    ExtensionUpdaterOptions, 
+    ExtensionVersion, 
+    EXTENSION_PRIMARY_DOWNLOAD_URL, 
+    EXTENSION_FALLBACK_DOWNLOAD_URL 
+} from './interfaces';
+
+// Track the last time we logged a message to avoid duplicates
+const logDebounce = {
+    checkingUpdates: 0,
+    foundVersion: {} as Record<string, number>
+};
+
+// Create a category logger for the updater
+const log = createCategoryLogger('updater');
+
+export class CodeGenieExtensionUpdater extends ExtensionUpdater {
+    constructor(context: vscode.ExtensionContext, options: ExtensionUpdaterOptions) {
+        super(context, options);
+    }
+
+    async getVersion(): Promise<ExtensionVersion> {
+        const storeEndpoint = ExtensionChanel.Release;
+        const channelName = "release" as "release" | "beta" //this.options.channel.toLocaleLowerCase()
+        const primaryDownloadBase = EXTENSION_PRIMARY_DOWNLOAD_URL;
+        const fallbackDownloadBase = EXTENSION_FALLBACK_DOWNLOAD_URL;
+        
+        // Debounce log messages to avoid duplicates (5 second interval)
+        const now = Date.now();
+        if (now - logDebounce.checkingUpdates > 5000) {
+            log.info(`checking channel ${channelName} for updates...`);
+            logDebounce.checkingUpdates = now;
+        }
+
+        return new Promise<ExtensionVersion>((resolve, reject) => {
+            let isResolved = false;
+            
+            const request = https.get(storeEndpoint, {
+                headers: {
+                    Accept: '*/*',
+                },
+                timeout: 30000,
+                rejectUnauthorized: false // Ignore SSL certificate verification
+            }, (resp) => {
+                // Handle response errors
+                resp.on('error', (err: Error) => {
+                    log.error(`Response error: ${err.message}`);
+                    if (!isResolved) {
+                        isResolved = true;
+                        reject(err);
+                    }
+                });
+                
+                let data = '';
+                resp.on('data', (chunk) => {
+                    data += chunk;
+                });
+                resp.on('end', () => {
+                    try {
+                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                        if (resp.statusCode! > 299) {
+                            if (!isResolved) {
+                                isResolved = true;
+                                reject(new Error('no updates found'));
+                            }
+                            return;
+                        }
+                        const repo = JSON.parse(data);
+                        let version = "0.0.0";
+                        let downloadPath: vscode.Uri = vscode.Uri.parse("");
+                        let fallbackDownloadPath: vscode.Uri = vscode.Uri.parse("");
+                        repo.children.forEach((f: { uri: string; folder: boolean; }) => {
+                            if (f.folder == true) {
+                                return;
+                            }
+                            const fpath = path.parse(f.uri)
+                            if (minimatch(f.uri, '/salesforce-internal-dx-*.zip')) {
+                                const versionString = fpath.name.replace("salesforce-internal-dx-", "");
+                                if (semver.valid(versionString)) {
+                                    const parsedVer = semver.parse(versionString);
+                                    const isPreRelease = (parsedVer?.prerelease != undefined && parsedVer?.prerelease.length > 0);
+
+                                    if ((isPreRelease && channelName==="release") || (!isPreRelease && channelName==="beta")) {
+                                        return;
+                                    }
+                                    
+                                    const diffVer = semver.diff(versionString, version)
+                                    if(diffVer && semver.gt(versionString, version)) {
+                                        version = versionString
+                                        downloadPath = vscode.Uri.parse(primaryDownloadBase + f.uri)
+                                        fallbackDownloadPath = vscode.Uri.parse(fallbackDownloadBase + f.uri)
+                                    }
+
+                                }
+                            }
+                        });
+                        if (semver.valid(version)) {
+                            // Debounce version found logs as well (per version)
+                            if (!logDebounce.foundVersion[version] || now - logDebounce.foundVersion[version] > 5000) {
+                                log.info(`found ${version}`);
+                                logDebounce.foundVersion[version] = now;
+                            }
+                            if (!isResolved) {
+                                isResolved = true;
+                                resolve({ 
+                                    version, 
+                                    downloadUrl: downloadPath, 
+                                    fallbackDownloadUrl: fallbackDownloadPath,
+                                    when: new Date().getTime() 
+                                });
+                            }
+                        } else {
+                            if (!isResolved) {
+                                isResolved = true;
+                                reject(new Error('error parsing version'));
+                            }
+                        }
+                    } catch (parseError) {
+                        log.error(`Error parsing response: ${parseError}`);
+                        if (!isResolved) {
+                            isResolved = true;
+                            reject(parseError);
+                        }
+                    }
+                });
+            });
+            
+            // Handle request errors
+            request.on('error', (err) => {
+                if (err instanceof Error) {
+                    log.error(`unable to download ${channelName}: ${err.message}`);
+                }
+                if (!isResolved) {
+                    isResolved = true;
+                    reject(err);
+                }
+            });
+            
+            // Handle timeout
+            request.on('timeout', () => {
+                request.destroy();
+                const timeoutError = new Error('Request timeout after 30 seconds');
+                log.error(`Request timeout: ${timeoutError.message}`);
+                if (!isResolved) {
+                    isResolved = true;
+                    reject(timeoutError);
+                }
+            });
+            
+            // Set timeout
+            request.setTimeout(30000);
+        });
+    }
+
+    protected getCurrentVersion() {
+        return this.extensionManifest.version
+    }
+
+    /**
+     * Checks if the current version has drifted significantly (more than 3 minor versions)
+     * behind the latest version, and restarts extensions if needed
+     * @param latestVersion The latest available version
+     * @returns True if significant drift was detected and extensions restarted
+     */
+    async checkVersionDriftAndRestart(latestVersion: string): Promise<boolean> {
+        const currentVersion = this.getCurrentVersion();
+        log.info(`Checking version drift: current=${currentVersion}, latest=${latestVersion}`);
+        
+        if (!semver.valid(currentVersion) || !semver.valid(latestVersion)) {
+            return false;
+        }
+        
+        // Calculate the difference between versions
+        const currentParsed = semver.parse(currentVersion);
+        const latestParsed = semver.parse(latestVersion);
+        
+        if (!currentParsed || !latestParsed) {
+            return false;
+        }
+        
+        // Check if minor version is significantly behind (more than 3)
+        // regardless of major version
+        if (latestParsed.minor - currentParsed.minor > 3) {
+            log.info(`Minor version drift detected: ${currentVersion} is more than 3 minor versions behind ${latestVersion}`);
+            
+            // Restart/refresh extensions
+            await vscode.commands.executeCommand('workbench.action.restartExtensionHost');
+            return true;
+        }
+        
+        // Check if major version is more than 1 behind
+        if (latestParsed.major - currentParsed.major > 1) {
+            log.info(`Major version drift detected: ${currentVersion} is more than 1 major version behind ${latestVersion}`);
+            
+            // Restart/refresh extensions
+            await vscode.commands.executeCommand('workbench.action.restartExtensionHost');
+            return true;
+        }
+        
+        return false;
+    }
+}

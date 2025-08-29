@@ -1,0 +1,8 @@
+#!/bin/bash
+
+mkdir -p dist
+#echo "{\"currentVersion\": \"$1\",\"downloadUrl\": \"https://rpm.repo.local.sfdc.net/artifactory/generic-prod-gitsoma-codeai-cache/codegenie-vscode-extension/artifacts/codegenie-$1.zip\"}" > dist/vscPluginInfo-$2.json
+#zip -qj dist/vscPluginInfo-$1.zip dist/vscPluginInfo-$1.json
+cp dist/salesforce-internal-dx-$1.vsix dist/salesforce-internal-dx-$1.zip
+
+

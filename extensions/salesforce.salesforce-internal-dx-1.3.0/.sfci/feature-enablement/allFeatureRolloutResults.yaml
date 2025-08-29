@@ -1,0 +1,169 @@
+{disableFalcon_python-packages: false, shouldBlockFalcon_terraform-third-party-publish: false,
+  description_privilege-docker-sock: 'disableGlobally is set to true, list will act
+    as allow list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to false', allowFeatureToRun_lock-the-line: true, disableFalcon_docker-compose-latest: false,
+  metadata_sc-publish: null, shouldBlockFalcon_push-dev-artifacts-amg: false, allowFeatureToRun_dva-namespace-migration: true,
+  metadata_credential-scanning: null, allowFeatureToRun_enable-ali-gtc-block: false,
+  disableFalcon_bypass-execute-pipeline: false, description_dva-namespace-migration: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', description_tf-helm-overriding: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', metadata_codeowner: null,
+  shouldBlock_transfer-compliance-enforced: false, allowFeatureToRun_amg-governance-check: true,
+  metadata_gcp-flag-deprecation-bypass: null, disableFalcon_old-agent-image: false,
+  disableFalcon_dynamic-resourcing: false, disableFalcon_forked-repo-build: false,
+  description_pre-falcon-workflow: 'disableGlobally is set to true, list will act
+    as allow list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to false', description_credential-scanning: 'disableGlobally is set to
+    false, list will act as exception list. codeai/salesforce-internal-dx not found
+    in the list, hence allowFeatureToRun is set to true', shouldBlock_export-compliance-scanning: false,
+  shouldBlock_amg-governance-check: false, description_enable-ali-amg: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', description_example: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', shouldBlockFalcon_buildpack-pilot: false,
+  allowFeatureToRun_allow-centos7-build: false, metadata_c5d.18xlarge: null, metadata_pre-falcon-workflow: null,
+  metadata_docker-build-args: null, metadata_tf-helm-overriding: null, description_bypass-branch-protection-admin-enforcement: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', shouldBlock_enable-ali-gtc-block: false,
+  shouldBlock_privilege-docker-sock: false, allowFeatureToRun_forked-repo-build: false,
+  allowFeatureToRun_gav-validation: true, disableFalcon_el6-rpms-allowlist: false,
+  allowFeatureToRun_snyk-scanning: true, shouldBlockFalcon_privilege-docker-sock: false,
+  shouldBlockFalcon_managed-v1-to-v2-auto-upgrade: false, shouldBlock_bypass-branch-protection-admin-enforcement: false,
+  allowFeatureToRun_dynamic-resourcing: true, metadata_export-compliance-scanning: null,
+  shouldBlock_enable-ali-amg: false, shouldBlock_codeowner: false, disableFalcon_snyk-scanning: false,
+  shouldBlock_gav-validation: false, shouldBlockFalcon_export-compliance-scanning: false,
+  shouldBlockFalcon_allow-centos7-build: false, disableFalcon_export-compliance-scanning: false,
+  disableFalcon_c5d.18xlarge: false, metadata_enable-ali-amg: null, description_el6-rpms-allowlist: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', allowFeatureToRun_old-agent-image: true,
+  disableFalcon_allow-centos7-build: false, metadata_docker-compose-latest: null,
+  disableFalcon_cag-sc-bundle: false, allowFeatureToRun_sfci-managed-log4j-vuln-images: false,
+  disableFalcon_docker-build-args: false, allowFeatureToRun_gcp-flag-deprecation-bypass: false,
+  shouldBlock_managed-v1-to-v2-auto-upgrade: false, shouldBlock_c5d.18xlarge: false,
+  metadata_privilege-docker-sock: null, shouldBlockFalcon_jar-sbom: false, shouldBlockFalcon_forked-repo-build: false,
+  allowFeatureToRun_buildpack-pilot: true, shouldBlock_sbom: false, disableFalcon_codeowner: false,
+  shouldBlockFalcon_sq-coverage-reader: false, metadata_bypass-branch-protection-admin-enforcement: null,
+  allowFeatureToRun_sq-coverage-reader: true, shouldBlock_sq-coverage-reader: false,
+  disableFalcon_gav-validation: false, shouldBlock_el6-rpms-allowlist: false, metadata_managed-v1-to-v2-auto-upgrade: null,
+  disableFalcon_jar-sbom: false, shouldBlock_credential-scanning: false, description_buildpack-pilot: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', description_cag-sc-bundle: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', metadata_cag-sc-bundle: null,
+  shouldBlockFalcon_pre-falcon-workflow: false, shouldBlockFalcon_bypass-execute-pipeline: false,
+  metadata_jar-sbom: null, disableFalcon_credential-scanning: false, description_gav-validation: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', metadata_java-8-usage: null,
+  shouldBlockFalcon_sfci-managed-log4j-vuln-images: false, metadata_dva-namespace-migration: null,
+  shouldBlock_buildpack-pilot: true, shouldBlockFalcon_el6-rpms-allowlist: false,
+  description_transfer-compliance-enforced: 'disableGlobally is set to true, list
+    will act as allow list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to false', disableFalcon_transfer-compliance-enforced: false,
+  allowFeatureToRun_jar-sbom: false, shouldBlockFalcon_sc-git-branch: false, metadata_snyk-scanning: null,
+  disableFalcon_sc-publish: false, shouldBlockFalcon_tf-helm-overriding: false, description_export-compliance-scanning: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', shouldBlock_dynamic-resourcing: false,
+  shouldBlock_snyk-scanning: false, description_snyk-scanning: 'disableGlobally is
+    set to false, list will act as exception list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to true', shouldBlock_sfci-managed-log4j-vuln-images: false,
+  disableFalcon_bypass-branch-protection-admin-enforcement: false, shouldBlockFalcon_gcp-flag-deprecation-bypass: false,
+  description_sc-config-validate-opt-out: 'disableGlobally is set to false, list will
+    act as exception list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to true', shouldBlockFalcon_c5d.18xlarge: false, shouldBlock_tf-helm-overriding: false,
+  description_codeowner: 'disableGlobally is set to false, list will act as exception
+    list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to true', shouldBlock_cag-sc-bundle: false, disableFalcon_sq-coverage-reader: false,
+  shouldBlock_allow-centos7-build: false, description_sbom: 'disableGlobally is set
+    to false, list will act as exception list. codeai/salesforce-internal-dx not found
+    in the list, hence allowFeatureToRun is set to true', metadata_buildpack-pilot: null,
+  disableFalcon_dva-namespace-migration: false, description_java-8-usage: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', shouldBlockFalcon_dynamic-resourcing: false,
+  description_allow-centos7-build: 'disableGlobally is set to true, list will act
+    as allow list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to false', allowFeatureToRun_sc-publish: true, disableFalcon_sc-git-branch: false,
+  shouldBlockFalcon_bypass-branch-protection-admin-enforcement: false, shouldBlock_java-8-usage: false,
+  description_lock-the-line: 'disableGlobally is set to false, list will act as exception
+    list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to true', disableFalcon_sfci-managed-log4j-vuln-images: false, shouldBlock_lock-the-line: false,
+  shouldBlockFalcon_enable-ali-amg: false, disableFalcon_enable-ali-amg: false, shouldBlock_docker-compose-latest: false,
+  shouldBlockFalcon_python-packages: false, description_docker-build-args: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', shouldBlockFalcon_sc-publish: false,
+  disableFalcon_managed-v1-to-v2-auto-upgrade: false, allowFeatureToRun_terraform-third-party-publish: false,
+  allowFeatureToRun_codeowner: true, metadata_bypass-execute-pipeline: null, allowFeatureToRun_privilege-docker-sock: false,
+  shouldBlock_sc-publish: false, metadata_sc-config-validate-opt-out: null, shouldBlockFalcon_docker-build-args: false,
+  shouldBlock_jar-sbom: false, metadata_sc-git-branch: null, shouldBlock_dva-namespace-migration: false,
+  shouldBlock_example: false, shouldBlock_pre-falcon-workflow: false, metadata_dynamic-resourcing: null,
+  metadata_amg-governance-check: null, metadata_push-dev-artifacts-amg: null, disableFalcon_pre-falcon-workflow: false,
+  description_gcp-flag-deprecation-bypass: 'disableGlobally is set to true, list will
+    act as allow list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to false', description_sc-git-branch: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', metadata_lock-the-line: null,
+  shouldBlock_sc-config-validate-opt-out: false, shouldBlock_bypass-execute-pipeline: true,
+  metadata_gav-validation: null, metadata_enable-ali-gtc-block: null, allowFeatureToRun_managed-v1-to-v2-auto-upgrade: true,
+  allowFeatureToRun_example: false, shouldBlock_docker-build-args: false, disableFalcon_tf-helm-overriding: false,
+  shouldBlockFalcon_cag-sc-bundle: false, disableFalcon_privilege-docker-sock: false,
+  description_sfci-managed-log4j-vuln-images: 'disableGlobally is set to true, list
+    will act as allow list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to false', description_managed-v1-to-v2-auto-upgrade: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', description_amg-governance-check: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', description_c5d.18xlarge: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', allowFeatureToRun_bypass-branch-protection-admin-enforcement: false,
+  description_dynamic-resourcing: 'disableGlobally is set to false, list will act
+    as exception list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to true', allowFeatureToRun_tf-helm-overriding: true,
+  shouldBlockFalcon_java-8-usage: false, allowFeatureToRun_cag-sc-bundle: false, shouldBlockFalcon_amg-governance-check: false,
+  allowFeatureToRun_el6-rpms-allowlist: false, description_jar-sbom: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', allowFeatureToRun_enable-ali-amg: false,
+  description_push-dev-artifacts-amg: 'disableGlobally is set to false, list will
+    act as exception list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to true', shouldBlockFalcon_sc-config-validate-opt-out: false,
+  shouldBlockFalcon_old-agent-image: false, description_terraform-third-party-publish: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', disableFalcon_sc-config-validate-opt-out: false,
+  allowFeatureToRun_c5d.18xlarge: true, metadata_allow-centos7-build: null, shouldBlock_sc-git-branch: false,
+  allowFeatureToRun_credential-scanning: true, description_python-packages: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', disableFalcon_push-dev-artifacts-amg: true,
+  disableFalcon_terraform-third-party-publish: false, disableFalcon_enable-ali-gtc-block: false,
+  shouldBlockFalcon_snyk-scanning: false, allowFeatureToRun_java-8-usage: true, disableFalcon_lock-the-line: false,
+  shouldBlockFalcon_gav-validation: false, metadata_old-agent-image: null, shouldBlock_forked-repo-build: false,
+  shouldBlockFalcon_sbom: false, shouldBlock_old-agent-image: false, allowFeatureToRun_export-compliance-scanning: false,
+  shouldBlock_python-packages: false, metadata_example: null, shouldBlockFalcon_credential-scanning: false,
+  allowFeatureToRun_docker-build-args: false, metadata_el6-rpms-allowlist: null, shouldBlockFalcon_example: false,
+  allowFeatureToRun_transfer-compliance-enforced: false, allowFeatureToRun_bypass-execute-pipeline: false,
+  shouldBlock_gcp-flag-deprecation-bypass: false, metadata_python-packages: null,
+  description_sq-coverage-reader: 'disableGlobally is set to false, list will act
+    as exception list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to true', description_bypass-execute-pipeline: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', disableFalcon_example: true,
+  allowFeatureToRun_push-dev-artifacts-amg: true, metadata_transfer-compliance-enforced: null,
+  disableFalcon_amg-governance-check: false, shouldBlockFalcon_codeowner: true, metadata_terraform-third-party-publish: null,
+  shouldBlock_push-dev-artifacts-amg: false, description_sc-publish: 'disableGlobally
+    is set to false, list will act as exception list. codeai/salesforce-internal-dx
+    not found in the list, hence allowFeatureToRun is set to true', shouldBlockFalcon_enable-ali-gtc-block: false,
+  description_docker-compose-latest: 'disableGlobally is set to false, list will act
+    as exception list. codeai/salesforce-internal-dx not found in the list, hence
+    allowFeatureToRun is set to true', allowFeatureToRun_sbom: true, disableFalcon_sbom: false,
+  allowFeatureToRun_sc-config-validate-opt-out: true, shouldBlockFalcon_transfer-compliance-enforced: false,
+  description_enable-ali-gtc-block: 'disableGlobally is set to true, list will act
+    as allow list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to false', metadata_sfci-managed-log4j-vuln-images: null, metadata_forked-repo-build: null,
+  shouldBlockFalcon_lock-the-line: false, allowFeatureToRun_docker-compose-latest: true,
+  shouldBlockFalcon_dva-namespace-migration: false, shouldBlock_terraform-third-party-publish: true,
+  metadata_sbom: null, disableFalcon_gcp-flag-deprecation-bypass: false, description_forked-repo-build: 'disableGlobally
+    is set to true, list will act as allow list. codeai/salesforce-internal-dx not
+    found in the list, hence allowFeatureToRun is set to false', disableFalcon_java-8-usage: false,
+  allowFeatureToRun_sc-git-branch: true, disableFalcon_buildpack-pilot: false, allowFeatureToRun_python-packages: false,
+  allowFeatureToRun_pre-falcon-workflow: false, metadata_sq-coverage-reader: null,
+  description_old-agent-image: 'disableGlobally is set to false, list will act as
+    exception list. codeai/salesforce-internal-dx not found in the list, hence allowFeatureToRun
+    is set to true', shouldBlockFalcon_docker-compose-latest: false}

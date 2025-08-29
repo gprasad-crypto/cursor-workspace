@@ -1,0 +1,41 @@
+/**
+ * File system utility functions
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { createCategoryLogger } from './logger';
+
+const log = createCategoryLogger('mcp:fs-utils');
+
+/**
+ * Cleanup temporary directory recursively
+ */
+export function cleanupTempDir(dirPath: string): void {
+  try {
+    if (fs.existsSync(dirPath)) {
+      fs.readdirSync(dirPath).forEach((file) => {
+        const curPath = path.join(dirPath, file);
+        if (fs.lstatSync(curPath).isDirectory()) {
+          // Recursive call for directories
+          cleanupTempDir(curPath);
+        } else {
+          // Delete file
+          fs.unlinkSync(curPath);
+        }
+      });
+      fs.rmdirSync(dirPath);
+    }
+  } catch (err: unknown) {
+    log.warn(`Failed to clean up temporary directory: ${(err as Error).message}`);
+    // Non-critical error, can be ignored
+  }
+}
+
+/**
+ * Ensures a directory exists, creating it if necessary
+ */
+export function ensureDirectoryExists(dirPath: string): void {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+} 

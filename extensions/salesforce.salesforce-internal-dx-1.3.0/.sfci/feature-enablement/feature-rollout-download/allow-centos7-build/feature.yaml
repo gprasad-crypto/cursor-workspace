@@ -1,0 +1,35 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  # sfci smoketest temporary enable
+  - dva-stratafile-smoketests/docker-jenkinsfile-1:
+  - dci/auto-onboarding-jenkins-validation:
+  # W-15774187: SCRT1 scrtproxy exception - intermediate-images
+  - scrt-devops/scrt1-sherpa-envoy:
+  # W-15774187: SCRT1 scrtproxy exception - end-images
+  - service-cloud-realtime/scrt-falcon-proxy:
+  # W-15557249: NVT exception - end-images
+  - nvt/scripts:
+  - nvt/scripts-docker:
+  # W-15557249: NVT exception - intermediate-images
+  - nvt/nvt-clj-lein:
+  - nvt/nvt_centos7_docker_images:
+  - nvt/nvt_centos7_netmonitor_base:
+  - nvt/nvt_centos7_puppet5.5.10:
+  - nvt/nvt-python3-testbuild:
+  - nvt/nvt-py3-plusnvt-testbuild:
+  - nvt/mom:
+  # W-16207533, W-16359820: SayonaraDB Exception
+  - sayonara/sdb-archival-worker:
+  - sayonara/sdb-docker-falcon-base:
+  - sdbstoreops/prod-operations:
+  - sdd/sdd:
+  - sfstorage/bookkeeper:
+  # W-16439233: Sdn/Sitebridge Exceptions
+  - sdn/sdnbase:
+  - sdn/sitebridge:
+  - sdn/sdnbird:
+  - sdn/sdn:
+  - sdn/golang_build:
+  # OneJDK is lowest level infrastructure, which should be the last to disable centos7 support
+  # Please contact us at #jdk-at-sfdc when we should stop pushing JDK updates for centos7
+  - OneJDK/SalesforceJDK:

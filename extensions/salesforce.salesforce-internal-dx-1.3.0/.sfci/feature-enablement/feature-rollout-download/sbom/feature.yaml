@@ -1,0 +1,15 @@
+disableGlobally: false # If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - cc-cnp/falcon-ecom-poc1:
+  - sfci/publish-to-falcon:
+  - sfci/publish-to-falcondev:
+  - casam/coreapp:
+  - a360/cdp-spark-java:
+  - salesforce-research-devops/sfr-model-upload:
+  - relateiq/riq:
+      gitScmUrl: [github.com]
+  - relateiq/wave-incremental-etl:
+      gitScmUrl: [github.com]
+  - dci/sfci-testa:
+      GRC-CASE: 00660593
+  - 3pp/3pp:

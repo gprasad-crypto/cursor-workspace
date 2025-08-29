@@ -1,0 +1,333 @@
+import * as vscode from 'vscode';
+import * as https from 'https';
+import { createCategoryLogger } from '../helpers/logger';
+import { readMcpConfig, writeMcpConfig } from '../helpers/config-utils';
+
+const log = createCategoryLogger('profileService');
+
+export interface Profile {
+  name: string;
+  id: string;
+  description?: string;
+}
+
+interface ListProfilesApiResponse {
+  profiles?: Profile[];
+}
+
+export class ProfileService {
+  private static instance: ProfileService;
+  private profiles: Profile[] = [];
+  private lastFetchTime: number = 0;
+  private readonly cacheTimeout = 30000; // 30 seconds cache
+  private readonly profileChangeEventEmitter = new vscode.EventEmitter<Profile[]>();
+  public readonly onProfilesChanged = this.profileChangeEventEmitter.event;
+  private configChangeDisposable: vscode.Disposable | null = null;
+
+  private constructor() {
+    this.setupConfigurationWatcher();
+  }
+
+  public static getInstance(): ProfileService {
+    if (!ProfileService.instance) {
+      ProfileService.instance = new ProfileService();
+    }
+    return ProfileService.instance;
+  }
+
+  /**
+   * Get profiles, using cache if available and recent
+   */
+  public async getProfiles(forceRefresh: boolean = false): Promise<Profile[]> {
+    const now = Date.now();
+    const cacheValid = (now - this.lastFetchTime) < this.cacheTimeout;
+    
+    if (!forceRefresh && cacheValid && this.profiles.length > 0) {
+      log.debug('Returning cached profiles');
+      return this.profiles;
+    }
+
+    try {
+      log.info('Fetching profiles from API');
+      this.profiles = await this.fetchProfilesFromApi();
+      this.lastFetchTime = now;
+      
+      // Notify listeners that profiles have changed
+      this.profileChangeEventEmitter.fire(this.profiles);
+      
+      return this.profiles;
+    } catch (error) {
+      log.error(`Error fetching profiles: ${error}`);
+      // Return cached profiles if available, otherwise empty array
+      return this.profiles.length > 0 ? this.profiles : [];
+    }
+  }
+
+  /**
+   * Get the current profile from configuration
+   */
+  public getCurrentProfile(): { profileId: string | null, scope: 'global' | null } {
+    try {
+      const globalConfig = readMcpConfig();
+      const globalProfileId = globalConfig.mcpServers?.['mcp-adaptor']?.env?.GW_PROFILE;
+      
+      if (globalProfileId) {
+        return { profileId: globalProfileId, scope: 'global' };
+      }
+      
+      return { profileId: null, scope: null };
+    } catch (err) {
+      log.error(`Error getting current profile: ${err}`);
+      return { profileId: null, scope: null };
+    }
+  }
+
+  /**
+   * Find a profile by ID
+   */
+  public async findProfileById(profileId: string): Promise<Profile | undefined> {
+    const profiles = await this.getProfiles();
+    return profiles.find(p => p.id === profileId);
+  }
+
+  /**
+   * Clear the profile cache
+   */
+  public clearCache(): void {
+    this.profiles = [];
+    this.lastFetchTime = 0;
+    log.debug('Profile cache cleared');
+  }
+
+  /**
+   * Set up configuration change watcher to refresh profiles when environment changes
+   */
+  private setupConfigurationWatcher(): void {
+    this.configChangeDisposable = vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('salesforce-internal-dx.mcpGatewayEnvironment')) {
+        log.info('MCP Gateway environment configuration changed, clearing cache and refreshing profiles');
+        this.clearCache();
+        
+        // Update MCP config with new API URL, preserving any existing profile
+        const currentProfile = this.getCurrentProfile();
+        this.updateMcpConfigWithProfileAndApiUrl(currentProfile.profileId || undefined);
+        
+        // Trigger a profile refresh by attempting to get profiles
+        this.getProfiles(true).catch(error => {
+          log.error(`Error refreshing profiles after environment change: ${error}`);
+        });
+      }
+    });
+  }
+
+  /**
+   * Get the hostname for the current environment configuration
+   */
+  private getEnvironmentHostname(): string {
+    const config = vscode.workspace.getConfiguration('salesforce-internal-dx');
+    const environment = config.get<string>('mcpGatewayEnvironment', 'production');
+    
+    switch (environment) {
+      case 'stage':
+        return 'dx-mcp-gateway.sfproxy.devx-s.aws-esvc2-uswest2.aws.sfdc.cl';
+      case 'dev':
+        return 'dx-mcp-gateway.sfproxy.devx.aws-dev2-uswest2.aws.sfdc.cl';
+      case 'production':
+      default:
+        return 'dx-mcp-gateway.sfproxy.devx-preprod.aws-esvc1-useast2.aws.sfdc.cl';
+    }
+  }
+
+  /**
+   * Get the API URL for the current environment configuration
+   * Returns null for production environment since that's the default in the adaptor binary
+   */
+  public getEnvironmentApiUrl(): string | null {
+    const config = vscode.workspace.getConfiguration('salesforce-internal-dx');
+    const environment = config.get<string>('mcpGatewayEnvironment', 'production');
+    
+    switch (environment) {
+      case 'stage':
+        return `https://dx-mcp-gateway.sfproxy.devx-s.aws-esvc2-uswest2.aws.sfdc.cl`;
+      case 'dev':
+        return `https://dx-mcp-gateway.sfproxy.devx.aws-dev2-uswest2.aws.sfdc.cl`;
+      case 'production':
+      default:
+        return null; // Use default (production) in the adaptor binary
+    }
+  }
+
+  /**
+   * Update MCP config with the current environment's API URL
+   */
+  private updateMcpConfigWithApiUrl(): void {
+    try {
+      const config = readMcpConfig();
+      const apiUrl = this.getEnvironmentApiUrl();
+      
+      // Ensure the mcp-adaptor server configuration exists
+      if (!config.mcpServers) {
+        config.mcpServers = {};
+      }
+      
+      if (!config.mcpServers['mcp-adaptor']) {
+        config.mcpServers['mcp-adaptor'] = {};
+      }
+      
+      if (!config.mcpServers['mcp-adaptor'].env) {
+        config.mcpServers['mcp-adaptor'].env = {};
+      }
+      
+      if (apiUrl) {
+        // Non-production environment - set the API URL
+        config.mcpServers['mcp-adaptor'].env.GW_API_URL = apiUrl;
+        log.info(`Updated MCP config with GW_API_URL: ${apiUrl}`);
+      } else {
+        // Production environment - remove GW_API_URL if it exists to use default
+        delete config.mcpServers['mcp-adaptor'].env.GW_API_URL;
+        log.info('Updated MCP config to use default production API URL (removed GW_API_URL)');
+      }
+      
+      // Write the updated config
+      writeMcpConfig(config);
+    } catch (error) {
+      log.error(`Error updating MCP config with API URL: ${error}`);
+    }
+  }
+
+  /**
+   * Update MCP config with both profile and API URL for the current environment
+   * This method ensures both GW_PROFILE and GW_API_URL are properly set
+   */
+  public updateMcpConfigWithProfileAndApiUrl(profileId?: string): void {
+    try {
+      const config = readMcpConfig();
+      const apiUrl = this.getEnvironmentApiUrl();
+      
+      // Ensure the mcp-adaptor server configuration exists
+      if (!config.mcpServers) {
+        config.mcpServers = {};
+      }
+      
+      if (!config.mcpServers['mcp-adaptor']) {
+        config.mcpServers['mcp-adaptor'] = {};
+      }
+      
+      if (!config.mcpServers['mcp-adaptor'].env) {
+        config.mcpServers['mcp-adaptor'].env = {};
+      }
+      
+      if (apiUrl) {
+        // Non-production environment - set the API URL
+        config.mcpServers['mcp-adaptor'].env.GW_API_URL = apiUrl;
+      } else {
+        // Production environment - remove GW_API_URL if it exists to use default
+        delete config.mcpServers['mcp-adaptor'].env.GW_API_URL;
+      }
+      
+      // Update the GW_PROFILE if provided
+      if (profileId) {
+        config.mcpServers['mcp-adaptor'].env.GW_PROFILE = profileId;
+      }
+      
+      // Write the updated config
+      writeMcpConfig(config);
+      
+      const apiMsg = apiUrl ? ` and GW_API_URL: ${apiUrl}` : ' (using default production API URL)';
+      const profileMsg = profileId ? `GW_PROFILE: ${profileId}` : '';
+      log.info(`Updated MCP config with ${profileMsg}${apiMsg}`);
+    } catch (error) {
+      log.error(`Error updating MCP config with profile and API URL: ${error}`);
+    }
+  }
+
+  /**
+   * Fetch profiles from the API
+   */
+  private async fetchProfilesFromApi(): Promise<Profile[]> {
+    return new Promise((resolve, reject) => {
+      // Use the configured environment hostname
+      const hostname = this.getEnvironmentHostname();
+      log.debug(`Fetching profiles from environment hostname: ${hostname}`);
+      
+      const options = {
+        hostname: hostname,
+        path: '/v1/com.salesforce.codegenie.proto.apigateway.ProfileService/ListProfiles?encoding=json&message=%7B%7D',
+        method: 'GET',
+        headers: {
+          'accept': 'application/json'
+        }
+      };
+
+      const req = https.request(options, (res) => {
+        let data = '';
+        res.on('data', (chunk) => {
+          data += chunk;
+        });
+        res.on('end', () => {
+          try {
+            const response = JSON.parse(data) as ListProfilesApiResponse;
+            let profilesToReturn: Profile[] | undefined;
+
+            // Try to find the profiles array based on common patterns
+            if (response.profiles && Array.isArray(response.profiles)) {
+              profilesToReturn = response.profiles;
+            } else {
+              const findProfilesRecursively = (obj: any): Profile[] | undefined => {
+                if (obj && obj.profiles && Array.isArray(obj.profiles)) {
+                  return obj.profiles;
+                }
+                if (typeof obj === 'object' && obj !== null) {
+                  for (const key in obj) {
+                    if (Object.prototype.hasOwnProperty.call(obj, key)) {
+                      const found = findProfilesRecursively(obj[key]);
+                      if (found) {
+                        return found;
+                      }
+                    }
+                  }
+                }
+                return undefined;
+              };
+              profilesToReturn = findProfilesRecursively(response);
+            }
+
+            if (!profilesToReturn) {
+              log.error(`Profiles array not found in API response`);
+              return reject(new Error('Profiles array not found in API response'));
+            }
+
+            // Ensure that the items in the array match the Profile interface
+            if (profilesToReturn.length > 0 && (typeof profilesToReturn[0].name === 'undefined' || typeof profilesToReturn[0].id === 'undefined')) {
+              log.error(`Profiles in the array are missing 'name' or 'id' properties. First profile: ${JSON.stringify(profilesToReturn[0])}`);
+              return reject(new Error('Profiles in the array are missing required fields (name, id).'));
+            }
+
+            resolve(profilesToReturn);
+          } catch (error) {
+            log.error(`Error parsing profiles response: ${error}`);
+            reject(error);
+          }
+        });
+      });
+
+      req.on('error', (error) => {
+        log.error(`Error fetching profiles: ${error.message}`);
+        reject(error);
+      });
+
+      req.end();
+    });
+  }
+
+  /**
+   * Dispose of the service
+   */
+  public dispose(): void {
+    this.profileChangeEventEmitter.dispose();
+    if (this.configChangeDisposable) {
+      this.configChangeDisposable.dispose();
+      this.configChangeDisposable = null;
+    }
+  }
+} 

@@ -1,0 +1,74 @@
+import * as vscode from "vscode";
+import { CodeGenieExtensionUpdater } from '.';
+import { createCategoryLogger, sleep } from '../helpers';
+import { sharedState } from '../extension';
+import { ExtensionChanel } from './interfaces';
+
+// Create a category logger for the updater
+const log = createCategoryLogger('updater');
+
+// Add a flag to track if a check is already in progress
+let checkInProgress = false;
+
+export class Updater {
+    interval_id: NodeJS.Timeout | undefined;
+    active: boolean;
+
+    constructor() {
+        this.active = false;
+    }
+
+    async activate(context: vscode.ExtensionContext) {
+        this.active = true;
+        await checkNewVersion(context);
+
+        // check for updates once every 8 hours
+        this.interval_id = setInterval(() => {
+            if (this.active) {
+                checkNewVersion(context);
+            }
+        }, 8 * 60 * 60 * 1000);
+    }
+
+    async deactivate() {
+        this.active = false;
+        if (this.interval_id) {
+            clearInterval(this.interval_id);
+        }
+    }
+}
+
+/**
+ * Check for new version of the extension
+ */
+export async function checkNewVersion(context: vscode.ExtensionContext) {
+    // Prevent multiple simultaneous checks
+    if (checkInProgress) {
+        return;
+    }
+    
+    try {
+        checkInProgress = true;
+        
+        // Sleep for 3 seconds to not slow down extension startup
+        await sleep(3000);
+
+        const updater = new CodeGenieExtensionUpdater(context, {
+            silent: true, // Default to not silent
+            channel: ExtensionChanel.Release // Use the enum value
+        });
+        if (!sharedState.downloadedNewVersion) {
+            sharedState.downloadedNewVersion = await updater.getNewVersionAndInstall();
+        }
+    } catch (err) {
+        if (err instanceof Error) {
+            log.error(`Failed to check for new version ${err.message}`);
+        } else {
+            log.error(`Failed to check for new version ${err}`);
+        }
+    } finally {
+        // Always reset the flag when done
+        checkInProgress = false;
+    }
+}
+

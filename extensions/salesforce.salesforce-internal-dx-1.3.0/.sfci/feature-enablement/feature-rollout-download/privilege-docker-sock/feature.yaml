@@ -1,0 +1,15 @@
+disableGlobally: true  #If disableGlobally=true, then list will act as allow list otherwise exception list
+list:
+  - dva-stratafile-smoketests/rpm-pipeline:
+  - dva-stratafile-smoketests/docker-jenkinsfile-1:
+  - PoojaIsTesting/databroker-ci-suite:
+  - hawking/mllake:
+  - hawking/mllake-persistence:
+  - hypergage/evergage-product:
+  - sfdc-presto/table-manager:
+  - sfdc-presto/trino-gateway:
+  - service-cloud-realtime/scrt2-falcon-addon:
+  - sfcd/releaseworkflow-api:
+  - polaris/platform-radio:
+  - Infrastructure-Security/safeagent:
+  - chatbots/atlas-daisy:

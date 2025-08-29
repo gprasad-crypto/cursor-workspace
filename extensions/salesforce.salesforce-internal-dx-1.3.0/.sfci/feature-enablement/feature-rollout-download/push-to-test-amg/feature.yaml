@@ -1,0 +1,23 @@
+disableGlobally: true #If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: false
+disableFalcon: true
+list:
+     -  sfcd-ross-test/(.*):
+     -  armada2-demo/(.*):
+     -  dva-stratafile-smoketests/(.*):
+     -  sfci/(.*):
+             gitScmUrl: [github.com]
+     -  pmedapuram-test/(.*):
+     -  sfci-testing/(.*):
+     -  sfci/sfci-unified-services:
+     -  pgaas-helm-charts/example-charts:
+     -  armada2-test/e2e-fit-buildpack-testing-repo:
+     -  unified-smoketests/(.*):
+     -  sfci/governance-fit-test-repo:
+     -  amg/(.*):
+     - sfci/amg-governance-test-v2:
+     - sfci/amg-governance-test-v3:
+     - sfci/sfci-p2p-api-client-container:
+     - Sayonara/zk-helm-charts:
+     - fedx-testers/fedx-test-v1-canary:
+     - casam/coreapp-fedx:

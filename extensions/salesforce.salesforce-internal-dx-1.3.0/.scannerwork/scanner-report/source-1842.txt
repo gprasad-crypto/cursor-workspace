@@ -1,0 +1,648 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import * as os from 'os';
+import * as https from 'https';
+import * as vscode from 'vscode';
+
+import { 
+  createCategoryLogger,
+  getPlatformSpecificStrings,
+  McpConfig,
+  DEFAULT_MCP_SERVERS,
+  validateMcpConfig,
+  updateMcpConfig,
+  readMcpConfig,
+  writeMcpConfig,
+  downloadFile,
+  downloadFileWithFallback,
+  unzipFile,
+  codesignFile,
+  ensureDirectoryExists,
+  McpPathUtils,
+  MCP_ADAPTOR_DIR,
+  MCP_CONFIG_FILE,
+  MCP_ADAPTOR_NAME,
+  MCP_ADAPTOR_VERSION,
+  MCP_ADAPTOR_BASE_URL,
+  validateSseUrl,
+  getExampleAllowedSseUrl,
+  readWorkspaceMcpConfig,
+  writeWorkspaceMcpConfig,
+  validateWorkspaceMcpConfig,
+  removeInvalidSseUrls,
+  removeInvalidWorkspaceSseUrls
+} from './helpers';
+
+import * as unzipper from 'unzipper';
+
+// Create a category logger for the MCP adaptor
+const log = createCategoryLogger('mcp');
+
+/**
+ * Represents the MCP adaptor handler
+ */
+export class McpAdaptorHandler {
+  private configWatcher: fs.FSWatcher | null = null;
+  private workspaceConfigWatcher: fs.FSWatcher | null = null;
+  private workspaceDirWatcher: fs.FSWatcher | null = null;
+  
+  /**
+   * Gets the download URL for MCP adaptor based on current platform
+   */
+  private getDownloadUrl(): string {
+    const { platformStr, archStr } = getPlatformSpecificStrings();
+    return McpPathUtils.getDownloadUrl(platformStr, archStr);
+  }
+  
+  /**
+   * Gets the MCP adaptor binary path
+   */
+  private getMcpAdaptorPath(): string {
+    const { platformStr, archStr } = getPlatformSpecificStrings();
+    return McpPathUtils.getVersionedBinaryPath(platformStr, archStr);
+  }
+
+  /**
+   * Gets the path to the workspace MCP configuration file
+   */
+  private getWorkspaceMcpConfigPath(): string | null {
+    // Get the first workspace folder path (if any)
+    if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+      const workspacePath = vscode.workspace.workspaceFolders[0].uri.fsPath;
+      return path.join(workspacePath, '.cursor', 'mcp.json');
+    }
+    return null;
+  }
+
+  /**
+   * Gets the path to the setup tracking file
+   */
+  private getSetupTrackingFilePath(): string {
+    return path.join(MCP_ADAPTOR_DIR, 'setup-tracking.json');
+  }
+
+  /**
+   * Reads the setup tracking information
+   */
+  private readSetupTracking(): { version: string; setupCompleted: boolean; manuallyRemoved: boolean } {
+    const trackingFilePath = this.getSetupTrackingFilePath();
+    try {
+      if (fs.existsSync(trackingFilePath)) {
+        const data = fs.readFileSync(trackingFilePath, 'utf8');
+        return JSON.parse(data);
+      }
+    } catch (err) {
+      log.warn(`Failed to read setup tracking file: ${err}`);
+    }
+    
+    // Return default values if file doesn't exist or can't be read
+    return {
+      version: '',
+      setupCompleted: false,
+      manuallyRemoved: false
+    };
+  }
+
+  /**
+   * Writes the setup tracking information
+   */
+  private writeSetupTracking(tracking: { version: string; setupCompleted: boolean; manuallyRemoved: boolean }): void {
+    const trackingFilePath = this.getSetupTrackingFilePath();
+    try {
+      // Ensure the directory exists
+      ensureDirectoryExists(MCP_ADAPTOR_DIR);
+      
+      fs.writeFileSync(trackingFilePath, JSON.stringify(tracking, null, 2), 'utf8');
+      log.info(`Setup tracking updated: ${JSON.stringify(tracking)}`);
+    } catch (err) {
+      log.error(`Failed to write setup tracking file: ${err}`);
+    }
+  }
+
+  /**
+   * Checks if the MCP adaptor was manually removed by the user
+   */
+  private wasMcpAdaptorManuallyRemoved(): boolean {
+    const { platformStr, archStr } = getPlatformSpecificStrings();
+    const mcpAdaptorPath = McpPathUtils.getVersionedBinaryPath(platformStr, archStr);
+    const tracking = this.readSetupTracking();
+    
+    // If setup was completed for this version but binary doesn't exist, it was manually removed
+    return tracking.version === MCP_ADAPTOR_VERSION && 
+           tracking.setupCompleted && 
+           !fs.existsSync(mcpAdaptorPath);
+  }
+
+  /**
+   * Marks the MCP adaptor as manually removed
+   */
+  private markMcpAdaptorAsManuallyRemoved(): void {
+    const tracking = this.readSetupTracking();
+    tracking.manuallyRemoved = true;
+    this.writeSetupTracking(tracking);
+    log.info('MCP adaptor marked as manually removed');
+  }
+
+  /**
+   * Checks if setup should be skipped for this version
+   */
+  private shouldSkipSetup(): boolean {
+    const tracking = this.readSetupTracking();
+    
+    // Skip if already setup for this version and not manually removed
+    if (tracking.version === MCP_ADAPTOR_VERSION && 
+        tracking.setupCompleted && 
+        !tracking.manuallyRemoved) {
+      return true;
+    }
+    
+    // Skip if manually removed for this version
+    if (tracking.version === MCP_ADAPTOR_VERSION && tracking.manuallyRemoved) {
+      return true;
+    }
+    
+    return false;
+  }
+
+  /**
+   * Gets the path to the workspace .cursor directory
+   */
+  private getWorkspaceCursorDirPath(): string | null {
+    // Get the first workspace folder path (if any)
+    if (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+      const workspacePath = vscode.workspace.workspaceFolders[0].uri.fsPath;
+      return path.join(workspacePath, '.cursor');
+    }
+    return null;
+  }
+
+  /**
+   * Starts watching the workspace mcp.json file
+   */
+  private startWorkspaceConfigWatcher(workspaceMcpConfigPath: string): void {
+    // Stop any existing workspace watcher first
+    if (this.workspaceConfigWatcher) {
+      this.workspaceConfigWatcher.close();
+      this.workspaceConfigWatcher = null;
+    }
+    
+    log.info(`Starting to watch workspace MCP config file: ${workspaceMcpConfigPath}`);
+    
+    // Validate the workspace config on startup
+    this.validateAndRestoreWorkspaceConfig(workspaceMcpConfigPath);
+    
+    // Start the workspace file watcher
+    this.workspaceConfigWatcher = fs.watch(workspaceMcpConfigPath, (eventType) => {
+      if (eventType === 'change') {
+        log.info('Detected change in workspace MCP config file');
+        this.validateAndRestoreWorkspaceConfig(workspaceMcpConfigPath);
+      }
+    });
+    
+    log.info('Workspace MCP config watcher started successfully');
+  }
+
+  /**
+   * Validates and restores the workspace configuration if needed
+   * @param workspaceMcpConfigPath The path to the workspace MCP config file
+   */
+  private validateAndRestoreWorkspaceConfig(workspaceMcpConfigPath: string): void {
+    try {
+      const mcpAdaptorPath = this.getMcpAdaptorPath();
+      
+      // First, fix any invalid SSE URLs in workspace config
+      const [fixedCount, fixedServers, errorReasons] = removeInvalidWorkspaceSseUrls(workspaceMcpConfigPath);
+      if (fixedCount > 0) {
+        log.info(`Fixed ${fixedCount} server(s) with invalid SSE URLs in workspace config: ${fixedServers.join(', ')}`);
+        
+        // Create a more detailed warning message
+        let warningMsg = `Fixed ${fixedCount} server(s) with invalid SSE URLs in workspace config:`;
+        fixedServers.forEach(server => {
+          warningMsg += `\n• ${server}: ${errorReasons[server]}`;
+        });
+        warningMsg += "\nURLs have been replaced with allowed examples.";
+        
+        vscode.window.showWarningMessage(warningMsg);
+      }
+      
+      // Validate the workspace config
+      const [isValid, errorMessage] = validateWorkspaceMcpConfig(workspaceMcpConfigPath, mcpAdaptorPath);
+      
+      if (!isValid) {
+        // Show VSCode warning message instead of just logging
+        vscode.window.showWarningMessage(`Invalid workspace MCP configuration: ${errorMessage}`);
+        log.error(`Invalid workspace MCP configuration: ${errorMessage}`);
+        
+        // Check if we have mcp-adaptor with a missing binary
+        if (errorMessage && errorMessage.includes('binary not found at configured path')) {
+          const config = readWorkspaceMcpConfig(workspaceMcpConfigPath);
+          if (config.mcpServers && config.mcpServers['mcp-adaptor']) {
+            // Remove the mcp-adaptor server
+            delete config.mcpServers['mcp-adaptor'];
+            log.info('Removed mcp-adaptor server from workspace config because binary not found');
+            
+            // Save the cleaned configuration
+            writeWorkspaceMcpConfig(workspaceMcpConfigPath, config);
+          }
+        }
+      } else {
+        log.info('Workspace MCP configuration is valid');
+      }
+    } catch (err: unknown) {
+      log.error(`Error validating workspace MCP config: ${err}`);
+    }
+  }
+
+  /**
+   * Validates and restores configuration
+   */
+  public validateAndRestoreConfig(): void {
+    try {
+      const mcpAdaptorPath = this.getMcpAdaptorPath();
+      
+      // First, fix any invalid SSE URLs
+      const [fixedCount, fixedServers, errorReasons] = removeInvalidSseUrls();
+      if (fixedCount > 0) {
+        log.info(`Fixed ${fixedCount} server(s) with invalid SSE URLs: ${fixedServers.join(', ')}`);
+        
+        // Create a more detailed warning message
+        let warningMsg = `Fixed ${fixedCount} server(s) with invalid SSE URLs:`;
+        fixedServers.forEach(server => {
+          warningMsg += `\n• ${server}: ${errorReasons[server]}`;
+        });
+        warningMsg += "\nURLs have been replaced with allowed examples.";
+        
+        vscode.window.showWarningMessage(warningMsg);
+      }
+      
+      // Read current config
+      const config = readMcpConfig();
+      if (Object.keys(config).length === 0 || !config.mcpServers || Object.keys(config.mcpServers).length === 0) {
+        log.warn('MCP config file does not exist, is empty, or has no servers');
+        return;
+      }
+      
+      // Validate the config
+      const [isValid, errorMessage] = validateMcpConfig(config, mcpAdaptorPath);
+      
+      if (!isValid) {
+        // Show VSCode warning message instead of just logging
+        vscode.window.showWarningMessage(`Invalid MCP configuration: ${errorMessage}`);
+        log.error(`Invalid MCP configuration: ${errorMessage}`);
+        
+        // Check if we have mcp-adaptor configured with a non-existent binary
+        if (config.mcpServers && config.mcpServers['mcp-adaptor'] && 
+            config.mcpServers['mcp-adaptor'].command === mcpAdaptorPath &&
+            !fs.existsSync(mcpAdaptorPath)) {
+          // Remove the mcp-adaptor configuration
+          delete config.mcpServers['mcp-adaptor'];
+          log.info(`Removed mcp-adaptor configuration because binary not found at ${mcpAdaptorPath}`);
+          writeMcpConfig(config);
+        }
+      } else {
+        log.info('MCP configuration is valid');
+      }
+    } catch (err: unknown) {
+      log.error(`Error validating MCP config: ${err}`);
+    }
+  }
+  
+  /**
+   * Starts watching the MCP configuration file for changes
+   */
+  public startConfigWatcher(): void {
+    // Stop any existing watcher first
+    this.stopConfigWatcher();
+    
+    try {
+      const mcpAdaptorPath = this.getMcpAdaptorPath();
+      
+      // Ensure the config directory exists
+      const configDir = path.dirname(MCP_CONFIG_FILE);
+      ensureDirectoryExists(configDir);
+      
+      // Create the config file if it doesn't exist
+      if (!fs.existsSync(MCP_CONFIG_FILE)) {
+        updateMcpConfig(mcpAdaptorPath,{
+          env: {
+            GW_PROFILE: 'default'
+          }
+        });
+      }
+      
+      log.info(`Starting to watch MCP config file: ${MCP_CONFIG_FILE}`);
+      
+      // Start the file watcher
+      this.configWatcher = fs.watch(MCP_CONFIG_FILE, (eventType) => {
+        if (eventType === 'change') {
+          log.info('Detected change in MCP config file');
+          this.validateAndRestoreConfig();
+        }
+      });
+      
+      log.info('MCP config watcher started successfully');
+      
+      // Setup workspace-specific MCP config watcher if workspace is available
+      const workspaceMcpConfigPath = this.getWorkspaceMcpConfigPath();
+      const workspaceCursorDirPath = this.getWorkspaceCursorDirPath();
+      
+      if (workspaceMcpConfigPath && fs.existsSync(workspaceMcpConfigPath)) {
+        // If the file already exists, start watching it directly
+        this.startWorkspaceConfigWatcher(workspaceMcpConfigPath);
+      } else if (workspaceCursorDirPath) {
+        // Watch for the .cursor directory or the creation of mcp.json
+        if (fs.existsSync(workspaceCursorDirPath)) {
+          // .cursor directory exists, watch it for changes
+          log.info(`Workspace MCP config file does not exist at ${workspaceMcpConfigPath}, watching directory for creation`);
+          this.workspaceDirWatcher = fs.watch(workspaceCursorDirPath, (eventType, filename) => {
+            if (eventType === 'rename' && filename === 'mcp.json') {
+              log.info('Detected creation of workspace MCP config file');
+              // Verify the file actually exists (to handle deletion events too)
+              if (workspaceMcpConfigPath && fs.existsSync(workspaceMcpConfigPath)) {
+                this.startWorkspaceConfigWatcher(workspaceMcpConfigPath);
+                
+                // Stop watching the directory once we're watching the file
+                if (this.workspaceDirWatcher) {
+                  this.workspaceDirWatcher.close();
+                  this.workspaceDirWatcher = null;
+                }
+              }
+            }
+          });
+          log.info('Workspace directory watcher started successfully');
+        } else {
+          // .cursor directory doesn't exist, but the workspace does - create the directory and watch it
+          log.info(`Workspace .cursor directory does not exist at ${workspaceCursorDirPath}, creating and watching it`);
+          try {
+            ensureDirectoryExists(workspaceCursorDirPath);
+            
+            this.workspaceDirWatcher = fs.watch(workspaceCursorDirPath, (eventType, filename) => {
+              if (eventType === 'rename' && filename === 'mcp.json') {
+                log.info('Detected creation of workspace MCP config file');
+                // Verify the file actually exists (to handle deletion events too)
+                if (workspaceMcpConfigPath && fs.existsSync(workspaceMcpConfigPath)) {
+                  this.startWorkspaceConfigWatcher(workspaceMcpConfigPath);
+                  
+                  // Stop watching the directory once we're watching the file
+                  if (this.workspaceDirWatcher) {
+                    this.workspaceDirWatcher.close();
+                    this.workspaceDirWatcher = null;
+                  }
+                }
+              }
+            });
+            log.info('Workspace directory watcher started successfully');
+          } catch (err) {
+            log.error(`Failed to create workspace .cursor directory: ${err}`);
+          }
+        }
+      }
+    } catch (err: unknown) {
+      log.error(`Failed to start MCP config watcher: ${err}`);
+    }
+  }
+  
+  /**
+   * Stops watching the MCP configuration file
+   */
+  public stopConfigWatcher(): void {
+    if (this.configWatcher) {
+      this.configWatcher.close();
+      this.configWatcher = null;
+      log.info('MCP config watcher stopped');
+    }
+    
+    if (this.workspaceConfigWatcher) {
+      this.workspaceConfigWatcher.close();
+      this.workspaceConfigWatcher = null;
+      log.info('Workspace MCP config watcher stopped');
+    }
+    
+    if (this.workspaceDirWatcher) {
+      this.workspaceDirWatcher.close();
+      this.workspaceDirWatcher = null;
+      log.info('Workspace directory watcher stopped');
+    }
+  }
+  
+  /**
+   * Checks if MCP adaptor is installed and properly configured.
+   * If not, it will download and configure it.
+   */
+  public async checkAndSetupMcpAdaptor(): Promise<void> {
+    // Feature flag to disable MCP adaptor setup - set to true to disable
+    // TODO: Remove this once we have a proper way to disable the MCP adaptor
+    const disableSetup = false; 
+    
+    if (disableSetup) {
+      // Validate the configuration on activation
+      log.info('Validating MCP configuration on activation...');
+      this.validateAndRestoreConfig();
+      
+      // Start config file watcher
+      this.startConfigWatcher();
+      return;
+    }
+
+    // Check if setup should be skipped based on tracking
+    if (this.shouldSkipSetup()) {
+      log.info(`Skipping MCP adaptor setup for version ${MCP_ADAPTOR_VERSION} (already setup or manually removed)`);
+      
+      // Still validate and start watchers
+      this.validateAndRestoreConfig();
+      this.startConfigWatcher();
+      return;
+    }
+
+    // Check if the adaptor was manually removed and mark it
+    if (this.wasMcpAdaptorManuallyRemoved()) {
+      this.markMcpAdaptorAsManuallyRemoved();
+      log.info('MCP adaptor was manually removed, will not auto-setup again');
+      
+      // Still validate and start watchers
+      this.validateAndRestoreConfig();
+      this.startConfigWatcher();
+      return;
+    }
+    
+    try {
+      // Create temporary directory path for ZIP download
+      const tempDir = path.join(os.tmpdir(), 'mcp-adaptor-download');
+      ensureDirectoryExists(tempDir);
+      
+      const { platformStr, archStr } = getPlatformSpecificStrings();
+      const mcpAdaptorPath = McpPathUtils.getVersionedBinaryPath(platformStr, archStr);
+      const unversionedPath = McpPathUtils.getBinaryPath(platformStr, archStr);
+      
+      // Create the bin directory if it doesn't exist
+      const binDir = path.dirname(mcpAdaptorPath);
+      ensureDirectoryExists(binDir);
+      
+      // Check if versioned MCP adaptor already exists
+      if (!fs.existsSync(mcpAdaptorPath)) {
+        // Check if unversioned file exists and rename it
+        if (fs.existsSync(unversionedPath)) {
+          log.info(`Found unversioned MCP adaptor, renaming to include version...`);
+          try {
+            fs.renameSync(unversionedPath, mcpAdaptorPath);
+            log.info(`Successfully renamed MCP adaptor to: ${mcpAdaptorPath}`);
+            
+            // Verify the renamed file exists before updating configuration
+            if (fs.existsSync(mcpAdaptorPath)) {
+              log.info('Updating MCP configuration after successful rename...');
+              updateMcpConfig(mcpAdaptorPath, {
+                env: {
+                  GW_PROFILE: 'default'
+                }
+              });
+              log.info('MCP configuration updated successfully');
+              
+              // Mark setup as completed for this version
+              this.writeSetupTracking({
+                version: MCP_ADAPTOR_VERSION,
+                setupCompleted: true,
+                manuallyRemoved: false
+              });
+            } else {
+              log.error('Renamed MCP adaptor file not found, skipping configuration update');
+            }
+            return;
+          } catch (renameErr: unknown) {
+            log.error(`Failed to rename MCP adaptor: ${(renameErr as Error).message}`);
+            // Continue with download as fallback
+          }
+        }
+        
+        // If versioned file still doesn't exist after rename attempt, download it
+        // Get platform info for download
+        const { platformStr: downloadPlatformStr, archStr: downloadArchStr } = getPlatformSpecificStrings();
+        log.info('MCP adaptor not found, downloading... version: ' + MCP_ADAPTOR_VERSION + ' platform: ' + downloadPlatformStr + ' arch: ' + downloadArchStr);
+        
+        // Download and extract MCP adaptor with fallback support
+        const downloadUrls = McpPathUtils.getAllDownloadUrls(downloadPlatformStr, downloadArchStr);
+        const zipPath = path.join(tempDir, 'mcp-adaptor.zip');
+        
+        // Download the MCP adaptor ZIP with fallback URLs
+        try {
+          await downloadFileWithFallback(downloadUrls, zipPath);
+          log.info('MCP adaptor download completed successfully');
+        } catch (downloadErr) {
+          log.error(`Failed to download MCP adaptor from all repositories: ${downloadErr instanceof Error ? downloadErr.stack : downloadErr}`);
+          throw downloadErr;
+        }
+        
+        // Extract to destination
+        log.info(`Extracting MCP adaptor to ${binDir}...`);
+        try {
+          await unzipFile(zipPath, binDir);
+          
+          // Make the binary executable (Linux/macOS)
+          if (process.platform !== 'win32') {
+            try {
+              // The non-versioned binary exists, rename it to include the version
+              if (fs.existsSync(unversionedPath)) {
+                fs.renameSync(unversionedPath, mcpAdaptorPath);
+              }
+              
+              // Set permissions
+              if (fs.existsSync(mcpAdaptorPath)) {
+                fs.chmodSync(mcpAdaptorPath, 0o755); // rwx r-x r-x
+                
+                // Codesign the binary on macOS
+                if (process.platform === 'darwin') {
+                  await codesignFile(mcpAdaptorPath);
+                }
+              } else {
+                log.error(`Cannot set permissions: binary file not found at ${mcpAdaptorPath}`);
+                throw new Error(`Binary file not found at ${mcpAdaptorPath} after extraction`);
+              }
+            } catch (err: unknown) {
+              log.error(`Failed to make binary executable: ${err}`);
+              throw err;
+            }
+          }
+          
+          // Verify the binary exists before updating configuration
+          if (fs.existsSync(mcpAdaptorPath)) {
+            log.info('MCP adaptor installation completed successfully');
+            log.info('Updating MCP configuration after successful installation...');
+            updateMcpConfig(mcpAdaptorPath, {
+              env: {
+                GW_PROFILE: 'default'
+              }
+            });
+            log.info('MCP configuration updated successfully');
+            
+            // Mark setup as completed for this version
+            this.writeSetupTracking({
+              version: MCP_ADAPTOR_VERSION,
+              setupCompleted: true,
+              manuallyRemoved: false
+            });
+          } else {
+            log.error('MCP adaptor binary not found after installation, skipping configuration update');
+            throw new Error(`Binary file not found at ${mcpAdaptorPath} after installation`);
+          }
+        } catch (unzipErr) {
+          log.error(`Failed to extract MCP adaptor: ${unzipErr instanceof Error ? unzipErr.stack : unzipErr}`);
+          throw unzipErr;
+        }
+        
+        // Clean up temporary file
+        try {
+          fs.unlinkSync(zipPath);
+        } catch (err: unknown) {
+          // Ignore errors when cleaning up temporary files
+        }
+      } else {
+        log.info(`MCP adaptor already exists at ${mcpAdaptorPath}, skipping download`);
+        // Verify the existing binary is valid before updating configuration
+        if (fs.existsSync(mcpAdaptorPath)) {
+          log.info('Updating MCP configuration for existing adaptor...');
+          updateMcpConfig(mcpAdaptorPath, {
+            env: {
+              GW_PROFILE: 'default'
+            }
+          });
+          log.info('MCP configuration updated successfully');
+          
+          // Mark setup as completed for this version
+          this.writeSetupTracking({
+            version: MCP_ADAPTOR_VERSION,
+            setupCompleted: true,
+            manuallyRemoved: false
+          });
+        } else {
+          log.error(`MCP adaptor binary not found at expected path: ${mcpAdaptorPath}`);
+        }
+      }
+      
+      // Validate the configuration on activation
+      log.info('Validating MCP configuration on activation...');
+      this.validateAndRestoreConfig();
+      
+      // Start config file watcher
+      this.startConfigWatcher();
+    } catch (err: unknown) {
+      log.error(`Failed to setup MCP adaptor: ${err}`);
+    }
+  }
+
+  /**
+   * Forces MCP adaptor setup, bypassing tracking checks.
+   * Used when user manually triggers setup.
+   */
+  public async forceSetupMcpAdaptor(): Promise<void> {
+    log.info('Force setup MCP adaptor requested by user');
+    
+    // Reset tracking to allow setup
+    this.writeSetupTracking({
+      version: MCP_ADAPTOR_VERSION,
+      setupCompleted: false,
+      manuallyRemoved: false
+    });
+    
+    // Run the normal setup process
+    await this.checkAndSetupMcpAdaptor();
+  }
+}

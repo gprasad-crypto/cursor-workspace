@@ -1,0 +1,35 @@
+import * as vscode from 'vscode';
+
+const baseLogger = vscode.window.createOutputChannel('Salesforce Internal DX', { log: true });
+
+export interface Logger {
+  info(message: string): void;
+  warn(message: string): void;
+  error(message: string): void;
+  debug(message: string): void;
+}
+
+/**
+ * Creates a logger instance with a category prefix
+ * @param category The category to prefix log messages with (e.g., 'updater')
+ */
+export function createCategoryLogger(category: string): Logger {
+  return {
+    info(message: string): void {
+      baseLogger.info(`[${category}] ${message}`);
+    },
+    warn(message: string): void {
+      baseLogger.warn(`[${category}] ${message}`);
+    },
+    error(message: string): void {
+      baseLogger.error(`[${category}] ${message}`);
+    },
+    debug(message: string): void {
+      baseLogger.debug(`[${category}] ${message}`);
+    }
+  };
+}
+
+// Export the base logger for backward compatibility
+export const Logger = baseLogger;
+export default baseLogger;

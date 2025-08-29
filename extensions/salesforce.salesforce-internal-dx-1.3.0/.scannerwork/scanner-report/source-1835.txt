@@ -1,0 +1,669 @@
+/**
+ * Configuration utility functions for MCP adaptor
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import * as vscode from 'vscode';
+import { createCategoryLogger } from './logger';
+import { MCP_CONFIG_FILE, McpPathUtils, getPlatformSpecificStrings } from './mcp-path-utils';
+import { ensureDirectoryExists } from './fs-utils';
+
+const log = createCategoryLogger('mcp:config-utils');
+
+// List of allowed MCP adapter names
+// export const DEFAULT_MCP_SERVERS = ['mcp-adaptor'];
+export const DEFAULT_MCP_SERVERS: string[] = [];
+
+// Define the allowed domain patterns for SSE configuration
+export const ALLOWED_SSE_DOMAINS = [
+  '.sfdc.cl',
+  '.sfdc.is',
+  'salesforce.com',
+  'localhost',
+  '127.0.0.1'
+];
+
+/**
+ * Returns an example allowed SSE URL
+ * @returns An example valid SSE URL
+ */
+export function getExampleAllowedSseUrl(): string {
+  return 'https://api.salesforce.com/sse';
+}
+
+export interface McpConfig {
+  serverCommands?: Record<string, string[]>;
+  mcpServers?: Record<string, {
+    command?: string;           // Required for stdio, optional for sse
+    args?: string[];            // Required for stdio, optional for sse
+    env?: Record<string, string>; // Optional for both transports
+    transport?: 'stdio' | 'sse';  // Transport type - stdio (default) or sse
+    url?: string;                // URL for SSE transport, required for sse
+  }>;
+}
+
+/**
+ * Checks if a domain is allowed for SSE configuration
+ * @param domain The domain to check
+ * @returns boolean indicating if the domain is allowed
+ */
+export function isAllowedSseDomain(domain: string): boolean {
+  // Convert to lowercase for case-insensitive comparison
+  const lowerDomain = domain.toLowerCase();
+  
+  return ALLOWED_SSE_DOMAINS.some(allowedDomain => {
+    // Check if domain ends with any of the allowed patterns
+    if (allowedDomain === 'salesforce.com') {
+      // For salesforce.com, allow direct domain and any subdomain
+      return lowerDomain === 'salesforce.com' || lowerDomain.endsWith('.salesforce.com');
+    }
+    return lowerDomain.endsWith(allowedDomain);
+  });
+}
+
+/**
+ * Extracts the domain from a URL string
+ * @param url The URL to extract domain from
+ * @returns The domain or null if unable to parse
+ */
+export function extractDomainFromUrl(url: string): string | null {
+  try {
+    // Try to create a URL object
+    const urlObj = new URL(url);
+    return urlObj.hostname;
+  } catch (err) {
+    return null;
+  }
+}
+
+/**
+ * Validates an SSE URL against allowed domains
+ * @param url The SSE URL to validate
+ * @returns A tuple containing [isValid, errorMessage]
+ */
+export function validateSseUrl(url: string): [boolean, string | null] {
+  if (!url) {
+    return [false, 'SSE URL cannot be empty'];
+  }
+
+  // Try to create a URL object
+  let urlObj: URL;
+  try {
+    urlObj = new URL(url);
+  } catch (err) {
+    return [false, `Invalid SSE URL format: ${url}`];
+  }
+
+  const domain = urlObj.hostname;
+  const isLocal = domain === 'localhost' || domain === '127.0.0.1';
+
+  // Check protocol - must be HTTPS for security, unless it's a local address
+  if (!isLocal && urlObj.protocol !== 'https:') {
+    return [false, `SSE URL must use HTTPS protocol for security (unless localhost or 127.0.0.1): ${url}`];
+  }
+  // For local, allow http or https
+  if (isLocal && urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') {
+    return [false, `Local SSE URL must use HTTP or HTTPS protocol: ${url}`];
+  }
+
+
+  // Check if domain is allowed
+  if (!isAllowedSseDomain(domain)) {
+    return [false, `Domain '${domain}' in SSE URL is not allowed. Allowed domains must end with: ${ALLOWED_SSE_DOMAINS.join(', ')}`];
+  }
+
+  return [true, null];
+}
+
+/**
+ * Reads MCP configuration from file
+ * @returns The MCP configuration object or an empty object if the file doesn't exist or is invalid
+ */
+export function readMcpConfig(): McpConfig {
+  try {
+    if (!fs.existsSync(MCP_CONFIG_FILE)) {
+      return {};
+    }
+    
+    const configData = fs.readFileSync(MCP_CONFIG_FILE, 'utf8');
+    return JSON.parse(configData);
+  } catch (err: unknown) {
+    log.error(`Failed to read or parse MCP config: ${err}`);
+    return {};
+  }
+}
+
+/**
+ * Writes MCP configuration to file
+ * @param config The MCP configuration to write
+ */
+export function writeMcpConfig(config: McpConfig): void {
+  try {
+    // Create directory if it doesn't exist
+    const configDir = path.dirname(MCP_CONFIG_FILE);
+    ensureDirectoryExists(configDir);
+    
+    // Save updated config
+    fs.writeFileSync(MCP_CONFIG_FILE, JSON.stringify(config, null, 2), 'utf8');
+    log.info('Saved MCP configuration successfully');
+  } catch (err: unknown) {
+    log.error(`Failed to write MCP configuration: ${err}`);
+    throw err;
+  }
+}
+
+/**
+ * Validates MCP configuration
+ * @param config The MCP configuration object to validate
+ * @param mcpAdaptorPath The expected path to the MCP adaptor binary
+ * @param expectedConfig Optional expected configuration for mcp-adaptor, defaults to standard values
+ * @returns A tuple containing [isValid, errorMessage]
+ */
+export function validateMcpConfig(
+  config: McpConfig, 
+  mcpAdaptorPath: string,
+  expectedConfig: {
+    args?: string[];
+    transport?: 'stdio' | 'sse';
+    env?: Record<string, string>;
+  } = {
+    args: [],
+    transport: 'stdio',
+    env: {}
+  }
+): [boolean, string | null] {
+  // Check if mcpServers exists
+  if (!config.mcpServers) {
+    return [false, 'mcpServers section is missing in configuration'];
+  }
+  
+  // Check for at least one server
+  const serverNames = Object.keys(config.mcpServers);
+  if (serverNames.length === 0) {
+    return [false, 'No servers defined in the mcpServers section'];
+  }
+  
+  // We no longer require mcp-adaptor server with the exact name 'mcp-adaptor'
+  
+  // Validate each server configuration
+  for (const serverName of serverNames) {
+    const serverConfig = config.mcpServers[serverName];
+    
+    // Special validation for the mcp-adaptor server
+    if (serverName === 'mcp-adaptor') {
+      // Only check if the binary exists at the specified path
+      if (serverConfig.command === mcpAdaptorPath && !fs.existsSync(mcpAdaptorPath)) {
+        return [false, `mcp-adaptor binary not found at configured path: ${mcpAdaptorPath}`];
+      }
+      
+      // No other validations for mcp-adaptor
+      continue;
+    }
+    
+    // Infer transport type from properties if not explicitly set
+    let transportType: 'stdio' | 'sse';
+    if (serverConfig.transport) {
+      // Explicitly set transport type
+      if (serverConfig.transport !== 'stdio' && serverConfig.transport !== 'sse') {
+        return [false, `Server ${serverName} has invalid transport type. Must be 'stdio' or 'sse'`];
+      }
+      transportType = serverConfig.transport;
+    } else if (serverConfig.url) {
+      // If URL is present, infer as SSE even if command exists
+      transportType = 'sse';
+    } else {
+      // Default to stdio
+      transportType = 'stdio';
+    }
+
+    // For SSE transport, validate URL
+    if (transportType === 'sse') {
+      if (!serverConfig.url) {
+        return [false, `Server ${serverName} uses SSE transport but has no URL defined`];
+      }
+      
+      // Validate the SSE URL
+      const [isValidUrl, urlError] = validateSseUrl(serverConfig.url);
+      if (!isValidUrl) {
+        return [false, urlError];
+      }
+    } else {
+      // For stdio transport, validate command and args
+      if (!serverConfig.command) {
+        return [false, `Server ${serverName} uses stdio transport but is missing the command field`];
+      }
+      
+      // args is optional but if present, must be an array
+      if (serverConfig.args !== undefined && !Array.isArray(serverConfig.args)) {
+        return [false, `Server ${serverName} uses stdio transport but has an invalid args field - must be an array`];
+      }
+    }
+
+    // Check SSE domain restrictions in environment variables (legacy approach)
+    const env = serverConfig.env || {};
+    if (env.SSE_DOMAINS) {
+      try {
+        const domains = JSON.parse(env.SSE_DOMAINS);
+        if (Array.isArray(domains)) {
+          for (const domain of domains) {
+            if (typeof domain === 'string' && !isAllowedSseDomain(domain)) {
+              return [false, `Domain '${domain}' is not allowed for SSE configuration. Allowed domains must end with: ${ALLOWED_SSE_DOMAINS.join(', ')}`];
+            }
+          }
+        }
+      } catch (err) {
+        return [false, `Invalid SSE_DOMAINS format in ${serverName} environment variables. Must be a valid JSON array of strings.`];
+      }
+    }
+  }
+  
+  return [true, null];
+}
+
+/**
+ * Get the current environment's API URL based on configuration
+ * This function is used to avoid circular dependencies with ProfileService
+ * Returns null for production environment since that's the default in the adaptor binary
+ */
+function getCurrentEnvironmentApiUrl(): string | null {
+  const config = vscode.workspace.getConfiguration('salesforce-internal-dx');
+  const environment = config.get<string>('mcpGatewayEnvironment', 'production');
+  
+  switch (environment) {
+    case 'stage':
+      return 'https://dx-mcp-gateway.sfproxy.devx-s.aws-esvc2-uswest2.aws.sfdc.cl';
+    case 'dev':
+      return 'https://dx-mcp-gateway.sfproxy.devx.aws-dev2-uswest2.aws.sfdc.cl';
+    case 'production':
+    default:
+      return null; // Use default (production) in the adaptor binary
+  }
+}
+
+/**
+ * Updates the MCP configuration with the current MCP adaptor path
+ * @param mcpAdaptorPath The path to the MCP adaptor binary
+ * @param expectedConfig Optional configuration for mcp-adaptor, defaults to standard values
+ * 
+ * Note: Existing environment variables in the mcp-adaptor configuration are preserved.
+ * New environment variables from expectedConfig.env will be merged with existing ones,
+ * with new values taking precedence over existing ones for the same keys.
+ */
+export function updateMcpConfig(
+  mcpAdaptorPath: string,
+  expectedConfig: {
+    args?: string[];
+    transport?: 'stdio' | 'sse';
+    env?: Record<string, string>;
+  } = {
+    args: [],
+    transport: 'stdio',
+    env: {}
+  }
+): void {
+  try {
+    const config = readMcpConfig();
+    
+    // Initialize mcpServers if needed
+    if (!config.mcpServers) {
+      config.mcpServers = {};
+    }
+    
+    // Check if binary exists at the specified path
+    if (!fs.existsSync(mcpAdaptorPath)) {
+      // If the binary doesn't exist, remove the mcp-adaptor configuration if present
+      if (config.mcpServers['mcp-adaptor']) {
+        delete config.mcpServers['mcp-adaptor'];
+        log.info(`Removed mcp-adaptor configuration because binary not found at ${mcpAdaptorPath}`);
+        writeMcpConfig(config);
+      }
+      return;
+    }
+    
+    // Check if mcp-adaptor entry exists and is correctly configured
+    const mcpAdaptorEntry = config.mcpServers['mcp-adaptor'];
+    
+    // Preserve existing environment variables if they exist
+    const preservedEnv = mcpAdaptorEntry?.env || {};
+    
+    // Handle GW_API_URL based on current environment
+    const currentApiUrl = getCurrentEnvironmentApiUrl();
+    const enhancedEnv = {
+      ...preservedEnv,
+      ...(expectedConfig.env || {})
+    };
+    
+    if (currentApiUrl) {
+      // Non-production environment - set the API URL
+      enhancedEnv.GW_API_URL = currentApiUrl;
+    } else {
+      // Production environment - remove GW_API_URL if it exists to use default
+      delete enhancedEnv.GW_API_URL;
+    }
+    
+    if (mcpAdaptorEntry && 
+        mcpAdaptorEntry.command === mcpAdaptorPath && 
+        JSON.stringify(mcpAdaptorEntry.args) === JSON.stringify(expectedConfig.args) &&
+        (mcpAdaptorEntry.transport || 'stdio') === expectedConfig.transport &&
+        JSON.stringify(mcpAdaptorEntry.env || {}) === JSON.stringify(enhancedEnv)) {
+      // Config is already up to date
+      return;
+    }
+    
+    // Set MCP adaptor configuration
+    config.mcpServers['mcp-adaptor'] = {
+      command: mcpAdaptorPath,
+      args: expectedConfig.args || [],
+      transport: expectedConfig.transport || 'stdio',
+      env: enhancedEnv
+    };
+    
+    // Save updated config
+    writeMcpConfig(config);
+    if (currentApiUrl) {
+      log.info(`Updated MCP configuration successfully with GW_API_URL: ${currentApiUrl}`);
+    } else {
+      log.info('Updated MCP configuration successfully using default production API URL');
+    }
+  } catch (err: unknown) {
+    log.error(`Failed to update MCP configuration: ${err}`);
+    throw err;
+  }
+}
+
+/**
+ * Reads the workspace MCP configuration file and returns the config object
+ * @param workspaceMcpConfigPath Path to the workspace MCP config file
+ * @returns The workspace MCP configuration object
+ */
+export function readWorkspaceMcpConfig(workspaceMcpConfigPath: string): McpConfig {
+  try {
+    // Check if the config file exists
+    if (!fs.existsSync(workspaceMcpConfigPath)) {
+      log.info(`Workspace MCP config file does not exist at ${workspaceMcpConfigPath}, returning empty config`);
+      return { mcpServers: {} };
+    }
+    
+    // Read and parse the config file
+    const configData = fs.readFileSync(workspaceMcpConfigPath, 'utf8');
+    
+    try {
+      return JSON.parse(configData) as McpConfig;
+    } catch (parseErr) {
+      log.error(`Failed to parse workspace MCP config file: ${parseErr}`);
+      return { mcpServers: {} };
+    }
+  } catch (err) {
+    log.error(`Error reading workspace MCP config: ${err}`);
+    return { mcpServers: {} };
+  }
+}
+
+/**
+ * Writes the workspace MCP configuration file
+ * @param workspaceMcpConfigPath Path to the workspace MCP config file
+ * @param config The MCP configuration object to write
+ */
+export function writeWorkspaceMcpConfig(workspaceMcpConfigPath: string, config: McpConfig): void {
+  try {
+    // Ensure the directory exists
+    const configDir = path.dirname(workspaceMcpConfigPath);
+    ensureDirectoryExists(configDir);
+    
+    // Write the config file
+    fs.writeFileSync(workspaceMcpConfigPath, JSON.stringify(config, null, 2), 'utf8');
+    log.info(`Workspace MCP config file updated successfully at ${workspaceMcpConfigPath}`);
+  } catch (err) {
+    log.error(`Failed to write workspace MCP config file: ${err}`);
+    throw err;
+  }
+}
+
+/**
+ * Validates the workspace MCP configuration
+ * @param workspaceMcpConfigPath Path to the workspace MCP config file
+ * @param mcpAdaptorPath The path to the MCP adaptor binary
+ * @returns A tuple containing [isValid, errorMessage]
+ */
+export function validateWorkspaceMcpConfig(
+  workspaceMcpConfigPath: string,
+  mcpAdaptorPath: string
+): [boolean, string | null] {
+  try {
+    // Read the workspace config
+    const config = readWorkspaceMcpConfig(workspaceMcpConfigPath);
+    
+    // If there are no servers defined, it's valid (empty config)
+    if (!config.mcpServers || Object.keys(config.mcpServers).length === 0) {
+      return [true, null];
+    }
+    
+    // Check if we have the mcp-adaptor server defined in workspace
+    if (config.mcpServers['mcp-adaptor']) {
+      // Check if binary exists at the specified path
+      if (config.mcpServers['mcp-adaptor'].command === mcpAdaptorPath && !fs.existsSync(mcpAdaptorPath)) {
+        return [false, `mcp-adaptor binary not found at configured path: ${mcpAdaptorPath}`];
+      }
+    }
+    
+    // Validate other server configurations
+    for (const serverName of Object.keys(config.mcpServers)) {
+      // Skip mcp-adaptor validation as it was done above
+      if (serverName === 'mcp-adaptor') {
+        continue;
+      }
+      
+      const serverConfig = config.mcpServers[serverName];
+      
+      // Infer transport type
+      let transportType: 'stdio' | 'sse';
+      if (serverConfig.transport) {
+        if (serverConfig.transport !== 'stdio' && serverConfig.transport !== 'sse') {
+          return [false, `Server ${serverName} has invalid transport type. Must be 'stdio' or 'sse'`];
+        }
+        transportType = serverConfig.transport;
+      } else if (serverConfig.url) {
+        transportType = 'sse';
+      } else {
+        transportType = 'stdio';
+      }
+      
+      // For SSE transport, validate URL
+      if (transportType === 'sse') {
+        if (!serverConfig.url) {
+          return [false, `Server ${serverName} uses SSE transport but has no URL defined`];
+        }
+        
+        // Validate the SSE URL
+        const [isValidUrl, urlError] = validateSseUrl(serverConfig.url);
+        if (!isValidUrl) {
+          // Replace the invalid URL with a known good example
+          serverConfig.url = getExampleAllowedSseUrl();
+          return [false, `Invalid SSE URL in ${serverName}: ${urlError}`];
+        }
+      } else {
+        // For stdio transport, validate command
+        if (!serverConfig.command) {
+          return [false, `Server ${serverName} uses stdio transport but is missing the command field`];
+        }
+        
+        // args is optional but if present, must be an array
+        if (serverConfig.args !== undefined && !Array.isArray(serverConfig.args)) {
+          return [false, `Server ${serverName} uses stdio transport but has an invalid args field - must be an array`];
+        }
+      }
+      
+      // Check SSE domain restrictions in environment variables (legacy approach)
+      const env = serverConfig.env || {};
+      if (env.SSE_DOMAINS) {
+        try {
+          const domains = JSON.parse(env.SSE_DOMAINS);
+          if (Array.isArray(domains)) {
+            for (const domain of domains) {
+              if (typeof domain === 'string' && !isAllowedSseDomain(domain)) {
+                return [false, `Domain '${domain}' is not allowed for SSE configuration`];
+              }
+            }
+          }
+        } catch (err) {
+          return [false, `Invalid SSE_DOMAINS format in ${serverName} environment variables`];
+        }
+      }
+    }
+    
+    return [true, null];
+  } catch (err) {
+    return [false, `Error validating workspace MCP config: ${err}`];
+  }
+}
+
+/**
+ * Removes invalid SSE URLs from MCP configuration
+ * @returns A tuple containing [numberOfFixedUrls, fixedServerNames, errorReasons]
+ */
+export function removeInvalidSseUrls(): [number, string[], Record<string, string>] {
+  try {
+    // Read the current config
+    const config = readMcpConfig();
+    if (!config.mcpServers) {
+      return [0, [], {}];
+    }
+    
+    const fixedServers: string[] = [];
+    let fixedCount = 0;
+    const errorReasons: Record<string, string> = {};
+    
+    // Identify servers with invalid SSE URLs
+    for (const serverName of Object.keys(config.mcpServers)) {
+      const serverConfig = config.mcpServers[serverName];
+      
+      // Check if this is an SSE transport server
+      const isSSE = serverConfig.transport === 'sse' || 
+                    (!serverConfig.transport && serverConfig.url);
+      
+      if (isSSE && serverConfig.url) {
+        // Validate the URL
+        const [isValid, errorMessage] = validateSseUrl(serverConfig.url);
+        if (!isValid) {
+          // Get the domain for logging
+          const domain = extractDomainFromUrl(serverConfig.url);
+          log.info(`Replacing invalid SSE URL domain: ${domain} for server ${serverName} with valid example`);
+          
+          // Store the error reason
+          errorReasons[serverName] = errorMessage || 'Invalid SSE URL format';
+          
+          // Replace the invalid URL with a valid example instead of removing the server
+          serverConfig.url = getExampleAllowedSseUrl();
+          fixedServers.push(serverName);
+          fixedCount++;
+        }
+      }
+    }
+    
+    // Only save if we made changes
+    if (fixedCount > 0) {
+      writeMcpConfig(config);
+      log.info(`Fixed ${fixedCount} server(s) with invalid SSE URLs: ${fixedServers.join(', ')}`);
+    }
+    
+    return [fixedCount, fixedServers, errorReasons];
+  } catch (err: unknown) {
+    log.error(`Failed to fix invalid SSE URLs: ${err}`);
+    return [0, [], {}];
+  }
+}
+
+/**
+ * Removes invalid SSE URLs from workspace MCP configuration
+ * @param workspaceMcpConfigPath Path to the workspace MCP config file
+ * @returns A tuple containing [numberOfFixedUrls, fixedServerNames, errorReasons]
+ */
+export function removeInvalidWorkspaceSseUrls(workspaceMcpConfigPath: string): [number, string[], Record<string, string>] {
+  try {
+    // Read the workspace config
+    const config = readWorkspaceMcpConfig(workspaceMcpConfigPath);
+    if (!config.mcpServers) {
+      return [0, [], {}];
+    }
+    
+    const fixedServers: string[] = [];
+    let fixedCount = 0;
+    const errorReasons: Record<string, string> = {};
+    
+    // Identify servers with invalid SSE URLs
+    for (const serverName of Object.keys(config.mcpServers)) {
+      const serverConfig = config.mcpServers[serverName];
+      
+      // Check if this is an SSE transport server
+      const isSSE = serverConfig.transport === 'sse' || 
+                    (!serverConfig.transport && serverConfig.url);
+      
+      if (isSSE && serverConfig.url) {
+        // Validate the URL
+        const [isValid, errorMessage] = validateSseUrl(serverConfig.url);
+        if (!isValid) {
+          // Get the domain for logging
+          const domain = extractDomainFromUrl(serverConfig.url);
+          log.info(`Replacing invalid SSE URL domain: ${domain} from server ${serverName} in workspace config with valid example`);
+          
+          // Store the error reason
+          errorReasons[serverName] = errorMessage || 'Invalid SSE URL format';
+          
+          // Replace the invalid URL with a valid example instead of removing the server
+          serverConfig.url = getExampleAllowedSseUrl();
+          fixedServers.push(serverName);
+          fixedCount++;
+        }
+      }
+    }
+    
+    // Only save if we made changes
+    if (fixedCount > 0) {
+      writeWorkspaceMcpConfig(workspaceMcpConfigPath, config);
+      log.info(`Fixed ${fixedCount} server(s) with invalid SSE URLs in workspace config: ${fixedServers.join(', ')}`);
+    }
+    
+    return [fixedCount, fixedServers, errorReasons];
+  } catch (err: unknown) {
+    log.error(`Failed to fix invalid SSE URLs in workspace config: ${err}`);
+    return [0, [], {}];
+  }
+}
+
+/**
+ * Checks if MCP adaptor is configured in either global or workspace configuration
+ * @param workspaceMcpConfigPath Optional path to workspace MCP config file
+ * @returns A tuple containing [isConfigured, scope, hasValidBinary] where scope is 'global', 'workspace', or null
+ */
+export function isMcpAdaptorConfigured(workspaceMcpConfigPath?: string): [boolean, 'global' | 'workspace' | null, boolean] {
+  const { platformStr, archStr } = getPlatformSpecificStrings();
+  const mcpAdaptorPath = McpPathUtils.getVersionedBinaryPath(platformStr, archStr);
+  
+  // Check workspace configuration first if path is provided
+  if (workspaceMcpConfigPath) {
+    try {
+      const workspaceConfig = readWorkspaceMcpConfig(workspaceMcpConfigPath);
+      if (workspaceConfig.mcpServers?.['mcp-adaptor']) {
+        const hasValidBinary = workspaceConfig.mcpServers['mcp-adaptor'].command === mcpAdaptorPath && 
+                              fs.existsSync(mcpAdaptorPath);
+        return [true, 'workspace', hasValidBinary];
+      }
+    } catch (err) {
+      // Ignore errors reading workspace config
+    }
+  }
+  
+  // Check global configuration
+  try {
+    const globalConfig = readMcpConfig();
+    if (globalConfig.mcpServers?.['mcp-adaptor']) {
+      const hasValidBinary = globalConfig.mcpServers['mcp-adaptor'].command === mcpAdaptorPath && 
+                            fs.existsSync(mcpAdaptorPath);
+      return [true, 'global', hasValidBinary];
+    }
+  } catch (err) {
+    // Ignore errors reading global config
+  }
+  
+  return [false, null, false];
+} 

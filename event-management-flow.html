@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management Process Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .legend {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .legend h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin: 5px 15px 5px 0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .phase { background: #e1f5fe; color: #01579b; border: 2px solid #01579b; }
+        .subprocess { background: #f3e5f5; color: #4a148c; border: 2px solid #4a148c; }
+        .action { background: #e8f5e8; color: #1b5e20; border: 2px solid #1b5e20; }
+        .decision { background: #fff3e0; color: #e65100; border: 2px solid #e65100; }
+        .optional { background: #fce4ec; color: #880e4f; border: 2px dashed #880e4f; }
+        
+        .diagram-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            border: 1px solid #e0e0e0;
+        }
+        
+        #mermaid-diagram {
+            width: 100%;
+            height: auto;
+            min-height: 800px;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 10px;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .zoom-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 10px;
+            z-index: 1000;
+        }
+        
+        .zoom-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 2px;
+            font-size: 18px;
+            display: block;
+        }
+        
+        .zoom-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .legend-item {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Event Management Process Flow</h1>
+            <p>Interactive Tree Diagram - Navigate through the complete event lifecycle</p>
+        </div>
+        
+        <div class="content">
+            <div class="legend">
+                <h3>🎯 Legend - Process Types</h3>
+                <span class="legend-item phase">Major Phases</span>
+                <span class="legend-item subprocess">Key Workflows</span>
+                <span class="legend-item action">Core Actions</span>
+                <span class="legend-item decision">Decision Points</span>
+                <span class="legend-item optional">Optional Steps</span>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" onclick="resetZoom()">🔍 Reset View</button>
+                <button class="btn" onclick="fitToScreen()">📱 Fit to Screen</button>
+                <button class="btn" onclick="downloadSVG()">💾 Download SVG</button>
+            </div>
+            
+            <div class="diagram-container">
+                <div id="mermaid-diagram"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">-</button>
+        <button class="zoom-btn" onclick="resetZoom()">⌂</button>
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            themeVariables: {
+                fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                fontSize: '14px'
+            }
+        });
+
+        // Mermaid diagram definition
+        const diagramDefinition = `flowchart TD
+    Start([Event Management Process]) --> Strategic[1. Strategic Planning & Prerequisites]
+    
+    Strategic --> BO[Define Business Objectives & KPIs]
+    Strategic --> MS[Define Marketing Strategy]
+    Strategic --> IA[Identify Investment Areas & Assign Budgets]
+    Strategic --> MP[Develop Meeting Plans]
+    Strategic --> CE[Create Core Entities]
+    Strategic --> BCW[Budget Creation Workflow]
+    Strategic --> PCW[Plan Creation Workflow]
+    Strategic --> CCW[Contract Creation Workflow]
+    
+    BO --> MS
+    MS --> IA
+    IA --> MP
+    MP --> CE
+    CE --> BCW
+    BCW --> PCW
+    PCW --> CCW
+    
+    CE --> Subjects[Subjects<br/>Approved Topics]
+    CE --> Products[Products<br/>Sellable Items]
+    CE --> EventTypes[Event Types]
+    CE --> Experts[Experts<br/>Certification Required]
+    CE --> Vendors[Vendors]
+    
+    BCW --> FM[Finance Manager<br/>Initiates Process]
+    FM --> Allocate[Allocate Budget<br/>Products/Territory/Time]
+    Allocate --> Approvals[Multi-level Approvals]
+    Approvals --> Upload[Upload from External<br/>Systems like Hyperion]
+    
+    PCW --> Associate[Associate Plans<br/>with Budgets]
+    Associate --> Territory[Break Down by<br/>Territory & Event Type]
+    Territory --> Publish[Approve & Publish Plans]
+    
+    CCW --> SM[Sourcing Manager<br/>Define Requirements]
+    SM --> Strategy[Sourcing Strategy<br/>& Fair Market Values]
+    Strategy --> Selection[Vendor Selection]
+    Selection --> Contract[Contract/Agreement<br/>Creation]
+    Contract --> ContractApproval[Contract Approval]
+    ContractApproval --> Store[Store Contract<br/>& Push to Systems]
+    
+    CCW --> Planning[2. Event Planning & Creation]
+    
+    Planning --> Initiate[Initiate Event Creation]
+    Planning --> BasicInfo[Define Basic Event Information]
+    Planning --> Sessions[Add Event Sessions<br/>Optional]
+    Planning --> HostSat[Define Host-Satellite Structure<br/>Optional]
+    Planning --> Virtual[Define Virtual Meeting Info<br/>Optional]
+    Planning --> Locations[Add Event Locations]
+    Planning --> Topics[Define Event Topics & Products]
+    Planning --> BudgetLink[Assign Budget to Event]
+    Planning --> Participants[Add Participants]
+    Planning --> Suppliers[Add Suppliers]
+    Planning --> Expenses[Define Estimated Expenses]
+    Planning --> ApprovalWF[Define Approval Workflows]
+    Planning --> Preferences[Add Preferences]
+    Planning --> Review[Review & Submit for Approval]
+    
+    Initiate --> EventType[Select Event Type<br/>Small/Large/Non-meeting]
+    Initiate --> Calendar[Calendar-driven View]
+    
+    BasicInfo --> EventName[Event Name]
+    BasicInfo --> DateTime[Start/End Dates & Times]
+    BasicInfo --> Mode[Mode: In-person/Virtual/Hybrid]
+    BasicInfo --> EstParticipants[Estimated Participants]
+    BasicInfo --> Territory2[Associated Territory]
+    
+    Sessions --> SessionSubject[Session Subject]
+    Sessions --> SessionLocation[Session Location]
+    Sessions --> SessionParticipants[Session Participants]
+    Sessions --> SessionPlanner[Session Planner<br/>Context-sensitive]
+    
+    Virtual --> VMType[Virtual Meeting Type]
+    Virtual --> CallIn[Call-in Numbers]
+    Virtual --> MeetingID[Meeting ID & Passcode]
+    Virtual --> URL[Meeting URL]
+    
+    Locations --> Venues[Physical Venues]
+    Locations --> HCOs[Healthcare Organizations]
+    Locations --> Caterers[Caterers]
+    Locations --> AV[A/V Providers]
+    
+    Topics --> Scientific[Scientific Topics]
+    Topics --> Medical[Medical Topics]
+    Topics --> Promotional[Promotional Topics]
+    Topics --> ProductLink[Link to Products]
+    
+    Participants --> ExpertsP[Experts<br/>Approval Process]
+    Participants --> Colleagues[Colleagues<br/>Individual Add]
+    Participants --> Attendees[Attendees<br/>Bulk Upload]
+    
+    Attendees --> Files[From Files]
+    Attendees --> Campaigns[Campaign Lists]
+    Attendees --> Segments[Segments]
+    Attendees --> PrevEvents[Previous Events]
+    
+    Suppliers --> VendorID[Identify Vendors]
+    Suppliers --> Services[Required Services]
+    Suppliers --> EstCosts[Estimated Costs]
+    
+    Expenses --> ExpenseTypes[Expense Types]
+    Expenses --> BudgetLinks[Link to Budgets]
+    Expenses --> Rollups[Automatic Roll-ups]
+    Expenses --> FMV[Reference FMV Rates]
+    
+    ApprovalWF --> MultiStage[Multi-stage Approvals]
+    ApprovalWF --> Checklists[Associated Checklists]
+    ApprovalWF --> Customization[Event Type Based<br/>Customization]
+    
+    Review --> Validation[Validation Rules]
+    Review --> Submit[Submit to Approvers]
+    
+    Submit --> Execution[3. Event Execution & Management]
+    
+    Execution --> Marketing[Event Marketing]
+    Execution --> PreEvent[Pre-event Execution]
+    Execution --> Attendance[Attendance Tracking]
+    Execution --> Manage[Manage In-Person & Virtual Events]
+    Execution --> ActualExp[Add Actual Expenses]
+    
+    Marketing --> Communications[External Communications]
+    Marketing --> Templates[Content Templates]
+    Marketing --> Journey[Journey Configurations]
+    Marketing --> EmailReminders[Emails & Reminders]
+    
+    PreEvent --> Tasks[Specific Tasks]
+    PreEvent --> StatusTracking[Status Tracking]
+    
+    Attendance --> PreReg[Pre-registered Participants]
+    Attendance --> WalkIns[Walk-ins/Write-ins]
+    Attendance --> Digital[Digital Sign-in]
+    Attendance --> Physical[Physical Sign-on Sheets]
+    
+    Manage --> CheckIn[Event Check-in]
+    Manage --> Exhibitors[Manage Exhibitors]
+    Manage --> Logistics[Broadcasting Logistics]
+    Manage --> Engagement[Attendee & Speaker<br/>Engagement]
+    
+    ActualExp --> PostEvent[4. Post-Event Processes & Closeout]
+    
+    PostEvent --> InvoiceWF[Expense & Invoice Creation Workflow]
+    PostEvent --> Content[Send Content/Feedback Request]
+    PostEvent --> Surveys[Event Surveys & Feedback]
+    PostEvent --> Reports[Generate Event Reports]
+    PostEvent --> ROI[Track ROI]
+    PostEvent --> ContractReview[Review Contract Utilization]
+    
+    InvoiceWF --> Process[Process Expenses & Invoices]
+    InvoiceWF --> Payment[Trigger Payment Workflow]
+    InvoiceWF --> VendorDetails[Capture Vendor Details]
+    InvoiceWF --> ServicesRendered[Services Rendered]
+    InvoiceWF --> RateComparison[Compare Actual vs Contract/FMV Rates]
+    InvoiceWF --> MultiWayMatch[Multi-way Match<br/>2/3/4-way]
+    InvoiceWF --> FinalApproval[Seek Final Approval]
+    
+    Content --> FollowUp[Follow-up Content]
+    Content --> FeedbackRequest[Feedback Requests]
+    
+    Surveys --> ParticipantSurveys[Participant Surveys]
+    Surveys --> Experience[Event Experience Feedback]
+    
+    Reports --> Performance[Performance Insights]
+    Reports --> Utilization[Utilization Analysis]
+    
+    ROI --> Investment[Monitor Investment Returns]
+    
+    ContractReview --> UtilizationReview[Contract Utilization Review]
+    ContractReview --> VendorPerformance[Vendor Performance Analysis]
+    
+    PostEvent --> End([Process Complete])
+    
+    classDef phase fill:#e1f5fe,stroke:#01579b,stroke-width:3px
+    classDef subprocess fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef action fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef optional fill:#fce4ec,stroke:#880e4f,stroke-width:2px,stroke-dasharray: 5 5
+    
+    class Strategic,Planning,Execution,PostEvent phase
+    class BCW,PCW,CCW,InvoiceWF subprocess
+    class BO,MS,IA,MP,CE,Initiate,BasicInfo,Topics,BudgetLink,Participants,Suppliers,Expenses,Marketing,Attendance,Manage,Reports,ROI action
+    class Review,Submit,Validation decision
+    class Sessions,HostSat,Virtual,Preferences optional`;
+
+        // Render the diagram
+        async function renderDiagram() {
+            try {
+                const { svg } = await mermaid.render('mermaid-svg', diagramDefinition);
+                document.getElementById('mermaid-diagram').innerHTML = svg;
+                
+                // Add click events to nodes
+                addNodeClickEvents();
+                
+                console.log('Diagram rendered successfully');
+            } catch (error) {
+                console.error('Error rendering diagram:', error);
+                document.getElementById('mermaid-diagram').innerHTML = 
+                    '<p style="color: red; text-align: center; padding: 40px;">Error rendering diagram. Please check the console for details.</p>';
+            }
+        }
+
+        // Add click events to nodes for interactivity
+        function addNodeClickEvents() {
+            const nodes = document.querySelectorAll('#mermaid-diagram .node');
+            nodes.forEach(node => {
+                node.style.cursor = 'pointer';
+                node.addEventListener('click', function() {
+                    const text = this.textContent || this.innerText;
+                    showNodeDetails(text);
+                });
+            });
+        }
+
+        // Show details when a node is clicked
+        function showNodeDetails(nodeText) {
+            alert(`Node: ${nodeText}\n\nClick OK to continue exploring the flow.\n\nTip: Use the zoom controls to navigate the diagram more easily.`);
+        }
+
+        // Zoom controls
+        let currentZoom = 1;
+        
+        function zoomIn() {
+            currentZoom += 0.2;
+            applyZoom();
+        }
+        
+        function zoomOut() {
+            currentZoom = Math.max(0.2, currentZoom - 0.2);
+            applyZoom();
+        }
+        
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+        }
+        
+        function applyZoom() {
+            const diagram = document.getElementById('mermaid-diagram');
+            diagram.style.transform = `scale(${currentZoom})`;
+            diagram.style.transformOrigin = 'top left';
+        }
+        
+        function fitToScreen() {
+            const container = document.querySelector('.diagram-container');
+            const diagram = document.getElementById('mermaid-diagram');
+            const containerWidth = container.clientWidth;
+            const diagramWidth = diagram.scrollWidth;
+            
+            if (diagramWidth > containerWidth) {
+                currentZoom = containerWidth / diagramWidth * 0.9;
+                applyZoom();
+            }
+        }
+        
+        function downloadSVG() {
+            const svg = document.querySelector('#mermaid-diagram svg');
+            if (svg) {
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+                const svgUrl = URL.createObjectURL(svgBlob);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = svgUrl;
+                downloadLink.download = 'event-management-flow.svg';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(svgUrl);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDiagram();
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Optionally auto-fit on resize
+            // fitToScreen();
+        });
+    </script>
+</body>
+</html>

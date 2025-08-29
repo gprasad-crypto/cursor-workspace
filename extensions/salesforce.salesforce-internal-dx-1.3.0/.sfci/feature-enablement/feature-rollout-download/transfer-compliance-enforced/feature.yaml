@@ -1,0 +1,14 @@
+disableGlobally: true
+list:
+  - afiniti-sfci-pace/test-docker:
+  - infrasec-cag/quantumk-terraform-cag:
+  - infrasec-cag/quantumk_cag_helm:
+  - kuleana/keycloak_docker_tng:
+  - kuleana/lumos:
+  - falcon-ali/quantumk-vmf-cag:
+  - falcon-ali/mpl-trigger-whitelist:
+  - falcon-ali/spinnaker-cag-export:
+  - infrasec-cag/lumos-manifest-cag:
+  - infrasec-cag/quantumk_metadata_cag:
+  - falcon-ali/ali-build-vmf:
+  - falcon-ali/sfdc_rhel9_cag:

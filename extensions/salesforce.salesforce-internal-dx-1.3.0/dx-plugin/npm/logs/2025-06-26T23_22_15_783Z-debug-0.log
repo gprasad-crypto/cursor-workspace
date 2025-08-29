@@ -1,0 +1,18 @@
+0 verbose cli /usr/bin/node /usr/bin/npm
+1 info using npm@10.8.3
+2 info using node@v18.20.8
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/cix/src/.npmrc
+5 silly config load:file:/root/.npmrc
+6 silly config load:file:/etc/npmrc
+7 verbose title npm run test
+8 verbose argv "run" "test"
+9 verbose logfile logs-max:10 dir:/cix/tmp/dx-plugin/npm/logs/2025-06-26T23_22_15_783Z-
+10 verbose logfile /cix/tmp/dx-plugin/npm/logs/2025-06-26T23_22_15_783Z-debug-0.log
+11 silly logfile done cleaning log files
+12 verbose cwd /cix/src
+13 verbose os Linux 5.14.0-570.21.1.el9_6.x86_64
+14 verbose node v18.20.8
+15 verbose npm  v10.8.3
+16 verbose exit 0
+17 info ok

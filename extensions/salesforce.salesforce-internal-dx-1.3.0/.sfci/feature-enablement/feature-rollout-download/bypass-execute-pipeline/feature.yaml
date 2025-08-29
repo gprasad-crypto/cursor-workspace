@@ -1,0 +1,9 @@
+disableGlobally: true # If disableGlobally=true, then list will act as allow list otherwise exception list
+blockOnFailure: true
+list:
+  - gimlet-repos/(.*):
+  - gimlet-dev-repos/(.*):
+  - matthew-lam/(.*):
+  - core-2206/(.*):
+  - core/(.*):
+      gitScmUrl: [gitcore.soma.salesforce.com]
